@@ -1,5 +1,6 @@
 {
  "translations": {
+  "Raumbelegung und Buchung – DSGVO-konform, self-hosted auf Ihrem eigenen Nextcloud-Server.": "Room occupancy and booking – GDPR-compliant, self-hosted on your own Nextcloud server.",
   " Ich bestätige die Installation synthetischer Demodaten.": " I confirm the installation of synthetic demo data.",
   "Adminlayout enthält unbekannte oder doppelte Karten.": "Admin layout contains unknown or duplicate cards.",
   "Adminlayout ist ungültig.": "Admin layout is invalid.",
@@ -81,7 +82,6 @@
   "Legen Sie im Formular der Karte „Räume“ einen ersten Raum an.": "Create the first room using the form in the \"Rooms\" card.",
   "Lesen und eigene Buchungen verwalten sind standardmäßig allen Organigrammrollen erlaubt. Die Rechtezuordnung verwaltet die Datenschutzbeauftragte im Tab „Einstellungen“.": "By default, all organization chart roles may read and manage their own bookings. The permission assignment is managed by the data protection officer in the \"Settings\" tab.",
   "Monat ist ungültig.": "Month is invalid.",
-  "Monatliche Raumbelegung und kollisionsfreie Raumbuchungen.": "Monthly room occupancy and collision-free room bookings.",
   "Nachweisreferenz ist ungültig.": "Evidence reference is invalid.",
   "Name": "Name",
   "Name ": "Name ",

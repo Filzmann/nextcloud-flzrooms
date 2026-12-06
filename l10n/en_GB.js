@@ -1,6 +1,7 @@
 OC.L10N.register(
     "flzrooms",
     {
+  "Raumbelegung und Buchung – DSGVO-konform, self-hosted auf Ihrem eigenen Nextcloud-Server.":"Room occupancy and booking – GDPR-compliant, self-hosted on your own Nextcloud server.",
   "Um alle Buchungen verwalten zu können, ist zusätzlich eine temporäre Admin-Freigabe von höchstens 24 Stunden erforderlich, die ebenfalls im Tab „Einstellungen“ erteilt wird.":"To manage all bookings, an additional temporary admin grant of no more than 24 hours is required, which is also issued in the \"Settings\" tab.",
   "Lesen und eigene Buchungen verwalten sind standardmäßig allen Organigrammrollen erlaubt. Die Rechtezuordnung verwaltet die Datenschutzbeauftragte im Tab „Einstellungen“.":"By default, all organization chart roles may read and manage their own bookings. The permission assignment is managed by the data protection officer in the \"Settings\" tab.",
   "Zum Raumformular springen":"Jump to the room form",
@@ -85,7 +86,6 @@ OC.L10N.register(
     "Jahr ist ungültig." : "Year is invalid.",
     "Keine Berechtigung." : "No permission.",
     "Monat ist ungültig." : "Month is invalid.",
-    "Monatliche Raumbelegung und kollisionsfreie Raumbuchungen." : "Monthly room occupancy and collision-free room bookings.",
     "Nachweisreferenz ist ungültig." : "Evidence reference is invalid.",
     "Name" : "Name",
     "Name " : "Name ",

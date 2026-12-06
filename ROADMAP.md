@@ -133,3 +133,23 @@ jetzt der Nextcloud-Nutzerlocale (`OC.getLocale()` + `Intl.DateTimeFormat`) stat
 hartkodiertem Deutsch. ISO-Zeiträume, 5-Minuten-Raster, Zweck-Schlüssel, Raum-IDs
 und API-Werte bleiben sprachneutral; konfigurierte Titel und Raumnamen werden nicht
 automatisch übersetzt.
+
+## Marktanalyse 2026-12-06 (Quelle: Parent docs/market-analysis/, siehe roadmap-empfehlungen.md, produkte/flzroom.md, review-2026-12-06.md)
+
+### MKT-ROOM-01 – RiskScope aus flz_data_protection konfigurieren (Fremdeingriff aktivieren)
+
+- Aufgabe: RiskScope `flzrooms.secretariat_foreign_booking_intervention` aus flz_data_protection konfigurieren, damit der auditierte Sekretariats-Fremdeingriff in fremde Buchungen aktiv wird (lokal `configuration_missing`).
+- Begründung: `docs/market-analysis/produkte/flzroom.md` — ohne DPO-Freigabe meldet der Scope `configuration_missing` und das Kernfeature Fremdeingriff ist de facto inaktiv; `docs/market-analysis/roadmap-empfehlungen.md` P0: „flzrooms: RiskScope konfigurieren“ als Lücke vor der Vermarktung.
+- Status: offen; Gate: Freigabe Simon (DPO-Entscheidung zum RiskScope).
+
+### MKT-ROOM-02 – Export/Portabilität der Buchungsdaten umsetzen
+
+- Aufgabe: Export/Portabilität der Buchungsdaten (Art. 20 DSGVO / EU Data Act) konzipieren und umsetzen — aktuell kein Export; additive Änderung nach ADR 0005.
+- Begründung: `docs/market-analysis/produkte/flzroom.md` — „nein — kein Import/Export“; `docs/market-analysis/roadmap-empfehlungen.md` P0: Export-Lücke flzrooms vor Vermarktung schließen (Switching-Pflichten ab 12.09.2027).
+- Status: offen; Gate: Freigabe Simon.
+
+### MKT-ROOM-03 – ROOM_BOOKING_WRITE-Consumer in flzcalendar/flzplaner (Direktbuchung)
+
+- Aufgabe: ROOM_BOOKING_WRITE-Consumer in flzcalendar/flzplaner bauen (Direktbuchung von Räumen aus Kalender/Planer).
+- Begründung: `docs/market-analysis/produkte/flzroom.md` — Capabilities ROOM_AVAILABILITY_READ/ROOM_BOOKING_WRITE existieren noch ohne Consumer und sind als offener Blocker geführt; `docs/market-analysis/roadmap-empfehlungen.md` nennt die Direktbuchung als offenen Punkt.
+- Status: offen — Cross-App, gesonderter Auftrag nach Vertragsprüfung; Gate: Freigabe Simon.
