@@ -108,7 +108,7 @@ $audits = Server::get(BookingInterventionAuditRepository::class);
 $queue = Server::get(InterventionNotificationQueueRepository::class);
 $bookings = Server::get(BookingService::class);
 $scopes = Server::get(RiskScopeAuthorizationService::class);
-$scopeId = ScopeAuthorizationQueryEvent::FLZROOM_SECRETARIAT_FOREIGN_BOOKING_INTERVENTION;
+$scopeId = ScopeAuthorizationQueryEvent::FLZROOMS_SECRETARIAT_FOREIGN_BOOKING_INTERVENTION;
 $session->setUser($users->get('synthetic-lifecycle-admin'));
 $roomResponse = $api->createRoom('Synthetic room A');
 $assert($roomResponse->getStatus() === 201, 'Native administration could not create a test room.');

@@ -140,7 +140,7 @@ automatisch übersetzt.
 
 - Aufgabe: RiskScope `flzrooms.secretariat_foreign_booking_intervention` aus flz_data_protection konfigurieren, damit der auditierte Sekretariats-Fremdeingriff in fremde Buchungen aktiv wird (lokal `configuration_missing`).
 - Begründung: `docs/market-analysis/produkte/flzroom.md` — ohne DPO-Freigabe meldet der Scope `configuration_missing` und das Kernfeature Fremdeingriff ist de facto inaktiv; `docs/market-analysis/roadmap-empfehlungen.md` P0: „flzrooms: RiskScope konfigurieren“ als Lücke vor der Vermarktung.
-- Status: offen; Gate: Freigabe Simon (DPO-Entscheidung zum RiskScope).
+- Status: umgesetzt 2026-12-06 (DPO-Entscheidung Simon) — RiskScope `flzrooms.secretariat_foreign_booking_intervention` in DDEV als Revision 1 mit `dpoConfirmed=true` angelegt (`authorized`, gültig bis 2027-12-06; PUT /api/v1/risk-scope-authorizations, Referenz `authz-flzrooms-intervention-20261206-v1`). Zusätzlich Bugfix: Der Consumer referenzierte die bei der Umbenennung entfallene Konstante `FLZROOM_...` (in der installierten Provider-Klasse nicht mehr definiert → fail-closed). korrigiert auf `FLZROOMS_...` inkl. neuem Contract-Drift-Test (`tests/Contract/ScopeAuthorizationContractTest.php`). E2E in DDEV: Sekretariats-Fremdeingriff auf fremde Buchung HTTP 200, ohne Interventionsrecht HTTP 403. Verbleibend: echte DPO-Bestätigung für einen konkreten Realbetrieb (die DDEV-Anlage ist ein Entwicklungsnachweis, kein Betriebsentscheid).
 
 ### MKT-ROOM-02 – Export/Portabilität der Buchungsdaten umsetzen
 
