@@ -146,7 +146,7 @@ automatisch übersetzt.
 
 - Aufgabe: Export/Portabilität der Buchungsdaten (Art. 20 DSGVO / EU Data Act) konzipieren und umsetzen — aktuell kein Export; additive Änderung nach ADR 0005.
 - Begründung: `docs/market-analysis/produkte/flzroom.md` — „nein — kein Import/Export“; `docs/market-analysis/roadmap-empfehlungen.md` P0: Export-Lücke flzrooms vor Vermarktung schließen (Switching-Pflichten ab 12.09.2027).
-- Status: offen; Gate: Freigabe Simon.
+- Status: umgesetzt 2026-12-07 (additiv, Art. 20 DSGVO / EU Data Act): `GET /api/export/{json|csv}` exportiert alle eigenen Buchungen (serverseitig auf die angemeldete UID begrenzt; 403 ohne Session/Berechtigung, 400 bei ungültigem Format). `BookingRepository::findAllByUserUid` + `BookingService::export` + `ApiController::export`; TDD `tests/Controller/ApiControllerExportTest.php` (Red→Green, inkl. CSV-Escaping, Fremddaten-Ausschluss, Routen-Vertrag json|csv); l10n-Kataloge, privacy-processing.json (`exports_and_reports`), HANDBUCH. PHP-/JS-Suiten grün. Verbleibend: Import-Schnittstelle (nach jetzigem Stand bewusst nicht vorgesehen).
 
 ### MKT-ROOM-03 – ROOM_BOOKING_WRITE-Consumer in flzcalendar/flzplaner (Direktbuchung)
 
