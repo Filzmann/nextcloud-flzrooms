@@ -152,4 +152,4 @@ automatisch übersetzt.
 
 - Aufgabe: ROOM_BOOKING_WRITE-Consumer in flzcalendar/flzplaner bauen (Direktbuchung von Räumen aus Kalender/Planer).
 - Begründung: `docs/market-analysis/produkte/flzroom.md` — Capabilities ROOM_AVAILABILITY_READ/ROOM_BOOKING_WRITE existieren noch ohne Consumer und sind als offener Blocker geführt; `docs/market-analysis/roadmap-empfehlungen.md` nennt die Direktbuchung als offenen Punkt.
-- Status: offen — Cross-App, gesonderter Auftrag nach Vertragsprüfung; Gate: Freigabe Simon.
+- Status: Provider-Vertrag umgesetzt 2026-12-06 (Sonderlauf flzroom+flzcalendar, freigegeben Simon) — neuer öffentlicher V1-Vertrag `PublicApi\V1\RoomBookingRequestEvent` + `RoomBookingRequestListener` (serverseitige Rechte: Eigenbuchung nur mit booking.manage-own, Fremdbuchung nur über Interventionspfad/Risikoscope; Antworten booked/denied/conflict/invalid/unavailable). Consumer-Seite in flzcalendar umgesetzt (siehe dort MKT-CAL-02). Tests: `tests/Contract/RoomBookingRequestContractTest.php`, Suiten grün. Offen: Consumer in flzplaner, UI.

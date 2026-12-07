@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace OCA\FlzRooms\AppInfo;
 
 use OCA\FlzRooms\Listener\IntegrationCapabilityQueryListener;
+use OCA\FlzRooms\Listener\RoomBookingRequestListener;
 use OCA\FlzRooms\Listener\StandaloneNavigationListener;use OCA\FlzRooms\Listener\UserDeletedLayoutListener;
+use OCA\FlzRooms\PublicApi\V1\RoomBookingRequestEvent;
 
 use OCA\FlzRooms\Notification\Notifier;
 use OCA\FlzRooms\Privacy\RoomPrivacyProviderListener;
@@ -59,6 +61,11 @@ final class Application extends App implements IBootstrap
                 IntegrationCapabilityQueryListener::class
             );
         }
+
+        $context->registerEventListener(
+            RoomBookingRequestEvent::class,
+            RoomBookingRequestListener::class
+        );
 
         $context->registerEventListener(
             RegisterPersonalDataProvidersEvent::class,
