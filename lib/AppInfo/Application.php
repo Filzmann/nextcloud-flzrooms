@@ -68,6 +68,11 @@ final class Application extends App implements IBootstrap
         );
 
         $context->registerEventListener(
+            RoomCatalogQueryEvent::class,
+            RoomCatalogQueryListener::class
+        );
+
+        $context->registerEventListener(
             RegisterPersonalDataProvidersEvent::class,
             RoomPersonalDataProviderListener::class
         );
