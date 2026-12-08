@@ -93,3 +93,10 @@ schema-konform ohne Punkt-Präfix (siehe CHANGELOG Unreleased).
 - Release-POST `POST /api/v1/apps/releases` für 0.13.4 mit Kandidat `-02`: **HTTP 200, kein 201** — die Version 0.13.4 ist bereits seit 2026-12-04 im Store (altes Archiv); der Store überschreibt bestehende Versionen nicht.
 - Store-Seite listet weiterhin 0.13.4 (geprüft 2026-12-08). Kandidat `-02` (SHA-256 `a333a51a…`) liegt signiert bereit.
 - Offene Entscheidung (Simon): bestehende Version 0.13.4 stehen lassen oder Versions-Bump (z. B. 0.13.5) + Rebuild + Re-Sign + neuer POST. ROOM-STORE-08 bleibt bis zur Entscheidung offen.
+
+## Stand 2026-12-08 (Store-Release 0.13.5 — LIVE nach Versions-Bump)
+
+- Store-POST für 0.13.4 mit Kandidat `-02` war HTTP 200 (Version existierte seit 04.12., kein Overwrite) → Entscheidung Simon: Bump.
+- Version 0.13.5 in info.xml + CHANGELOG (Commit `ea8bace`); Kandidat `dist/flzrooms-store-nc35-rc20261208-03.tar.gz` aus `ea8bace` gebaut (Gate exit 0), in DDEV signiert: `dist/flzrooms-store-nc35-rc20261208-03-signed.tar.gz`, SHA-256 `64f16b9e…` (vollständig in Evidence), sha512-Hashes verifiziert + Tamper-Negativtest bestanden, Release-Signatur gegen crt Verified OK.
+- GitHub-Release v0.13.5 angelegt (Asset HTTP 200). Store-Release-POST `POST /api/v1/apps/releases`: **HTTP 201** am 2026-12-08 (neuer Account-API-Token nach Rotation).
+- Store-Seite `https://apps.nextcloud.com/apps/flzrooms` listet **0.13.5** (geprüft 2026-12-08). ROOM-STORE-08 damit erledigt.
