@@ -88,7 +88,7 @@ produktübergreifender Werbung.
 - `nextcloud-dev`: DDEV-Mount `custom_apps/flzroom` (`.ddev/docker-compose.flzroom.yaml`, mount-files) auf `flzrooms` — eigene Freigabe.
 - `flz_data_protection`: öffentlicher Vertrags-Identifier `flzrooms.secretariat_foreign_booking_intervention` (Risk-Scope, `ScopeAuthorizationQueryEvent`; Alt-ID `flzroom.secretariat_foreign_booking_intervention`) — umbenötigt eigene Vertragsfreigabe; ESCALATION_REQUIRED gemeldet.
 - Git-Remote/Repo `nextcloud-flzrooms`: Umbenennung abgeschlossen (ROOM-STORE-02).
-- Status 08.12.2026: orgsuite-Katalog (`id` `flzrooms`, `route` `flzrooms.page.index`), Parent-Skripte (Repo-Pfad `flzroom` bleibt korrekt) und flz-full-suite-Doku sind umgestellt; `flz_data_protection` nutzt nur noch `flzrooms.*`-Vertrags-IDs. Offen: DDEV-Mount `custom_apps/flzroom` → `flzrooms` (`.ddev/docker-compose.flzroom.yaml`) — eigene Freigabe nötig (DDEV-Konfiguration, Stopp-Gate).
+- Status 08.12.2026: alle Consumer-Folgeaufgaben erledigt — orgsuite-Katalog (`id` `flzrooms`, `route` `flzrooms.page.index`), Parent-Skripte (Repo-Pfad `flzroom` bleibt korrekt), flz-full-suite-Doku, `flz_data_protection` (nur noch `flzrooms.*`-Vertrags-IDs) und DDEV-Mount (Ziel war bereits `custom_apps/flzrooms`; Compose-Override jetzt `nextcloud-dev/.ddev/docker-compose.flzrooms.yaml`, Parent-Commit nach Freigabe Simon 08.12.2026; `occ app:list` im laufenden Container unverändert `flzrooms: 0.13.4`). ROOM-STORE-04 damit vollständig abgeschlossen.
 
 ## Offene Datenschutz- und Runtime-Nachweise
 
