@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Store-Release 0.13.5 live (2026-12-08): Bump nötig, weil der Store 0.13.4 (seit 04.12.) nicht überschreibt (POST war HTTP 200). Kandidat `nc35-rc20261208-03` aus `ea8bace` signiert (SHA-256 `64f16b9e…5997`), GitHub-Release v0.13.5 + Store-POST HTTP 201; Store-Seite listet 0.13.5. ROOM-STORE-08 erledigt.
+
 ## 0.13.5 (2026-12-08)
 
 - Store-Release 0.13.5: Versions-Bump, weil der Store bestehende Versionen nicht überschreibt (Kandidat nc35-rc20261208-02 wurde als 0.13.4 mit HTTP 200 abgelehnt). Inhalt: alle seit 0.13.4 unreleased Änderungen (siehe bisheriger Unreleased-Abschnitt). Kandidat nc35-rc20261208-03, signiert, Store-Upload HTTP 201.
