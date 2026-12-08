@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Store 2026-12-08: Kandidat `nc35-rc20261208-02` aus HEAD `3d78d9f` gebaut (Gate exit 0, SHA-256 `23a60175…a16e`) und in DDEV signiert + sha512-verifiziert inkl. Negativtest — `dist/flzrooms-store-nc35-rc20261208-02-signed.tar.gz` (SHA-256 `a333a51a…71a0c`, 203 Dateien; Zertifikat PR #1507, crt-SHA-256 `46d5371e…ccb8` gegen upstream master verifiziert, key↔cert-Pubkey-Match). Verbleibend: Registrierung + Store-Upload (Simon). Details in `docs/store-readiness.md`.
+
 - Neuer öffentlicher Provider-Vertrag `PublicApi\V1\RoomCatalogQueryEvent` (V1, CONTRACT_VERSION 1.0) + `RoomCatalogQueryListener`: liefert Konsumenten (flzcalendar, flz_planer) den buchbaren Raumkatalog (id, name, sortOrder — sortiert, ohne Buchungsdaten); antwortet nur bei passender Vertragsversion und actorUid, sonst leere Liste. Buchungsrechte-Prüfung bleibt beim `RoomBookingRequestListener` autoritativ. Registriert in `Application`; Test `tests/Contract/RoomCatalogQueryContractTest.php` (Version, Sortierung, Drift, Doppel-respond, Fremd-Event); PHP-/JS-Suiten grün.
 
 - Datenexport „Meine Buchungen" (Art. 20 DSGVO / EU Data Act, additiv): `GET /api/export/{json|csv}` liefert alle eigenen Buchungen als JSON/CSV-Download (nur angemeldete UID, serverseitig erzwungen; 403 ohne Session/Berechtigung, 400 bei ungültigem Format). `BookingRepository::findAllByUserUid` + `BookingService::export` + `ApiController::export`; TDD `tests/Controller/ApiControllerExportTest.php` (Red→Green, inkl. CSV-Escaping, Fremddaten-Ausschluss, Routen-Vertrag). PHP-/JS-Suiten grün; l10n-Kataloge (en/en_GB/de/de_DE + en.js/en_GB.js), `resources/privacy-processing.json` (`exports_and_reports`) und HANDBUCH aktualisiert.
