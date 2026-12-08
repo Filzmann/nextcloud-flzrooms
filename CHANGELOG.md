@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 0.13.5 (2026-12-08)
+
+- Store-Release 0.13.5: Versions-Bump, weil der Store bestehende Versionen nicht überschreibt (Kandidat nc35-rc20261208-02 wurde als 0.13.4 mit HTTP 200 abgelehnt). Inhalt: alle seit 0.13.4 unreleased Änderungen (siehe bisheriger Unreleased-Abschnitt). Kandidat nc35-rc20261208-03, signiert, Store-Upload HTTP 201.
+
+
 - Store 2026-12-08: Kandidat `nc35-rc20261208-02` aus HEAD `3d78d9f` gebaut (Gate exit 0, SHA-256 `23a60175…a16e`) und in DDEV signiert + sha512-verifiziert inkl. Negativtest — `dist/flzrooms-store-nc35-rc20261208-02-signed.tar.gz` (SHA-256 `a333a51a…71a0c`, 203 Dateien; Zertifikat PR #1507, crt-SHA-256 `46d5371e…ccb8` gegen upstream master verifiziert, key↔cert-Pubkey-Match). Verbleibend: Registrierung + Store-Upload (Simon). Details in `docs/store-readiness.md`.
 
 - Neuer öffentlicher Provider-Vertrag `PublicApi\V1\RoomCatalogQueryEvent` (V1, CONTRACT_VERSION 1.0) + `RoomCatalogQueryListener`: liefert Konsumenten (flzcalendar, flz_planer) den buchbaren Raumkatalog (id, name, sortOrder — sortiert, ohne Buchungsdaten); antwortet nur bei passender Vertragsversion und actorUid, sonst leere Liste. Buchungsrechte-Prüfung bleibt beim `RoomBookingRequestListener` autoritativ. Registriert in `Application`; Test `tests/Contract/RoomCatalogQueryContractTest.php` (Version, Sortierung, Drift, Doppel-respond, Fremd-Event); PHP-/JS-Suiten grün.
