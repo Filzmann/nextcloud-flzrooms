@@ -43,6 +43,7 @@ erledigte Änderungen in `CHANGELOG.md` und geltende Architektur in
 
 ## Aktueller Fokus
 
+- Staging-Pass 2026-12-08 (DDEV, NC 35.0.3.2): `tests/http-smoke.sh` OK (Buchung, Rechte, Admin). Verbleibend: Fremdeingriff/Audit/Notifications nach echter DPO-Entscheidung, visuelle Abnahme.
 - App-lokalen temporären Admin-Vollzugriff und seine rollenabhängige
   Freigabesteuerung in DDEV und auf Staging abnehmen.
 - Vollständige Ende-zu-Ende-Abnahme von Fremdeingriff, Audit und
