@@ -27,16 +27,20 @@ window.OC = {
     requestToken: 'room-token',
 };
 const context = vm.createContext({
-    document: { getElementById: id => id === 'notice' ? noticeElement : null },
+    document: {
+        documentElement: { dataset: { locale: 'de_DE' }, lang: 'de' },
+        getElementById: id => id === 'notice' ? noticeElement : null,
+    },
     encodeURIComponent,
     Error,
+    Intl,
     JSON,
     Object,
     OC: window.OC,
     String,
     window,
 });
-for (const file of ['api-client.js', 'model.js', 'overlay.js', 'repository.js', 'tabs.js', 'ui.js']) {
+for (const file of ['api-client.js', 'l10n.js', 'model.js', 'overlay.js', 'pdfjs-loader.js', 'repository.js', 'tabs.js', 'ui.js']) {
     const sourcePath = fileURLToPath(new URL(file, bundleRoot));
     vm.runInContext(readFileSync(sourcePath, 'utf8'), context, { filename: sourcePath });
 }
@@ -55,6 +59,12 @@ if (!shared?.api?.ApiClient || !shared?.models?.Model || !shared?.repositories?.
 }
 if ('LocalBase' in window) {
     throw new Error('Das app-lokale Browser-Bundle erzeugt ein window.LocalBase-Global.');
+}
+if (typeof shared?.l10n?.t !== 'function' || shared.l10n.t('Hallo {name}', { name: 'Welt' }) !== 'Hallo Welt') {
+    throw new Error('Das gebündelte l10n-Modul (Paket 0.4.0) übersetzt nicht korrekt.');
+}
+if (typeof shared?.pdfjs?.load !== 'function' || typeof shared?.pdfjs?.assetUrl !== 'function') {
+    throw new Error('Der gebündelte pdfjs-loader (Paket 0.4.0) fehlt im Bundle.');
 }
 
 const client = new shared.api.ApiClient({ appId: 'flzrooms' });
