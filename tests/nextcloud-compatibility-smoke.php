@@ -20,8 +20,8 @@ return [
     'uiPath' => '/index.php/apps/flzrooms/',
     'preGrantUiStatuses' => [200],
     'postGrantUiStatuses' => [200],
-    'grantService' => OCA\FlzRooms\Service\TemporaryAdminAccessService::class,
-    'grantManagerGroups' => static fn(): array => [OCA\FlzRooms\Service\TemporaryAdminAccessService::GRANT_MANAGER_GROUP],
+    'grantService' => OCA\FlzRooms\Vendor\Filzmann\Shared\AdminAccess\TemporaryAdminAccessService::class,
+    'grantManagerGroups' => static fn(): array => ['Datenschutzbeauftragte'],
     'permissionProbe' => static fn(string $uid): bool => OCP\Server::get(RoomAccessService::class)->canManageAllBookings(),
     'apiSmokes' => [
         ['/index.php/apps/flzrooms/api/month/2035-01', [200]],

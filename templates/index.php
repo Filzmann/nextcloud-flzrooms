@@ -15,6 +15,7 @@
 \OCP\Util::addScript('flzrooms','admin-access');
 \OCP\Util::addScript('flzrooms','retention-policy');
 \OCP\Util::addScript('flzrooms','permission-settings');
+\OCP\Util::addScript('flzrooms','shared/tabs');
 \OCP\Util::addScript('flzrooms','settings-tabs');
 $canManageRooms = $_['canManageRooms'] ?? false;
 if ($canManageRooms) {

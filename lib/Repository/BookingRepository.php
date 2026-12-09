@@ -71,6 +71,29 @@ final class BookingRepository {
         return Booking::get_all(array_map([$this, 'mapRow'], $rows));
     }
 
+    /**
+     * Alle Buchungen des Nutzers ohne Limit (Export „Meine Buchungen",
+     * Art. 20 DSGVO / EU Data Act).
+     *
+     * @return list<Booking>
+     */
+    public function findAllByUserUid(string $uid): array {
+        $qb = $this->db->getQueryBuilder();
+        $rows = $qb
+            ->select('id', 'room_id', 'user_uid', 'purpose', 'title', 'starts_at', 'ends_at')
+            ->from('flz_room_bookings')
+            ->where($qb->expr()->eq(
+                'user_uid',
+                $qb->createNamedParameter($uid, IQueryBuilder::PARAM_STR),
+            ))
+            ->orderBy('starts_at', 'ASC')
+            ->addOrderBy('id', 'ASC')
+            ->executeQuery()
+            ->fetchAllAssociative();
+
+        return Booking::get_all(array_map([$this, 'mapRow'], $rows));
+    }
+
     /** @return list<Booking> */
     public function findEndedByUserUid(string $uid, DateTimeImmutable $cutoff, int $limit): array {
         $qb = $this->db->getQueryBuilder();

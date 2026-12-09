@@ -23,6 +23,13 @@ Gesundheits-, Fall- oder andere unnötige Drittpersonenangaben einzutragen.
 Buchungen desselben Raums dürfen sich nicht überschneiden; angrenzende
 Buchungen sind erlaubt.
 
+**Datenexport „Meine Buchungen" (Art. 20 DSGVO / EU Data Act):** Über
+`GET /api/export/json` oder `GET /api/export/csv` laden Sie alle Ihre eigenen
+Buchungen als maschinenlesbare Datei herunter (JSON bzw. CSV mit den Spalten
+`id`, `room_id`, `user_uid`, `purpose`, `title`, `starts_at`, `ends_at`). Der
+Export enthält ausschließlich Ihre eigenen Buchungen; die Prüfung erfolgt
+serverseitig an der angemeldeten Sitzung.
+
 ## Für Administratorinnen und Administratoren
 
 Die App wird in der App-Verwaltung von Nextcloud aktiviert. Raumstammdaten,

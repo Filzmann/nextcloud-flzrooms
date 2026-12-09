@@ -7,6 +7,7 @@ execFileSync('node',['--check',new URL('../js/admin.js',import.meta.url).pathnam
 execFileSync('node',['--check',new URL('../js/admin-access.js',import.meta.url).pathname],{stdio:'inherit'});
 execFileSync('node',['--check',new URL('../js/permission-settings.js',import.meta.url).pathname],{stdio:'inherit'});
 execFileSync('node',['--check',new URL('../js/settings-tabs.js',import.meta.url).pathname],{stdio:'inherit'});
+for(const file of readdirSync(new URL('../js/shared',import.meta.url))) if(file.endsWith('.js')) execFileSync('node',['--check',new URL(`../js/shared/${file}`,import.meta.url).pathname],{stdio:'inherit'});
 execFileSync('node',['--check',new URL('../js/room-management-settings.js',import.meta.url).pathname],{stdio:'inherit'});
 execFileSync('node',['--check',new URL('../js/retention-policy.js',import.meta.url).pathname],{stdio:'inherit'});
 execFileSync('node',[new URL('./js/frontend-smoke.mjs',import.meta.url).pathname],{stdio:'inherit'});

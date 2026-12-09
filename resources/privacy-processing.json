@@ -109,7 +109,8 @@
         "article_15_relevance": "Eigene Buchungen werden subjectgebunden ausgegeben; der mögliche Drittpersonen-Freititel wird durch einen neutralen Platzhalter ersetzt.",
         "other_outputs": [
         "Gemeinsame Monatsansicht für berechtigte Organigrammrollen mit eigenständig serverseitig begrenztem Freititel",
-          "Administrative REVIEW-Vorschau ohne automatische Maßnahme"
+          "Administrative REVIEW-Vorschau ohne automatische Maßnahme",
+          "Maschinenlesbarer Eigenexport aller eigenen Buchungen als JSON/CSV über GET /api/export/{format} (Art. 20 DSGVO / EU Data Act; nur eigene UID, serverseitig erzwungen)"
         ],
         "minimization": "Art.-15-Ausgabe auf Raum, Zweck und Zeitraum begrenzen und Freititel redigieren."
       },

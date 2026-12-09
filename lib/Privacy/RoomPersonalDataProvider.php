@@ -10,10 +10,10 @@ use OCA\FlzRooms\Repository\BookingRepository;
 use OCA\FlzRooms\Repository\BookingInterventionAuditRepository;
 use OCA\FlzRooms\Repository\InterventionNotificationQueueRepository;
 use OCA\FlzRooms\Repository\RoomRepository;
-use OCA\FlzRooms\Repository\TemporaryAdminAccessRepository;
 use OCA\FlzRooms\Service\OrganizationCalendarContextService;
 use OCA\FlzRooms\Service\RoomRetentionPolicyService;
 use OCA\FlzRooms\Service\RoomAdminLayoutService;
+use OCA\FlzRooms\Vendor\Filzmann\Shared\AdminAccess\TemporaryAdminAccessRepositoryInterface;
 use OCA\FlzDataProtection\PublicApi\V1\PersonalDataEntry;
 use OCA\FlzDataProtection\PublicApi\V1\PersonalDataPage;
 use OCA\FlzDataProtection\PublicApi\V1\PersonalDataProvider;
@@ -27,7 +27,7 @@ final class RoomPersonalDataProvider implements PersonalDataProvider {
         private RoomRepository $rooms,
         private RoomRetentionPolicyService $retentionPolicy,
         private OrganizationCalendarContextService $calendarContext,
-        private TemporaryAdminAccessRepository $adminAccess,
+        private TemporaryAdminAccessRepositoryInterface $adminAccess,
         private RoomAdminLayoutService $adminLayout,
         private ?BookingInterventionAuditRepository $interventionAudit = null,
         private ?InterventionNotificationQueueRepository $interventionQueue = null,

@@ -9,7 +9,7 @@ namespace OCP\AppFramework\Http {
     class JSONResponse { public function __construct(private array $data=[],private int $status=200){} public function getStatus():int{return $this->status;} }
 }
 namespace OCP\AppFramework\Http\Attribute { #[\Attribute(\Attribute::TARGET_METHOD)] final class NoAdminRequired {} #[\Attribute(\Attribute::TARGET_METHOD)] final class NoCSRFRequired {} }
-namespace OCP\Capabilities { interface ICapabilitiesManager { public function getCapabilities(): array; } }
+namespace OC { class CapabilitiesManager { public function getCapabilities(bool $public = false, bool $initialState = false): array { return []; } } }
 namespace OCP {
     class Server {
         private static array $services = [];
@@ -22,7 +22,14 @@ namespace OCP {
 }
 namespace OCA\FlzRooms\AppInfo { final class Application { public const APP_ID='flzrooms'; } }
 namespace OCA\FlzRooms\Service {
-    final class TemporaryAdminAccessService { public bool $needsGrant=false; public function canManageGrants():bool{return false;} public function currentAdminNeedsGrant():bool{return $this->needsGrant;} }
+    final class TemporaryAdminAccessService implements \OCA\FlzRooms\Vendor\Filzmann\Shared\AdminAccess\TemporaryAdminAccessManager {
+        public bool $needsGrant=false;
+        public function state():array{return ['maxDurationMinutes'=>1440,'history'=>[]];}
+        public function activate(string $targetUid,int $durationMinutes):array{return [];}
+        public function revoke(string $targetUid):bool{return true;}
+        public function canManageGrants():bool{return false;}
+        public function currentAdminNeedsGrant():bool{return $this->needsGrant;}
+    }
     final class RoomRetentionPolicyService { public function canConfigure():bool{return false;} }
     final class RoomAccessService { public bool $allowed=false; public bool $manageRooms=false; public function canView():bool{return $this->allowed;} public function canManageRooms():bool{return $this->manageRooms;} }
     final class RoomPermissionPolicyService { public bool $configurator=false; public function canConfigure():bool{return $this->configurator;} }
@@ -58,22 +65,22 @@ namespace {
     $gatedController=new PageController(new class implements OCP\IRequest{},$adminAccess,new RoomRetentionPolicyService(),$access,$permissions);
 
     // Positiv: flz_data_protection available=true + dpo_configured=true, Grant fehlt -> Overlay anzeigen
-    \OCP\Server::setService('\\OC\\CapabilitiesManager',new class implements \OCP\Capabilities\ICapabilitiesManager {
-        public function getCapabilities(): array { return ['flz_data_protection'=>['available'=>true,'dpo_configured'=>true]]; }
+    \OCP\Server::setService('\\OC\\CapabilitiesManager',new class extends \OC\CapabilitiesManager {
+        public function getCapabilities(bool $public = false, bool $initialState = false): array { return ['flz_data_protection'=>['available'=>true,'dpo_configured'=>true]]; }
     });
     $gatedPage=$gatedController->index();
     if(!$gatedPage instanceof OCP\AppFramework\Http\TemplateResponse||($gatedPage->params['showMissingAdminGrant']??false)!==true)throw new RuntimeException('Positiv: Overlay muss bei bestätigter Datenschutz-Capability und fehlendem Grant angezeigt werden.');
 
     // Negativ 1: dpo_configured=false, Grant fehlt -> kein Overlay
-    \OCP\Server::setService('\\OC\\CapabilitiesManager',new class implements \OCP\Capabilities\ICapabilitiesManager {
-        public function getCapabilities(): array { return ['flz_data_protection'=>['available'=>true,'dpo_configured'=>false]]; }
+    \OCP\Server::setService('\\OC\\CapabilitiesManager',new class extends \OC\CapabilitiesManager {
+        public function getCapabilities(bool $public = false, bool $initialState = false): array { return ['flz_data_protection'=>['available'=>true,'dpo_configured'=>false]]; }
     });
     $ungatedPage=$gatedController->index();
     if(!$ungatedPage instanceof OCP\AppFramework\Http\TemplateResponse||($ungatedPage->params['showMissingAdminGrant']??true)!==false)throw new RuntimeException('Negativ: Ohne bestätigte Datenschutzrolle darf das Overlay trotz fehlendem Grant nicht erscheinen.');
 
     // Negativ 2: Capability fehlt vollständig, Grant fehlt -> kein Overlay
-    \OCP\Server::setService('\\OC\\CapabilitiesManager',new class implements \OCP\Capabilities\ICapabilitiesManager {
-        public function getCapabilities(): array { return []; }
+    \OCP\Server::setService('\\OC\\CapabilitiesManager',new class extends \OC\CapabilitiesManager {
+        public function getCapabilities(bool $public = false, bool $initialState = false): array { return []; }
     });
     $noCapPage=$gatedController->index();
     if(!$noCapPage instanceof OCP\AppFramework\Http\TemplateResponse||($noCapPage->params['showMissingAdminGrant']??true)!==false)throw new RuntimeException('Negativ: Fehlende flz_data_protection-Capability darf das Overlay trotz fehlendem Grant nicht erscheinen.');

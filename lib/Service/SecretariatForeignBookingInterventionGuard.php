@@ -37,7 +37,7 @@ final class SecretariatForeignBookingInterventionGuard {
                 return null;
             }
 
-            $scope = ScopeAuthorizationQueryEvent::FLZROOM_SECRETARIAT_FOREIGN_BOOKING_INTERVENTION;
+            $scope = ScopeAuthorizationQueryEvent::FLZROOMS_SECRETARIAT_FOREIGN_BOOKING_INTERVENTION;
             $contractVersion = ScopeAuthorizationQueryEvent::CONTRACT_VERSION;
 
             $event = new ScopeAuthorizationQueryEvent(
@@ -49,7 +49,7 @@ final class SecretariatForeignBookingInterventionGuard {
             return $event->isAuthorized() ? $uid : null;
         } catch (Throwable $error) {
             $this->logger->warning('Risikoscope für einen Sekretariatseingriff konnte nicht geprüft werden.', [
-                'scope' => 'flzroom-secretariat-foreign-booking-intervention',
+                'scope' => 'flzrooms-secretariat-foreign-booking-intervention',
                 'exception' => $error,
             ]);
             return null;

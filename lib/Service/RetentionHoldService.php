@@ -11,7 +11,7 @@ use InvalidArgumentException;
 use OCA\FlzRooms\Privacy\RoomRetentionExecutionProvider;
 use OCA\FlzRooms\Repository\BookingRepository;
 use OCA\FlzRooms\Repository\RetentionHoldRepository;
-use OCA\FlzRooms\Repository\TemporaryAdminAccessRepository;
+use OCA\FlzRooms\Repository\RoomAdminAccessHistoryRepositoryInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IDBConnection;
 use OCP\IGroupManager;
@@ -19,7 +19,7 @@ use OCP\IUserSession;
 use Throwable;
 
 final class RetentionHoldService {
-    public function __construct(private RetentionHoldRepository $holds,private BookingRepository $bookings,private TemporaryAdminAccessRepository $adminHistory,private IGroupManager $groups,private IUserSession $session,private ITimeFactory $clock,private IDBConnection $db){}
+    public function __construct(private RetentionHoldRepository $holds,private BookingRepository $bookings,private RoomAdminAccessHistoryRepositoryInterface $adminHistory,private IGroupManager $groups,private IUserSession $session,private ITimeFactory $clock,private IDBConnection $db){}
     public function place(string $policyId,string $recordReference,string $reasonCode,string $evidenceReference):array{
         $uid=$this->requireDpo();$this->validatePolicyAndReference($policyId,$recordReference);$reasonCode=$this->technicalId($reasonCode,64);$evidenceReference=$this->reference($evidenceReference);$now=$this->clock->now();
         $this->db->beginTransaction();try{$this->lockTarget($policyId,$recordReference);if($this->holds->activeFor($policyId,$recordReference)!==null)throw new DomainException('Für diesen Datensatz besteht bereits ein Hold.');$id=$this->holds->place($policyId,$recordReference,$reasonCode,$evidenceReference,$uid,$now,$now->add(new DateInterval('P90D')));$this->db->commit();}

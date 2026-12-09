@@ -6,6 +6,7 @@ namespace OCA\FlzRooms\Service;
 
 use OCA\FlzRooms\AppInfo\AppId;
 use OCA\FlzRooms\Model\Booking;
+use OCA\FlzRooms\Vendor\Filzmann\Shared\AdminAccess\TemporaryAdminAccessChecker;
 use OCP\App\IAppManager;
 use OCP\IGroupManager;
 use OCP\IUser;

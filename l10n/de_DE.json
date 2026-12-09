@@ -1,5 +1,6 @@
 {
   "translations": {
+  "Raumbelegung und Buchung – DSGVO-konform, self-hosted auf Ihrem eigenen Nextcloud-Server.": "Raumbelegung und Buchung – DSGVO-konform, self-hosted auf Ihrem eigenen Nextcloud-Server.",
     " Ich bestätige die Installation synthetischer Demodaten.": " Ich bestätige die Installation synthetischer Demodaten.",
     "Adminlayout enthält unbekannte oder doppelte Karten.": "Adminlayout enthält unbekannte oder doppelte Karten.",
     "Adminlayout ist ungültig.": "Adminlayout ist ungültig.",
@@ -33,6 +34,7 @@
     "Demo-Pack per Drag-and-drop verschieben": "Demo-Pack per Drag-and-drop verschieben",
     "Demo-Pack wird geprüft und installiert …": "Demo-Pack wird geprüft und installiert …",
     "Der Block mit dem ungültigen Pflichtfeld wurde geöffnet.": "Der Block mit dem ungültigen Pflichtfeld wurde geöffnet.",
+    "Der Export konnte nicht erstellt werden.": "Der Export konnte nicht erstellt werden.",
     "Der Raum konnte nicht angelegt werden.": "Der Raum konnte nicht angelegt werden.",
     "Der Raum konnte nicht gelöscht werden.": "Der Raum konnte nicht gelöscht werden.",
     "Der Raum konnte nicht gespeichert werden.": "Der Raum konnte nicht gespeichert werden.",
@@ -81,7 +83,6 @@
     "Legen Sie im Formular der Karte „Räume“ einen ersten Raum an.": "Legen Sie im Formular der Karte „Räume“ einen ersten Raum an.",
     "Lesen und eigene Buchungen verwalten sind standardmäßig allen Organigrammrollen erlaubt. Die Rechtezuordnung verwaltet die Datenschutzbeauftragte im Tab „Einstellungen“.": "Lesen und eigene Buchungen verwalten sind standardmäßig allen Organigrammrollen erlaubt. Die Rechtezuordnung verwaltet die Datenschutzbeauftragte im Tab „Einstellungen“.",
     "Monat ist ungültig.": "Monat ist ungültig.",
-    "Monatliche Raumbelegung und kollisionsfreie Raumbuchungen.": "Monatliche Raumbelegung und kollisionsfreie Raumbuchungen.",
     "Nachweisreferenz ist ungültig.": "Nachweisreferenz ist ungültig.",
     "Name": "Name",
     "Name ": "Name ",
@@ -122,6 +123,7 @@
     "Ungültige Organisationsrollen-Zuordnung.": "Ungültige Organisationsrollen-Zuordnung.",
     "Ungültiger Buchungszeitpunkt.": "Ungültiger Buchungszeitpunkt.",
     "Ungültiger Raum-Retention-Cursor.": "Ungültiger Raum-Retention-Cursor.",
+    "Ungültiges Exportformat.": "Ungültiges Exportformat.",
     "Verwaltet Räume und eigene beziehungsweise administrative Buchungen in einer kompakten Monatsmatrix.": "Verwaltet Räume und eigene beziehungsweise administrative Buchungen in einer kompakten Monatsmatrix.",
     "Vorhandene Räume": "Vorhandene Räume",
     "Zieldatensatz wurde nicht gefunden.": "Zieldatensatz wurde nicht gefunden.",

@@ -11,7 +11,6 @@ namespace OCP\App {
     interface IAppManager { public function isEnabledForUser(string $appId, ?\OCP\IUser $user): bool; }
 }
 namespace OCA\FlzRooms\Service {
-    interface TemporaryAdminAccessChecker { public function hasActiveGrant(string $uid): bool; }
     class RoomPermissionPolicyService {
         public const ROOM_READ='room.read';
         public const BOOKING_MANAGE_OWN='booking.manage-own';
@@ -34,7 +33,7 @@ namespace {
         $apps=new class($appEnabled) implements OCP\App\IAppManager { public function __construct(private bool $enabled){} public function isEnabledForUser(string $appId, ?OCP\IUser $user): bool{return $appId==='flzrooms' && $user!==null && $this->enabled;} };
         $catalog=new OCA\FlzRooms\Service\OrganizationRoleCatalogService();
         $catalog->status=$orgStatus;
-        $temporary=new class($grantActive) implements OCA\FlzRooms\Service\TemporaryAdminAccessChecker { public function __construct(private bool $active){} public function hasActiveGrant(string $uid): bool{return $this->active;} };
+        $temporary=new class($grantActive) implements \OCA\FlzRooms\Vendor\Filzmann\Shared\AdminAccess\TemporaryAdminAccessChecker { public function __construct(private bool $active){} public function hasActiveGrant(string $uid): bool{return $this->active;} };
         $permissions=new OCA\FlzRooms\Service\RoomPermissionPolicyService();
         $permissions->grants=$grants;
         return new OCA\FlzRooms\Service\RoomAccessService($session,$groups,$temporary,$permissions,new OCA\FlzRooms\Service\SecretariatForeignBookingInterventionGuard(),$apps,$catalog);

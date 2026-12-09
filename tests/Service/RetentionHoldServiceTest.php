@@ -9,7 +9,17 @@ namespace OCP {
 namespace OCP\AppFramework\Utility{interface ITimeFactory{public function now():\DateTimeImmutable;}}
 namespace OCA\FlzRooms\Repository {
     final class BookingRepository { public bool $exists=true;public function findForUpdate(int $id):?object{return$this->exists?(object)['id'=>$id]:null;} }
-    final class TemporaryAdminAccessRepository { public bool $exists=true;public function findForUpdate(int $id):?array{return$this->exists?['id'=>$id]:null;} }
+    final class TemporaryAdminAccessRepository implements RoomAdminAccessHistoryRepositoryInterface {
+        public bool $exists=true;
+        public function replaceActive(string $targetUid,string $grantedBy,\DateTimeImmutable $startsAt,\DateTimeImmutable $endsAt):array{return [];}
+        public function revokeActive(string $targetUid,string $revokedBy,\DateTimeImmutable $revokedAt):bool{return false;}
+        public function activeFor(string $targetUid,\DateTimeImmutable $at):?array{return null;}
+        public function history():array{return [];}
+        public function historyForUid(string $uid,int $limit):array{return [];}
+        public function endedBefore(\DateTimeImmutable $cutoff,int $limit,int $offset=0):array{return [];}
+        public function findForUpdate(int $id):?array{return$this->exists?['id'=>$id]:null;}
+        public function deleteIfActualEnd(int $id,\DateTimeImmutable $actualEnd):bool{return false;}
+    }
     final class RetentionHoldRepository {
         public array $rows=[];
         public function activeFor(string $policyId,string $reference):?array{foreach(array_reverse($this->rows)as$row)if($row['policyId']===$policyId&&$row['recordReference']===$reference&&$row['releasedAt']===null)return$row;return null;}

@@ -8,7 +8,6 @@ namespace OCP {
     interface IGroupManager { public function isAdmin(string $uid): bool; }
 }
 namespace OCA\FlzRooms\Service {
-    interface TemporaryAdminAccessChecker { public function hasActiveGrant(string $uid): bool; }
     class RoomPermissionPolicyService {
         public const ROOM_READ='room.read';
         public const BOOKING_MANAGE_OWN='booking.manage-own';
@@ -23,7 +22,7 @@ namespace {
     $user=new class implements OCP\IUser { public function getUID(): string { return 'anna'; } };
     $session=new class($user) implements OCP\IUserSession { public function __construct(private ?OCP\IUser $user){} public function getUser(): ?OCP\IUser{return $this->user;} };
     $groups=new class implements OCP\IGroupManager { public bool $admin=false; public function isAdmin(string $uid): bool{return $this->admin;} };
-    $grants=new class implements OCA\FlzRooms\Service\TemporaryAdminAccessChecker {
+    $grants=new class implements \OCA\FlzRooms\Vendor\Filzmann\Shared\AdminAccess\TemporaryAdminAccessChecker {
         public bool $active=false;
         public function hasActiveGrant(string $uid): bool { return $this->active && $uid === 'anna'; }
     };

@@ -14,6 +14,7 @@ use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
+use OCP\AppFramework\Http\DataDownloadResponse;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\IL10N;
@@ -46,6 +47,30 @@ final class ApiController extends Controller {
         } catch (\Throwable $error) {
             $this->logger->error('Raummonat konnte nicht geladen werden.', ['exception' => $error]);
             return $this->error('Der Raummonat konnte nicht geladen werden.', Http::STATUS_BAD_REQUEST);
+        }
+    }
+
+    /**
+     * Export „Meine Buchungen" (Art. 20 DSGVO / EU Data Act): nur eigene
+     * Buchungen des angemeldeten Nutzers als JSON- oder CSV-Download.
+     */
+    #[NoAdminRequired]
+    #[NoCSRFRequired]
+    public function export(string $format): DataDownloadResponse|JSONResponse {
+        if (!$this->access->canView()) return $this->denied();
+        $uid = $this->access->currentUid();
+        if ($uid === '') return $this->denied();
+
+        try {
+            $export = $this->bookings->export($uid, $format);
+
+            return new DataDownloadResponse($export['content'], $export['filename'], $export['content_type']);
+        } catch (\InvalidArgumentException) {
+            return $this->error('Ungültiges Exportformat.', Http::STATUS_BAD_REQUEST);
+        } catch (\Throwable $error) {
+            $this->logger->error('Buchungsexport fehlgeschlagen.', ['exception' => $error]);
+
+            return $this->error('Der Export konnte nicht erstellt werden.', Http::STATUS_INTERNAL_SERVER_ERROR);
         }
     }
 

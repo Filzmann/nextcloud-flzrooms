@@ -6,7 +6,7 @@ $root = dirname(__DIR__);
 $bundleRoot = $root . '/js/shared';
 $violations = [];
 
-foreach (['api-client.js', 'model.js', 'overlay.js', 'repository.js', 'ui.js', 'LICENSE', 'flz-shared.lock.json'] as $asset) {
+foreach (['api-client.js', 'l10n.js', 'model.js', 'overlay.js', 'pdfjs-loader.js', 'repository.js', 'tabs.js', 'ui.js', 'LICENSE', 'flz-shared.lock.json'] as $asset) {
     if (!is_file($bundleRoot . '/' . $asset)) {
         $violations[] = 'js/shared/' . $asset . ': app-lokales Kategorie-A-Artefakt fehlt';
     }
@@ -21,7 +21,7 @@ if (is_file($lockPath)) {
         || ($lock['app_namespace'] ?? null) !== 'FlzRooms'
         || ($lock['browser_global'] ?? null) !== 'window.OCA.FlzRooms.Shared'
         || ($lock['packages']['browser']['name'] ?? null) !== '@filzmann/shared-browser'
-        || ($lock['packages']['browser']['version'] ?? null) !== '0.1.0'
+        || ($lock['packages']['browser']['version'] ?? null) !== '0.4.0'
         || !preg_match('/^[a-f0-9]{64}$/', (string)($lock['packages']['browser']['sha256'] ?? ''))
         || array_keys($lock['packages'] ?? []) !== ['browser']) {
         $violations[] = 'js/shared/flz-shared.lock.json: Browser-Paket, Zielglobal oder Quelldigest ist inkohärent';
@@ -54,6 +54,15 @@ if (!str_contains($indexTemplate, "addScript('flzrooms','shared/overlay')")
 }
 if (strpos($indexTemplate, 'shared/overlay') > strpos($indexTemplate, "addScript('flzrooms','admin-access')")) {
     $violations[] = 'templates/index.php: shared/overlay wird nicht vor admin-access geladen';
+}
+if (!str_contains($indexTemplate, "addScript('flzrooms','shared/tabs')")
+    && !str_contains($indexTemplate, "addScript('flzrooms', 'shared/tabs')")) {
+    $violations[] = 'templates/index.php: shared/tabs wird nicht app-lokal geladen';
+}
+$tabsPosition = strpos($indexTemplate, 'shared/tabs');
+$settingsTabsPosition = strpos($indexTemplate, "'settings-tabs'");
+if ($tabsPosition === false || $settingsTabsPosition === false || $tabsPosition > $settingsTabsPosition) {
+    $violations[] = 'templates/index.php: shared/tabs wird nicht vor dem settings-tabs-Auto-Init geladen';
 }
 if (!str_contains($adminTemplate, "addScript('flzrooms', 'components/organization-dashboard')")
     || !str_contains($adminSource, 'window.FlzRooms.OrganizationDashboard')

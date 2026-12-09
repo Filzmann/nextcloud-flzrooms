@@ -6,6 +6,7 @@ return ['routes' => [
     ['name' => 'page#index', 'url' => '/', 'verb' => 'GET'],
     ['name' => 'api#month', 'url' => '/api/month/{month}', 'verb' => 'GET'],
     ['name' => 'api#rooms', 'url' => '/api/rooms', 'verb' => 'GET'],
+    ['name' => 'api#export', 'url' => '/api/export/{format}', 'verb' => 'GET', 'requirements' => ['format' => 'json|csv']],
     ['name' => 'api#createBooking', 'url' => '/api/bookings', 'verb' => 'POST'],
     ['name' => 'api#updateBooking', 'url' => '/api/bookings/{id}', 'verb' => 'PUT'],
     ['name' => 'api#deleteBooking', 'url' => '/api/bookings/{id}', 'verb' => 'DELETE'],

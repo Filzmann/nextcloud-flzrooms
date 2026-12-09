@@ -13,7 +13,7 @@ const roomWorkflowSource=readFileSync(new URL('../../js/modules/room-workflow.js
 const adminTemplate=readFileSync(new URL('../../templates/admin.php',import.meta.url),'utf8');
 const retentionPolicySource=readFileSync(new URL('../../js/retention-policy.js',import.meta.url),'utf8');
 const permissionSettingsSource=readFileSync(new URL('../../js/permission-settings.js',import.meta.url),'utf8');
-const settingsTabsSource=readFileSync(new URL('../../js/settings-tabs.js',import.meta.url),'utf8');
+const settingsTabsSource=readFileSync(new URL('../../js/shared/tabs.js',import.meta.url),'utf8')+'\n'+readFileSync(new URL('../../js/settings-tabs.js',import.meta.url),'utf8');
 const roomManagementSettingsSource=readFileSync(new URL('../../js/room-management-settings.js',import.meta.url),'utf8');
 const sources=['models/room.js','models/booking.js','repositories/room-repository.js','components/booking-dialog.js','components/room-settings.js','main.js','admin.js'].map((file)=>readFileSync(new URL(`../../js/${file}`,import.meta.url),'utf8')).join('\n')+calendarSource+wallTimeSource+timelineSource+workflowSource+roomWorkflowSource;
 for(const contract of ['class Room extends BaseModel','class Booking extends BaseModel','class RoomRepository extends BaseRepository','this.post(\'/api/bookings\'','class MonthCalendar','class BookingDialog','class BookingWorkflow','class RoomSettings','class RoomWorkflow','flzrooms:add-booking','flz-room-admin-room-body','window.confirm','this.title = String','title: String(values.get','requiresInterventionReason','reason: String(values.get']) if(!sources.includes(contract)) throw new Error(`Frontendvertrag fehlt: ${contract}`);
@@ -65,7 +65,8 @@ const roomWorkflow=new roomWorkflowContext.window.FlzRooms.RoomWorkflow({
 });
 await roomWorkflow.create({name:'Nord'}); await roomWorkflow.update(3,{name:'Süd'}); await roomWorkflow.remove({id:3,name:'Süd'});
 if(roomCalls.filter(call=>call[0]==='create').length!==1||roomCalls.filter(call=>call[0]==='update').length!==1||roomCalls.filter(call=>call[0]==='delete').length!==1) throw new Error('Raumworkflow unterscheidet Anlegen, Bearbeiten und Löschen nicht korrekt.');
-for(const contract of ['class SettingsTabs','role="tablist"','flz-room-tab-settings','flz-room-settings-view','aria-controls','aria-selected','ArrowLeft','ArrowRight','Home','End']) if(!settingsTabsSource.includes(contract)&&!indexTemplate.includes(contract)) throw new Error(`Zugänglicher Einstellungstab fehlt: ${contract}`);
+for(const contract of ['class Tabs','shared.ui.Tabs','hash: true','role="tablist"','flz-room-tab-settings','flz-room-settings-view','aria-controls','aria-selected','ArrowLeft','ArrowRight','Home','End']) if(!settingsTabsSource.includes(contract)&&!indexTemplate.includes(contract)) throw new Error(`Zugänglicher Einstellungstab fehlt: ${contract}`);
+if(!indexTemplate.includes("addScript('flzrooms','shared/tabs')")||indexTemplate.indexOf('shared/tabs')>indexTemplate.indexOf("'settings-tabs'")) throw new Error('shared/tabs wird nicht an der Position des bisherigen settings-tabs vor dem Auto-Init geladen.');
 for(const contract of ['class PermissionSettings','data-permission-matrix-body','dataset.permissionKey','selectedOptions','organizationGroupIds']) {
     const expectedPresent=!['selectedOptions','organizationGroupIds'].includes(contract);
     if(expectedPresent&&!permissionSettingsSource.includes(contract)&&!indexTemplate.includes(contract)) throw new Error(`Rechtematrix fehlt: ${contract}`);

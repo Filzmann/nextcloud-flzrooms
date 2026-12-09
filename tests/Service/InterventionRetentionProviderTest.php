@@ -4,7 +4,16 @@ declare(strict_types=1);
 
 namespace OCA\FlzRooms\Repository {
     final class BookingRepository { public function findEndedBefore(\DateTimeImmutable $cutoff,int $limit,int $offset=0):array{return [];} }
-    final class TemporaryAdminAccessRepository { public function endedBefore(\DateTimeImmutable $cutoff,int $limit,int $offset=0):array{return [];} }
+    final class TemporaryAdminAccessRepository implements RoomAdminAccessHistoryRepositoryInterface {
+        public function replaceActive(string $targetUid,string $grantedBy,\DateTimeImmutable $startsAt,\DateTimeImmutable $endsAt):array{return [];}
+        public function revokeActive(string $targetUid,string $revokedBy,\DateTimeImmutable $revokedAt):bool{return false;}
+        public function activeFor(string $targetUid,\DateTimeImmutable $at):?array{return null;}
+        public function history():array{return [];}
+        public function historyForUid(string $uid,int $limit):array{return [];}
+        public function endedBefore(\DateTimeImmutable $cutoff,int $limit,int $offset=0):array{return [];}
+        public function findForUpdate(int $id):?array{return null;}
+        public function deleteIfActualEnd(int $id,\DateTimeImmutable $actualEnd):bool{return false;}
+    }
     final class BookingInterventionAuditRepository {
         public int $deletes=0;
         public array $cutoffs=[];

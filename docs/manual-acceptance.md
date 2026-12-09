@@ -175,3 +175,7 @@ projektspezifischen Statusbegriffe dieses Formulars haben Vorrang.
 | Entscheidung zum aktuellen Entwicklungsstand | [ ] abgenommen [ ] mit Auflagen abgenommen [ ] nicht abgenommen |
 | Begründung der Gesamtentscheidung | |
 | Name / Datum | |
+
+## Staging-Pass 2026-12-08 (DDEV nextcloud-dev, NC 35.0.3.2, nach `occ upgrade`)
+
+- http-smoke OK (admin); integration-background-job-lifecycle rc=0. Version 0.13.5 nach Upgrade in DDEV aktiv.

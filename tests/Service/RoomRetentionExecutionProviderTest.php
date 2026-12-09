@@ -10,8 +10,13 @@ namespace OCA\FlzRooms\Repository {
         public function findForUpdate(int $id):?\OCA\FlzRooms\Model\Booking{return$this->rows[$id]??null;}
         public function deleteIfEndedAt(int $id,\DateTimeImmutable $endedAt):bool{if(!isset($this->rows[$id])||$this->rows[$id]->endsAt()!=$endedAt)return false;unset($this->rows[$id]);return true;}
     }
-    final class TemporaryAdminAccessRepository {
+    final class TemporaryAdminAccessRepository implements RoomAdminAccessHistoryRepositoryInterface {
         public array $rows=[];
+        public function replaceActive(string $targetUid,string $grantedBy,\DateTimeImmutable $startsAt,\DateTimeImmutable $endsAt):array{return [];}
+        public function revokeActive(string $targetUid,string $revokedBy,\DateTimeImmutable $revokedAt):bool{return false;}
+        public function activeFor(string $targetUid,\DateTimeImmutable $at):?array{return null;}
+        public function history():array{return array_values($this->rows);}
+        public function historyForUid(string $uid,int $limit):array{return array_slice($this->history(),0,$limit);}
         public function endedBefore(\DateTimeImmutable $cutoff,int $limit,int $offset=0):array{return array_slice(array_values(array_filter($this->rows,static fn($row)=>(($row['revokedAt']!==null&&$row['revokedAt']<$row['endsAt'])?$row['revokedAt']:$row['endsAt'])<=$cutoff)),$offset,$limit);}
         public function findForUpdate(int $id):?array{return$this->rows[$id]??null;}
         public function deleteIfActualEnd(int $id,\DateTimeImmutable $actualEnd):bool{if(!isset($this->rows[$id]))return false;$row=$this->rows[$id];$end=$row['revokedAt']!==null&&$row['revokedAt']<$row['endsAt']?$row['revokedAt']:$row['endsAt'];if($end!=$actualEnd)return false;unset($this->rows[$id]);return true;}

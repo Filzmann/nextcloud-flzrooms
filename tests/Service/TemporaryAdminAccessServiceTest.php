@@ -12,17 +12,11 @@ namespace OCP {
 namespace OCP\AppFramework\Utility {
     interface ITimeFactory extends \Psr\Clock\ClockInterface { public function getTime(): int; public function getDateTime(string $time='now',?\DateTimeZone $timezone=null):\DateTime; public function withTimeZone(\DateTimeZone $timezone):static; public function getTimeZone(?string $timezone=null):\DateTimeZone; }
 }
-namespace OCA\FlzRooms\Repository {
-    interface TemporaryAdminAccessRepositoryInterface {
-        public function replaceActive(string $targetUid,string $grantedBy,\DateTimeImmutable $startsAt,\DateTimeImmutable $endsAt):array;
-        public function revokeActive(string $targetUid,string $revokedBy,\DateTimeImmutable $revokedAt):bool;
-        public function activeFor(string $targetUid,\DateTimeImmutable $at):?array;
-        public function history():array;
-    }
-}
 namespace {
-    use OCA\FlzRooms\Repository\TemporaryAdminAccessRepositoryInterface;
-    use OCA\FlzRooms\Service\TemporaryAdminAccessService;
+    use OCA\FlzRooms\Vendor\Filzmann\Shared\AdminAccess\GroupTemporaryAdminAccessManagerPolicy;
+    use OCA\FlzRooms\Vendor\Filzmann\Shared\AdminAccess\TemporaryAdminAccessDeniedException;
+    use OCA\FlzRooms\Vendor\Filzmann\Shared\AdminAccess\TemporaryAdminAccessRepositoryInterface;
+    use OCA\FlzRooms\Vendor\Filzmann\Shared\AdminAccess\TemporaryAdminAccessService;
 
     $actor = new class implements OCP\IUser { public function getUID(): string { return 'admin-operator'; } };
     $session = new class($actor) implements OCP\IUserSession { public function __construct(public ?OCP\IUser $user) {} public function getUser(): ?OCP\IUser { return $this->user; } };
@@ -53,14 +47,15 @@ namespace {
         public bool $failReads=false;
         public function activeFor(string $targetUid,DateTimeImmutable $at):?array { if($this->failReads)throw new RuntimeException('storage unavailable');foreach(array_reverse($this->rows) as $row)if($row['targetUid']===$targetUid&&$row['revokedAt']===null&&$row['startsAt']<=$at&&$row['endsAt']>$at)return $row;return null; }
         public function history():array { return array_reverse($this->rows); }
+        public function historyForUid(string $uid,int $limit):array { return array_slice($this->history(),0,$limit); }
     };
     $logger = new class implements Psr\Log\LoggerInterface { public array $messages=[];public function emergency(string|Stringable $m,array $c=[]):void{}public function alert(string|Stringable $m,array $c=[]):void{}public function critical(string|Stringable $m,array $c=[]):void{}public function error(string|Stringable $m,array $c=[]):void{$this->messages[]=['error',(string)$m,$c];}public function warning(string|Stringable $m,array $c=[]):void{}public function notice(string|Stringable $m,array $c=[]):void{}public function info(string|Stringable $m,array $c=[]):void{$this->messages[]=['info',(string)$m,$c];}public function debug(string|Stringable $m,array $c=[]):void{}public function log($l,string|Stringable $m,array $c=[]):void{} };
-    $service = new TemporaryAdminAccessService($session,$groups,$repository,$clock,$logger);
+    $service = new TemporaryAdminAccessService($session,$groups,$repository,$clock,$logger,new GroupTemporaryAdminAccessManagerPolicy($groups,'Datenschutzbeauftragte'));
 
     $before=$repository->mutations;
-    try { $service->activate('admin-target',60); throw new RuntimeException('Nativer Admin ohne Datenschutzrolle durfte freigeben.'); } catch (OCA\FlzRooms\Service\TemporaryAdminAccessDeniedException) {}
+    try { $service->activate('admin-target',60); throw new RuntimeException('Nativer Admin ohne Datenschutzrolle durfte freigeben.'); } catch (TemporaryAdminAccessDeniedException) {}
     if($repository->mutations!==$before)throw new RuntimeException('Abgewiesene Adminfreigabe darf nichts persistieren.');
-    try { $service->state(); throw new RuntimeException('Nativer Admin ohne Datenschutzrolle durfte Historie lesen.'); } catch (OCA\FlzRooms\Service\TemporaryAdminAccessDeniedException) {}
+    try { $service->state(); throw new RuntimeException('Nativer Admin ohne Datenschutzrolle durfte Historie lesen.'); } catch (TemporaryAdminAccessDeniedException) {}
 
     $session->user=new class implements OCP\IUser { public function getUID():string{return 'privacy-officer';} };
     if(!$service->canManageGrants())throw new RuntimeException('Datenschutzbeauftragte ohne Adminstatus erreichen die Freigabesteuerung nicht.');
@@ -83,7 +78,7 @@ namespace {
     $groups->admins=['admin-operator','admin-target'];
     $groups->memberships=[];
     $before=$repository->mutations;
-    try { $service->revoke('admin-target'); throw new RuntimeException('Entzogene Datenschutzrolle durfte widerrufen.'); } catch (OCA\FlzRooms\Service\TemporaryAdminAccessDeniedException) {}
+    try { $service->revoke('admin-target'); throw new RuntimeException('Entzogene Datenschutzrolle durfte widerrufen.'); } catch (TemporaryAdminAccessDeniedException) {}
     if($repository->mutations!==$before)throw new RuntimeException('Abgewiesener Widerruf darf keine Historie verändern.');
     $groups->memberships=['privacy-officer'=>['Datenschutzbeauftragte']];
     if (!$service->revoke('admin-target')||$service->hasActiveGrant('admin-target')) throw new RuntimeException('Widerruf muss den aktiven Zeitraum beenden.');
@@ -94,9 +89,9 @@ namespace {
 
     $session->user=new class implements OCP\IUser { public function getUID():string{return 'ordinary';} };
     $before=$repository->mutations;
-    try { $service->activate('admin-target',60); throw new RuntimeException('Konto ohne Datenschutzrolle durfte freigeben.'); } catch (OCA\FlzRooms\Service\TemporaryAdminAccessDeniedException) {}
-    try { $service->revoke('admin-target'); throw new RuntimeException('Konto ohne Datenschutzrolle durfte widerrufen.'); } catch (OCA\FlzRooms\Service\TemporaryAdminAccessDeniedException) {}
-    try { $service->state(); throw new RuntimeException('Konto ohne Datenschutzrolle durfte Historie lesen.'); } catch (OCA\FlzRooms\Service\TemporaryAdminAccessDeniedException) {}
+    try { $service->activate('admin-target',60); throw new RuntimeException('Konto ohne Datenschutzrolle durfte freigeben.'); } catch (TemporaryAdminAccessDeniedException) {}
+    try { $service->revoke('admin-target'); throw new RuntimeException('Konto ohne Datenschutzrolle durfte widerrufen.'); } catch (TemporaryAdminAccessDeniedException) {}
+    try { $service->state(); throw new RuntimeException('Konto ohne Datenschutzrolle durfte Historie lesen.'); } catch (TemporaryAdminAccessDeniedException) {}
     if ($repository->mutations!==$before) throw new RuntimeException('Abgewiesene Freigabe oder Widerruf darf nichts persistieren.');
 
     $session->user=new class implements OCP\IUser { public function getUID():string{return 'admin-operator';} };

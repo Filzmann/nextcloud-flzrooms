@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace OCA\FlzRooms\Permission;
 
 use OCA\FlzRooms\Service\RoomPermissionPolicyService;
-use OCA\FlzRooms\Service\TemporaryAdminAccessService;
 use OCA\FlzPermissionMatrix\PublicApi\V1\PermissionCondition;
 use OCA\FlzPermissionMatrix\PublicApi\V1\PermissionProvider;
 use OCA\FlzPermissionMatrix\PublicApi\V1\PermissionProviderDescriptor;
@@ -21,7 +20,7 @@ final class RoomPermissionProvider implements PermissionProvider {
 
     public function collect(): PermissionProviderResult {
         $temporaryAdmin = PermissionCondition::all([PermissionCondition::nextcloudAdmin(), PermissionCondition::temporaryAppAdminGrant()]);
-        $dpo = PermissionCondition::group(TemporaryAdminAccessService::GRANT_MANAGER_GROUP);
+        $dpo = PermissionCondition::group('Datenschutzbeauftragte');
         $rules = [];
         $warnings = [];
 

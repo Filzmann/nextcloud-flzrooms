@@ -1,5 +1,6 @@
 {
  "translations": {
+  "Raumbelegung und Buchung – DSGVO-konform, self-hosted auf Ihrem eigenen Nextcloud-Server.": "Room occupancy and booking – GDPR-compliant, self-hosted on your own Nextcloud server.",
   " Ich bestätige die Installation synthetischer Demodaten.": " I confirm the installation of synthetic demo data.",
   "Adminlayout enthält unbekannte oder doppelte Karten.": "Admin layout contains unknown or duplicate cards.",
   "Adminlayout ist ungültig.": "Admin layout is invalid.",
@@ -33,6 +34,7 @@
   "Demo-Pack per Drag-and-drop verschieben": "Move demo pack by drag and drop",
   "Demo-Pack wird geprüft und installiert …": "Demo pack is being checked and installed …",
   "Der Block mit dem ungültigen Pflichtfeld wurde geöffnet.": "The block with the invalid required field was opened.",
+  "Der Export konnte nicht erstellt werden.": "The export could not be created.",
   "Der Raum konnte nicht angelegt werden.": "The room could not be created.",
   "Der Raum konnte nicht gelöscht werden.": "The room could not be deleted.",
   "Der Raum konnte nicht gespeichert werden.": "The room could not be saved.",
@@ -81,7 +83,6 @@
   "Legen Sie im Formular der Karte „Räume“ einen ersten Raum an.": "Create the first room using the form in the \"Rooms\" card.",
   "Lesen und eigene Buchungen verwalten sind standardmäßig allen Organigrammrollen erlaubt. Die Rechtezuordnung verwaltet die Datenschutzbeauftragte im Tab „Einstellungen“.": "By default, all organization chart roles may read and manage their own bookings. The permission assignment is managed by the data protection officer in the \"Settings\" tab.",
   "Monat ist ungültig.": "Month is invalid.",
-  "Monatliche Raumbelegung und kollisionsfreie Raumbuchungen.": "Monthly room occupancy and collision-free room bookings.",
   "Nachweisreferenz ist ungültig.": "Evidence reference is invalid.",
   "Name": "Name",
   "Name ": "Name ",
@@ -122,6 +123,7 @@
   "Ungültige Organisationsrollen-Zuordnung.": "Invalid organization role mapping.",
   "Ungültiger Buchungszeitpunkt.": "Invalid booking time.",
   "Ungültiger Raum-Retention-Cursor.": "Invalid room retention cursor.",
+  "Ungültiges Exportformat.": "Invalid export format.",
   "Verwaltet Räume und eigene beziehungsweise administrative Buchungen in einer kompakten Monatsmatrix.": "Manages rooms and own or administrative bookings in a compact monthly matrix.",
   "Vorhandene Räume": "Existing rooms",
   "Zieldatensatz wurde nicht gefunden.": "Target record was not found.",

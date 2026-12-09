@@ -80,3 +80,23 @@ im Paket, Bilder seitenhoch skaliert). Artefakt + Evidence:
 Das Builder-Skript löst `--app` inzwischen über `config/workspace-repositories.tsv`
 auf (App-ID `flzrooms` ↔ Repo-Pfad `flzroom`). Processing-IDs sind wieder
 schema-konform ohne Punkt-Präfix (siehe CHANGELOG Unreleased).
+
+## Stand 2026-12-08 (Signierung nc35-rc20261208-02)
+
+- Store-Kandidat frisch gebaut aus HEAD `3d78d9f` (Repo `flzroom`, Arbeitsbaum clean; Gate exit 0, alle Maschinenprüfungen OK): `dist/flzrooms-store-nc35-rc20261208-02.tar.gz`, SHA-256 `23a601752da5684aadd3cd5ef2f72f1e69f594190546e42a4a44bdae4f7aa16e`, Evidence `dist/flzrooms-store-nc35-rc20261208-02.evidence.json`.
+- Signierung in DDEV (NC 35.0.3.2) mit `occ integrity:sign-app` (privateKey `~/.nextcloud/certificates/flzroom.key` — Pubkey-Match gegen crt/CSR verifiziert — + `flzrooms.crt` aus PR #1507, SHA-256 `46d5371e54e3ba0916ff4573bb6471daa1e0a54830cd86fa03c0067ddf3bccb8`, identisch mit upstream master): signiertes Archiv `dist/flzrooms-store-nc35-rc20261208-02-signed.tar.gz`, SHA-256 `a333a51ac2e20f51c6a614ffd24d9ab7b7ecd52116ea7f7fcc89908d48271a0c`, 203 Dateien, signiert 2026-12-08T13:59:04Z (reproduzierbar, SOURCE_DATE_EPOCH=1796672476 = Commit-Epoche), Evidence `dist/flzrooms-store-nc35-rc20261208-02-signed.tar.gz.evidence.json`.
+- Verifikation: alle 156 Hashes aus `appinfo/signature.json` sha512-match (mismatches=0); Negativtest (Tamper an `appinfo/info.xml`) erkannt (mismatches=1), nach Restore wieder 0. Log: `/home/filzmann/br-compat-gate/work/buildsign-20261208-02.log`.
+- Verbleibend (eigene Freigabeschritte, Simon): App-Registrierung/Store-Upload, GitHub-Release. ROOM-STORE-08 bleibt bis dahin offen.
+
+## Stand 2026-12-08 (Store-Upload-Versuch nc35-rc20261208-02)
+
+- Release-POST `POST /api/v1/apps/releases` für 0.13.4 mit Kandidat `-02`: **HTTP 200, kein 201** — die Version 0.13.4 ist bereits seit 2026-12-04 im Store (altes Archiv); der Store überschreibt bestehende Versionen nicht.
+- Store-Seite listet weiterhin 0.13.4 (geprüft 2026-12-08). Kandidat `-02` (SHA-256 `a333a51a…`) liegt signiert bereit.
+- Offene Entscheidung (Simon): bestehende Version 0.13.4 stehen lassen oder Versions-Bump (z. B. 0.13.5) + Rebuild + Re-Sign + neuer POST. ROOM-STORE-08 bleibt bis zur Entscheidung offen.
+
+## Stand 2026-12-08 (Store-Release 0.13.5 — LIVE nach Versions-Bump)
+
+- Store-POST für 0.13.4 mit Kandidat `-02` war HTTP 200 (Version existierte seit 04.12., kein Overwrite) → Entscheidung Simon: Bump.
+- Version 0.13.5 in info.xml + CHANGELOG (Commit `ea8bace`); Kandidat `dist/flzrooms-store-nc35-rc20261208-03.tar.gz` aus `ea8bace` gebaut (Gate exit 0), in DDEV signiert: `dist/flzrooms-store-nc35-rc20261208-03-signed.tar.gz`, SHA-256 `64f16b9e…` (vollständig in Evidence), sha512-Hashes verifiziert + Tamper-Negativtest bestanden, Release-Signatur gegen crt Verified OK.
+- GitHub-Release v0.13.5 angelegt (Asset HTTP 200). Store-Release-POST `POST /api/v1/apps/releases`: **HTTP 201** am 2026-12-08 (neuer Account-API-Token nach Rotation).
+- Store-Seite `https://apps.nextcloud.com/apps/flzrooms` listet **0.13.5** (geprüft 2026-12-08). ROOM-STORE-08 damit erledigt.

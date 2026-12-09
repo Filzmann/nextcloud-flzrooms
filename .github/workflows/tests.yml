@@ -39,6 +39,12 @@ jobs:
           repository: Filzmann/nextcloud-flz-organization
           ref: bcd5b03fab962feef08720d13ee340b043855488
           path: flz_organization
+      - name: Datenschutz-Provider für Vertragstests auschecken
+        uses: actions/checkout@v7
+        with:
+          repository: Filzmann/nextcloud-flz-data-protection
+          ref: 130c3a75aab94a7ebaa45b954746dd85c9c8e34b
+          path: flz_data_protection
       - name: PHP einrichten
         uses: shivammathur/setup-php@v2
         with:
@@ -84,6 +90,12 @@ jobs:
           repository: Filzmann/nextcloud-flz-organization
           ref: bcd5b03fab962feef08720d13ee340b043855488
           path: flz_organization
+      - name: Datenschutz-Provider für Vertragstests auschecken
+        uses: actions/checkout@v7
+        with:
+          repository: Filzmann/nextcloud-flz-data-protection
+          ref: 130c3a75aab94a7ebaa45b954746dd85c9c8e34b
+          path: flz_data_protection
       - name: Node.js einrichten
         uses: actions/setup-node@v6
         with:

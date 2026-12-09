@@ -33,6 +33,15 @@ Paket-Lock und stellt seine Laufzeittypen ausschließlich unter
 LocalBase-Browserassets noch Dateien aus einem benachbarten
 Workspace-Repository.
 
+Die ARIA-Tablist des App-Root wird von `shared.ui.Tabs` aus dem Browser-Paket
+0.4.0 betrieben: `templates/index.php` lädt `shared/tabs` an der bisherigen
+Position des Einstellungstab-Skripts, das verbleibende `js/settings-tabs.js`
+initiert ausschließlich `new shared.ui.Tabs({ root: document, hash: true })`
+und wählt per Location-Hash initial den Tab, dessen Panel das Hash-Ziel
+enthält (Vorrang vor dem serverseitig mit `aria-selected="true"` markierten
+Tab). Klick, ArrowLeft/ArrowRight/Home/End mit Fokus, `aria-selected`/`tabindex`
+und die Panel-Umschaltung bleiben damit unverändert.
+
 Die im technischen Nextcloud-Adminbereich weiterhin verwendete
 `OrganizationDashboard`-Komponente und deren Stylesheet sind nicht Teil
 dieses zustandslosen Kategorie-A-Pakets. Sie bleiben bis zu ihrem getrennten

@@ -10,6 +10,8 @@ $bundleOverlay = is_file($root . '/js/shared/overlay.js') ? (string)file_get_con
 $routes = (string)file_get_contents($root . '/appinfo/routes.php');
 $pageController = (string)file_get_contents($root . '/lib/Controller/PageController.php');
 $accessController = (string)file_get_contents($root . '/lib/Controller/TemporaryAdminAccessController.php');
+// Die Vollzugriffs-API liegt im Kategorie-A-Bundle (ADR 0004); der lokale Controller ist nur der dünne DI-Adapter.
+$sharedAccessController = (string)file_get_contents($root . '/vendor/flz-shared/php/src/AdminAccess/TemporaryAdminAccessController.php');
 
 foreach (['flz-room-full-access-form','flz-room-full-access-enabled','flz-room-full-access-history','Maximal 24 Stunden'] as $contract) {
     if (!str_contains($template, $contract)) throw new RuntimeException("App-lokale DPO-Freigabesteuerung fehlt: {$contract}");
@@ -23,7 +25,8 @@ foreach (['canManageAdminAccess','showMissingAdminGrant','showAdminAccessLink'] 
     if (!str_contains($template,$contract) || !str_contains($pageController,"'{$contract}'")) throw new RuntimeException("Rollenabhängige Eintrittsgrenze fehlt: {$contract}");
 }
 if (!str_contains($pageController, "'showAdminAccessLink' => \$canManageAdminAccess && \$showMissingAdminGrant")) throw new RuntimeException('Direktlink ist nicht auf gleichzeitige Datenschutz- und Adminrolle begrenzt.');
-if (str_contains($accessController, 'PublicPage')) throw new RuntimeException('Freigaberouten dürfen nicht öffentlich erreichbar sein.');
+if (str_contains($accessController . $sharedAccessController, 'PublicPage')) throw new RuntimeException('Freigaberouten dürfen nicht öffentlich erreichbar sein.');
+if (!str_contains($accessController, 'extends SharedTemporaryAdminAccessController')) throw new RuntimeException('Der lokale Controller muss die dünne Subklasse des geteilten AdminAccess-Controllers bleiben.');
 
 // Overlay-Vertrag: Das Warn-Icon am App-Titel ist ein Button, der ein modales Overlay öffnet.
 $overlayId = 'flz-room-admin-access-overlay';
@@ -53,9 +56,9 @@ foreach (["addScript('flzrooms','shared/overlay')", 'class="flz-shared-overlay"'
     if (!str_contains($template, $contract)) throw new RuntimeException("Overlay-Vertrag fehlt in der Vorlage: {$contract}");
 }
 foreach (['status','activate','revoke'] as $method) {
-    if (!preg_match('/#\[NoAdminRequired\](?:\s+#\[NoCSRFRequired\])?\s+public function '.$method.'\(/',$accessController)) throw new RuntimeException("DPO-Nichtadmins erreichen {$method} nicht.");
+    if (!preg_match('/#\[NoAdminRequired\](?:\s+#\[NoCSRFRequired\])?\s+public function '.$method.'\(/',$sharedAccessController)) throw new RuntimeException("DPO-Nichtadmins erreichen {$method} nicht.");
 }
-if (!preg_match('/#\[NoAdminRequired\]\s+#\[NoCSRFRequired\]\s+public function status\(\)/',$accessController)) throw new RuntimeException('Read-only Statusvertrag fehlt.');
-if (preg_match('/#\[NoCSRFRequired\]\s+public function (activate|revoke)\(/',$accessController)) throw new RuntimeException('Schreibende Freigabe umgeht CSRF.');
+if (!preg_match('/#\[NoAdminRequired\]\s+#\[NoCSRFRequired\]\s+public function status\(\)/',$sharedAccessController)) throw new RuntimeException('Read-only Statusvertrag fehlt.');
+if (preg_match('/#\[NoCSRFRequired\]\s+public function (activate|revoke)\(/',$sharedAccessController)) throw new RuntimeException('Schreibende Freigabe umgeht CSRF.');
 
 echo "Filzmann Rooms admin full access UI contract tests passed\n";

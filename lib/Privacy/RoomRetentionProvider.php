@@ -12,7 +12,7 @@ use OCA\FlzRooms\Model\Booking;
 use OCA\FlzRooms\Repository\BookingRepository;
 use OCA\FlzRooms\Repository\BookingInterventionAuditRepository;
 use OCA\FlzRooms\Repository\InterventionNotificationQueueRepository;
-use OCA\FlzRooms\Repository\TemporaryAdminAccessRepository;
+use OCA\FlzRooms\Repository\RoomAdminAccessHistoryRepositoryInterface;
 use OCA\FlzRooms\Service\RoomRetentionPolicyService;
 use OCA\FlzDataProtection\PublicApi\V1\RetentionCandidate;
 use OCA\FlzDataProtection\PublicApi\V1\RetentionPolicy;
@@ -29,7 +29,7 @@ final class RoomRetentionProvider implements RetentionProvider {
 
     public function __construct(
         private BookingRepository $bookings,
-        private TemporaryAdminAccessRepository $adminHistory,
+        private RoomAdminAccessHistoryRepositoryInterface $adminHistory,
         private RoomRetentionPolicyService $policy,
         private ?BookingInterventionAuditRepository $interventionAudit = null,
         private ?InterventionNotificationQueueRepository $interventionQueue = null,

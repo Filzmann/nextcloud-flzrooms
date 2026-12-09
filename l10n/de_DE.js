@@ -1,6 +1,7 @@
 OC.L10N.register(
     "flzrooms",
     {
+  "Raumbelegung und Buchung – DSGVO-konform, self-hosted auf Ihrem eigenen Nextcloud-Server.":"Raumbelegung und Buchung – DSGVO-konform, self-hosted auf Ihrem eigenen Nextcloud-Server.",
   " Ich bestätige die Installation synthetischer Demodaten.":" Ich bestätige die Installation synthetischer Demodaten.",
   "Adminlayout enthält unbekannte oder doppelte Karten.":"Adminlayout enthält unbekannte oder doppelte Karten.",
   "Adminlayout ist ungültig.":"Adminlayout ist ungültig.",
@@ -82,7 +83,6 @@ OC.L10N.register(
   "Legen Sie im Formular der Karte „Räume“ einen ersten Raum an.":"Legen Sie im Formular der Karte „Räume“ einen ersten Raum an.",
   "Lesen und eigene Buchungen verwalten sind standardmäßig allen Organigrammrollen erlaubt. Die Rechtezuordnung verwaltet die Datenschutzbeauftragte im Tab „Einstellungen“.":"Lesen und eigene Buchungen verwalten sind standardmäßig allen Organigrammrollen erlaubt. Die Rechtezuordnung verwaltet die Datenschutzbeauftragte im Tab „Einstellungen“.",
   "Monat ist ungültig.":"Monat ist ungültig.",
-  "Monatliche Raumbelegung und kollisionsfreie Raumbuchungen.":"Monatliche Raumbelegung und kollisionsfreie Raumbuchungen.",
   "Nachweisreferenz ist ungültig.":"Nachweisreferenz ist ungültig.",
   "Name":"Name",
   "Name ":"Name ",

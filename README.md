@@ -11,7 +11,7 @@ Monatliche, zeitlich ausgerichtete Raumbelegung mit kollisionsfreien Buchungen, 
   `flz_organization` (Organisations-Snapshot, Kalenderkontext, Feiertage, Capability-Events),
   `flz_data_protection` (Datenschutz-Registry), `flz_permission_matrix` (Berechtigungs-Registry),
   `orgsuite` (gemeinsamer FLZ-/BR-Suite-Einstieg ab zwei Fachprodukten)
-- Zustandslose Browser- und PHP-Primitives: app-lokal gebündeltes und isoliertes `flz_shared`-Artefakt (`js/shared/`, `vendor/flz-shared/`)
+- Zustandslose Browser- und PHP-Primitives: app-lokal gebündeltes und isoliertes `flz_shared`-Artefakt (`js/shared/`, Browser-Paket 0.4.0 inkl. `shared.ui.Tabs` für die ARIA-Tablist, `vendor/flz-shared/`)
 - App-ID und Installationsordner: `flzrooms`
 
 ## Installation

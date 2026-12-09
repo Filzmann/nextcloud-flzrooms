@@ -62,9 +62,15 @@ namespace OCA\FlzRooms\Repository {
         /** @return list<Room> */
         public function findAll(): array { return [Room::get(['id' => 2, 'name' => 'Besprechung 1', 'description' => '', 'sortOrder' => 1])]; }
     }
-    class TemporaryAdminAccessRepository {
+    class TemporaryAdminAccessRepository implements RoomAdminAccessHistoryRepositoryInterface {
         public array $items = [];
         public array $previewRequests = [];
+        public function replaceActive(string $targetUid, string $grantedBy, \DateTimeImmutable $startsAt, \DateTimeImmutable $endsAt): array { return []; }
+        public function revokeActive(string $targetUid, string $revokedBy, \DateTimeImmutable $revokedAt): bool { return false; }
+        public function activeFor(string $targetUid, \DateTimeImmutable $at): ?array { return null; }
+        public function history(): array { return $this->items; }
+        public function findForUpdate(int $id): ?array { return null; }
+        public function deleteIfActualEnd(int $id, \DateTimeImmutable $actualEnd): bool { return false; }
         public function historyForUid(string $uid, int $limit): array {
             if ($uid !== 'user-17') return [];
             return [[

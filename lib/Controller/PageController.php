@@ -7,8 +7,8 @@ namespace OCA\FlzRooms\Controller;
 use OCA\FlzRooms\AppInfo\Application;
 use OCA\FlzRooms\Service\RoomAccessService;
 use OCA\FlzRooms\Service\RoomPermissionPolicyService;
-use OCA\FlzRooms\Service\TemporaryAdminAccessService;
 use OCA\FlzRooms\Service\RoomRetentionPolicyService;
+use OCA\FlzRooms\Vendor\Filzmann\Shared\AdminAccess\TemporaryAdminAccessManager;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -20,7 +20,7 @@ use OCP\IRequest;
 final class PageController extends Controller {
     public function __construct(
         IRequest $request,
-        private TemporaryAdminAccessService $adminAccess,
+        private TemporaryAdminAccessManager $adminAccess,
         private RoomRetentionPolicyService $retentionPolicy,
         private RoomAccessService $access,
         private RoomPermissionPolicyService $permissions,

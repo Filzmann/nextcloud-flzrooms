@@ -35,6 +35,65 @@ final class BookingService {
         return $this->bookings->find($id) ?? throw new \OutOfBoundsException('Buchung nicht gefunden.');
     }
 
+    /**
+     * Maschinenlesbarer Export aller eigenen Buchungen (Art. 20 DSGVO / EU Data Act).
+     * Nur Buchungen des aufrufenden Nutzers; Format json oder csv.
+     *
+     * @return array{content: string, filename: string, content_type: string}
+     */
+    public function export(string $uid, string $format): array {
+        if (!in_array($format, ['json', 'csv'], true)) {
+            throw new \InvalidArgumentException('Ungültiges Exportformat.');
+        }
+
+        $utc = $this->utc;
+        $rows = array_map(
+            static fn(Booking $booking): array => [
+                'id' => $booking->id(),
+                'room_id' => $booking->roomId(),
+                'user_uid' => $booking->userUid(),
+                'purpose' => $booking->purpose(),
+                'title' => $booking->title(),
+                'starts_at' => $booking->startsAt()->setTimezone($utc)->format('c'),
+                'ends_at' => $booking->endsAt()->setTimezone($utc)->format('c'),
+            ],
+            $this->bookings->findAllByUserUid($uid),
+        );
+
+        $now = new DateTimeImmutable('now', $this->utc);
+        if ($format === 'csv') {
+            $handle = fopen('php://temp', 'r+');
+            fputcsv($handle, ['id', 'room_id', 'user_uid', 'purpose', 'title', 'starts_at', 'ends_at'], ',', '"', '\\');
+            foreach ($rows as $row) {
+                fputcsv($handle, $row, ',', '"', '\\');
+            }
+            rewind($handle);
+            $content = (string)stream_get_contents($handle);
+            fclose($handle);
+
+            return [
+                'content' => $content,
+                'filename' => sprintf('flzrooms-export-%s-%s.csv', $uid, $now->format('Y-m-d')),
+                'content_type' => 'text/csv; charset=utf-8',
+            ];
+        }
+
+        $payload = [
+            'app' => 'flzrooms',
+            'format' => 'json',
+            'exported_at' => $now->format('c'),
+            'user_uid' => $uid,
+            'count' => count($rows),
+            'bookings' => $rows,
+        ];
+
+        return [
+            'content' => (string)json_encode($payload, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE),
+            'filename' => sprintf('flzrooms-export-%s-%s.json', $uid, $now->format('Y-m-d')),
+            'content_type' => 'application/json; charset=utf-8',
+        ];
+    }
+
     public function month(string $month, RoomAccessService $access): array {
         if (
             !preg_match('/^(\d{4})-(\d{2})$/', $month, $matches)
