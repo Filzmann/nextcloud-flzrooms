@@ -305,28 +305,8 @@
       },
       "data_subject_rights": {
         "article_15": "Subjectgebundene Projektion der eigenen Beteiligung ist implementiert.",
-        "rectification": {
-          "status": "PRIVACY-DECISION-REQUIRED",
-          "affected_data": "Historische Freigabenachweise",
-          "planned_processing": "Berichtigung ohne Verlust der Auditnachvollziehbarkeit",
-          "missing_decision": "Zulässiger Korrekturweg",
-          "reason": "Eine Überschreibung könnte den Beweiswert zerstören.",
-          "technical_impact": "Kein generischer Berichtigungsbefehl wird angeboten.",
-          "privacy_preserving_alternative": "Fehler manuell prüfen und Originalwerte nicht ungeprüft verändern.",
-          "responsible_party": "ungeklärt",
-          "blocking": true
-        },
-        "restriction": {
-          "status": "PRIVACY-DECISION-REQUIRED",
-          "affected_data": "Historische Freigabenachweise",
-          "planned_processing": "Einschränkung der weiteren Verarbeitung",
-          "missing_decision": "Sperrgründe und technische Wirkung",
-          "reason": "Sperrgründe und Auditfolgen sind nicht technisch ableitbar.",
-          "technical_impact": "Kein automatischer Einschränkungspfad wird angeboten.",
-          "privacy_preserving_alternative": "Zugriff auf ausdrücklich berechtigte Rollen begrenzen.",
-          "responsible_party": "ungeklärt",
-          "blocking": true
-        },
+        "rectification": "Die Freigabehistorie ist append-only (ADR 0004): Historische Einträge werden weder überschrieben noch gelöscht. Eine Berichtigung erfolgt ausschließlich durch einen neuen, auditierten Eintrag; ein generischer Berichtigungsbefehl existiert nicht.",
+        "restriction": "Eine aktive rechtliche oder datenschutzrechtliche Sperre (Hold) blockiert die Löschung und beschränkt die weitere Nutzung auf den dokumentierten Sperrzweck. Nur die autorisierte Datenschutzrolle der App darf Sperren setzen oder aufheben; die Historie bleibt berechtigten Prüfrollen vorbehalten.",
         "erasure_or_anonymization": "Die Adminfreigabehistorie wird bei technischer Operatoraktivierung sechs Monate nach ihrem tatsächlichen Ende vollständig gelöscht, ohne anonymisierten oder statistischen Restbestand. Aktive rechtliche oder datenschutzrechtliche Sperren blockieren die Löschung. Kundenlokale Rechts-, BV-, DPO- oder Evidenzreferenzen blockieren den technischen Löschlauf nicht."
       },
       "international_transfers": "Filzmann Rooms übermittelt die Freigabehistorie nicht an Drittländer.",
