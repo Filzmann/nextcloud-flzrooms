@@ -112,3 +112,10 @@ jobs:
             --check-coverage \
             --lines=69.37 \
             node tests/run-js.mjs
+
+  store-review:
+    name: Store-Review Dry-Run
+    uses: Filzmann/br-nextcloud-apps/.github/workflows/app-store-review.yml@main
+    with:
+      app-id: 'flzrooms'
+      app-path: 'flzroom'
