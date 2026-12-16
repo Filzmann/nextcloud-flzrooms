@@ -53,6 +53,7 @@ final class Application extends App implements IBootstrap
 
     public function register(IRegistrationContext $context): void
     {
+        $context->registerCapability(\OCA\FlzRooms\Capability\ProductFamilyCapability::class);
         // Only register Organization provider event listeners if the provider classes exist
         // Standalone-Zustand: Provider fehlt -> Event-Registrierung überspringen
         if (class_exists(IntegrationCapabilityQueryEvent::class)) {
