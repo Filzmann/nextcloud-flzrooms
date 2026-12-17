@@ -6,10 +6,9 @@ namespace OCP {
     interface IUser { public function getDisplayName(): string; }
     interface IUserManager { public function get(string $uid): ?IUser; }
 }
-
-namespace OCA\AdRoom\Repository {
+namespace OCA\FlzRooms\Repository {
     use DateTimeImmutable;
-    use OCA\AdRoom\Model\Booking;
+    use OCA\FlzRooms\Model\Booking;
 
     class BookingRepository {
         /** @var list<Booking> */ public array $bookings = [];
@@ -23,33 +22,30 @@ namespace OCA\AdRoom\Repository {
     }
 }
 
-namespace OCA\AdRoom\Service {
-    use OCA\AdRoom\Model\Booking;
-    use OCA\AdRoom\Model\Room;
+namespace OCA\FlzRooms\Service {
+    use OCA\FlzRooms\Model\Booking;
+    use OCA\FlzRooms\Model\Room;
 
     class RoomService {
         public function all(): array { return [Room::get(['id' => 2, 'name' => 'Konferenz', 'description' => '', 'sortOrder' => 1])]; }
         public function get(int $id): ?Room { return $id === 2 ? $this->all()[0] : null; }
     }
+    class OrganizationCalendarContextService { public function timezone(): \DateTimeZone { return new \DateTimeZone('Europe/London'); } }
     class RoomAccessService {
+        public bool $canSeeTitle = false;
         public function canManageBooking(Booking $booking): bool { return $booking->userUid() === 'anna'; }
         public function canManageRooms(): bool { return true; }
+        public function canViewBookingTitle(Booking $booking): bool { return $this->canSeeTitle; }
     }
 }
 
 namespace {
-    require_once __DIR__ . '/../../../localbase/lib/Model/ModelApiTrait.php';
-    require_once __DIR__ . '/../../lib/Model/Room.php';
-    require_once __DIR__ . '/../../lib/Model/Booking.php';
-    require_once __DIR__ . '/../../lib/Service/HolidayService.php';
-    require_once __DIR__ . '/../../lib/Service/BookingService.php';
-
-    use OCA\AdRoom\Model\Booking;
-    use OCA\AdRoom\Repository\BookingRepository;
-    use OCA\AdRoom\Service\BookingService;
-    use OCA\AdRoom\Service\HolidayService;
-    use OCA\AdRoom\Service\RoomAccessService;
-    use OCA\AdRoom\Service\RoomService;
+    use OCA\FlzRooms\Model\Booking;
+    use OCA\FlzRooms\Repository\BookingRepository;
+    use OCA\FlzRooms\Service\BookingService;
+    use OCA\FlzRooms\Service\HolidayService;
+    use OCA\FlzRooms\Service\RoomAccessService;
+    use OCA\FlzRooms\Service\RoomService;
     use OCP\IUser;
     use OCP\IUserManager;
 
@@ -57,12 +53,24 @@ namespace {
     $repository->bookings = [Booking::get(['id' => 5, 'roomId' => 2, 'userUid' => 'anna', 'purpose' => 'LG', 'title' => 'Leitung', 'startsAt' => '2026-07-13T06:00:00+00:00', 'endsAt' => '2026-07-13T07:00:00+00:00'])];
     $user = new class implements IUser { public function getDisplayName(): string { return 'Anna Beispiel'; } };
     $users = new class($user) implements IUserManager { public function __construct(private IUser $user) {} public function get(string $uid): ?IUser { return $uid === 'anna' ? $this->user : null; } };
-    $service = new BookingService($repository, new RoomService(), $users, new HolidayService());
-    $month = $service->month('2026-05', new RoomAccessService());
+    $holidayCalendar = new class extends \OCA\FlzRooms\Service\OrganizationHolidayCalendarService {
+        public function __construct() {}
+        public function forYear(int $year): ?array { return ['publicHolidays' => [['name' => 'Feiertag', 'startDate' => '2026-05-01', 'endDate' => '2026-05-01']]]; }
+    };
+    $service = new BookingService($repository, new RoomService(), $users, new HolidayService($holidayCalendar), new \OCA\FlzRooms\Service\OrganizationCalendarContextService());
+    $access = new RoomAccessService();
+    $month = $service->month('2026-05', $access);
     if ($month['month'] !== '2026-05' || $month['bookings'][0]['userName'] !== 'Anna Beispiel' || !$month['bookings'][0]['canManage'] || !$month['capabilities']['canManageRooms']) {
         throw new RuntimeException('Monatsansicht projiziert Buchungen oder Rechte nicht korrekt.');
     }
-    if ($repository->lastRange[0]->format(DATE_ATOM) !== '2026-04-30T22:00:00+00:00' || $month['holidays'] === []) throw new RuntimeException('Monatsgrenzen oder Feiertage fehlen.');
+    if ($month['bookings'][0]['startsAt'] !== '2026-07-13T07:00:00+01:00' || $month['bookings'][0]['endsAt'] !== '2026-07-13T08:00:00+01:00') {
+        throw new RuntimeException('Monatsansicht projiziert Buchungszeiten nicht in die fachliche Organisationszeitzone.');
+    }
+    if ($repository->lastRange[0]->format(DATE_ATOM) !== '2026-04-30T23:00:00+00:00' || $month['holidays'] === []) throw new RuntimeException('Administrative Monatsgrenzen oder gemeinsame Feiertage fehlen.');
+    if (array_key_exists('title', $month['bookings'][0])) throw new RuntimeException('Fremde Freititel dürfen die Monatsprojektion nicht verlassen.');
+    $access->canSeeTitle = true;
+    $titleVisibleMonth = $service->month('2026-05', $access);
+    if (($titleVisibleMonth['bookings'][0]['title'] ?? null) !== 'Leitung') throw new RuntimeException('Eine Rolle mit Freititelrecht erhält den Freititel nicht.');
     foreach (['Juli 2026', '2026-00', '2026-13'] as $invalid) {
         try { $service->month($invalid, new RoomAccessService()); throw new RuntimeException('Ungültiger Monat wurde akzeptiert.'); } catch (InvalidArgumentException) {}
     }
@@ -71,5 +79,5 @@ namespace {
     $service->delete(5);
     if ($repository->deleted !== 5) throw new RuntimeException('Buchung wurde nicht gelöscht.');
 
-    echo "AD Raumplaner month workflow tests passed\n";
+    echo "Filzmann Rooms month workflow tests passed\n";
 }

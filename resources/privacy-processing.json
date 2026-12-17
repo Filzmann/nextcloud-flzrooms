@@ -1,0 +1,440 @@
+{
+  "schema_version": "1.0",
+  "app_id": "flzrooms",
+  "processings": [
+    {
+      "processing_id": "room_booking_management",
+      "name": "Verwaltung und Anzeige von Raumbuchungen",
+      "controller": {
+        "component": "Filzmann Rooms",
+        "business_owner": "kundenlokal außerhalb des Produktpakets zu dokumentieren"
+      },
+      "data_categories": [
+        "Nextcloud-UID und daraus aktuell aufgelöster Anzeigename der buchenden Person",
+        "Raum, Beginn, Ende und standardisierter Buchungszweck",
+        "Frei eingegebener Buchungstitel mit möglichen Drittpersonenangaben",
+        "Technische Erstellungs- und Änderungszeitpunkte"
+      ],
+      "data_subjects": [
+        "Buchende Nextcloud-Nutzer*innen",
+        "Möglicherweise im freien Buchungstitel genannte Drittpersonen"
+      ],
+      "purposes": [
+        "Planung der gemeinsamen Raumnutzung",
+        "Vermeidung zeitlicher Doppelbelegungen eines Raums",
+        "Nachvollziehbare Verwaltung eigener und ausdrücklich administrierbarer Buchungen"
+      ],
+      "access_roles": [
+        "Über app-lokale Einzelrechte zugewiesene Organigrammrollen für Monatsansicht, Eigenbuchungen und Freititel; AS und ASN bleiben ausgeschlossen",
+        "Konten mit dem app-lokalen Einzelrecht booking.title.read für den freien Buchungstitel",
+        "Buchende Person mit dem app-lokalen Einzelrecht booking.manage-own für Änderungen der eigenen Buchung",
+        "Mitglieder der Nextcloud-Gruppe Datenschutzbeauftragte ausschließlich für fachliche Datenschutzkonfiguration",
+        "Native Nextcloud-Administration mit aktiver app-lokaler Freigabe von höchstens 24 Stunden"
+      ],
+      "recipients": [
+        {
+          "category": "Über app-lokale Einzelrechte zugewiesene Organigrammrollen",
+          "allowed_disclosures": [
+            "Raum, Zeitraum, Zweck und aktuell aufgelöster Anzeigename in der gemeinsamen Belegungsansicht; Freititel nur mit eigenständigem booking.title.read-Recht"
+          ],
+          "conditions": [
+            "Serverseitig geprüfte Zuordnung eines app-lokalen Einzelrechts zu einer semantischen Organigrammrolle sowie aktuelle Nextcloud-Gruppenmitgliedschaft",
+            "AS und ASN bleiben unabhängig von der Rechtematrix ausgeschlossen",
+            "Keine daraus abgeleitete Änderungsberechtigung"
+          ]
+        },
+        {
+          "category": "Betroffene buchende Person",
+          "allowed_disclosures": [
+            "Eigene Buchungen in der Art.-15-Auskunft ohne den Freititel"
+          ],
+          "conditions": [
+            "Subject wird serverseitig aus der authentifizierten Sitzung gebunden"
+          ]
+        }
+      ],
+      "data_sources": [
+        "Serverseitig gebundene Nextcloud-Session-UID",
+        "Eingaben der buchenden oder berechtigt administrierenden Person",
+        "App-eigene Tabellen flz_room_bookings und flz_room_rooms"
+      ],
+      "legal_basis": {
+        "status": "PRIVACY-DECISION-REQUIRED",
+        "affected_data": "Personenbezug und möglicher Drittpersoneninhalt einer Raumbuchung",
+        "planned_processing": "Gruppenbezogene Anzeige und Verwaltung von Raumbuchungen mit begrenzter Freititelsichtbarkeit",
+        "missing_decision": "Kundenlokale Dokumentation der anwendbaren Rechtsgrundlage und des Verantwortlichen außerhalb des Produktpakets",
+        "reason": "Die technische Sichtbarkeit ist minimiert. Die konkrete Instanzentscheidung darf nicht als Produkt-Default oder in distributierbaren Metadaten gespeichert werden.",
+        "technical_impact": "Der auslieferbare Katalog behauptet keine instanzspezifische Rechtsgrundlage oder verantwortliche Organisation.",
+        "privacy_preserving_alternative": "Nur erforderliche Buchungsfelder anzeigen und Freititel in der persönlichen Auskunft redigieren.",
+        "responsible_party": "kundenlokal außerhalb des Produktpakets zu dokumentieren",
+        "blocking": false
+      },
+      "retention": {
+        "policy_id": "room_booking_default_one_year",
+        "trigger": "Ende der Raumbuchung",
+        "duration_or_deadline": "P1Y als administrativ konfigurierbarer Standardwert",
+        "action": "delete",
+        "conditions_or_holds": [
+          "Mitglieder der Nextcloud-Gruppe Datenschutzbeauftragte dürfen den Standardwert innerhalb von 30 Tagen bis drei Jahren durch eine neue, nicht rückdatierte Revision ändern.",
+          "Für jede Buchung gilt die bei ihrem ursprünglichen Buchungsende wirksame Policyrevision.",
+          "Policyänderungen werden 24 Monate auditierbar gehalten und mindestens jährlich durch Datenschutzbeauftragte überprüft.",
+          "Nach Fristablauf wird die Buchung vollständig gelöscht; es verbleibt weder ein anonymisierter Restbestand noch eine Statistik.",
+          "Aktive rechtliche oder datenschutzrechtliche Sperren blockieren die Löschung und begrenzen die Nutzung auf den dokumentierten Sperrzweck.",
+          "Nur Mitglieder der Nextcloud-Gruppe Datenschutzbeauftragte dürfen eine Sperre begründet und auditiert aufheben.",
+          "Nach Restore wird die Frist aus dem ursprünglichen Buchungsende neu bewertet und eine bereits abgelaufene ungesperrte Buchung erneut zur Löschung eingeplant.",
+          "Die automatische Ausführung startet im Datenschutz-Center standardmäßig deaktiviert und benötigt dort ausschließlich die technische Operatoraktivierung mit gültigem Backup-/Restore-Status; kundenlokale Rechts-, BV-, DPO- oder Evidenzreferenzen sind keine technische Aktivierungsvoraussetzung."
+        ]
+      },
+      "logging": {
+        "audit_requirements": [
+          "Fehler und Konflikte ohne Buchungstitel oder unnötige Personenkennungen diagnostizieren"
+        ],
+        "personal_data_policy": "Keine vollständigen Buchungsinhalte, Freititel oder unnötigen UIDs in Standardlogs übernehmen."
+      },
+      "backup": {
+        "relevance": {
+          "status": "PRIVACY-DECISION-REQUIRED",
+          "affected_data": "Persistierte Raumbuchungen in der Nextcloud-Datenbank",
+          "planned_processing": "Einbeziehung in betriebliche Sicherung und Wiederherstellung",
+          "missing_decision": "Kundenlokale Dokumentation des Sicherungsbetriebs außerhalb des Produktpakets",
+          "reason": "Der App-Code kann externe Sicherungsmedien nicht prüfen oder lokale Betriebsdokumentation rechtlich bewerten.",
+          "technical_impact": "Fehlende Kundenevidenz blockiert nicht. Der getrennte technische Operatorpfad des Datenschutz-Centers verlangt jedoch 1 bis 365 Tage reguläre Aufbewahrung, 0 bis 5 Tage Puffer sowie vergangene Backup-/Restore-Prüfzeitpunkte und einen spätestens jährlichen nächsten Prüftermin.",
+          "privacy_preserving_alternative": "Keine separate app-eigene Sicherungskopie anlegen.",
+          "responsible_party": "kundenlokaler IT-Betrieb",
+          "blocking": false
+        },
+        "restore_handling": "Nach Restore wird die Aufbewahrungsfrist aus dem ursprünglichen Buchungsende neu bewertet. Eine bereits abgelaufene ungesperrte Buchung wird erneut zur Löschung eingeplant."
+      },
+      "exports_and_reports": {
+        "article_15_relevance": "Eigene Buchungen werden subjectgebunden ausgegeben; der mögliche Drittpersonen-Freititel wird durch einen neutralen Platzhalter ersetzt.",
+        "other_outputs": [
+        "Gemeinsame Monatsansicht für berechtigte Organigrammrollen mit eigenständig serverseitig begrenztem Freititel",
+          "Administrative REVIEW-Vorschau ohne automatische Maßnahme",
+          "Maschinenlesbarer Eigenexport aller eigenen Buchungen als JSON/CSV über GET /api/export/{format} (Art. 20 DSGVO / EU Data Act; nur eigene UID, serverseitig erzwungen)"
+        ],
+        "minimization": "Art.-15-Ausgabe auf Raum, Zweck und Zeitraum begrenzen und Freititel redigieren."
+      },
+      "data_subject_rights": {
+        "article_15": "Subjectgebundene Ausgabe eigener Buchungen ist über den app-eigenen PersonalDataProvider implementiert.",
+        "rectification": "Die buchende Person kann eine eigene Buchung innerhalb des geltenden Buchungsvertrags bearbeiten.",
+        "restriction": "Eine aktive rechtliche oder datenschutzrechtliche Sperre blockiert die Löschung und begrenzt die Nutzung auf den dokumentierten Sperrzweck. Nur Datenschutzbeauftragte dürfen die Sperre begründet und auditiert aufheben.",
+        "erasure_or_anonymization": "Nach Ablauf der konfigurierten Frist wird die Buchung bei technischer Operatoraktivierung vollständig gelöscht, ohne anonymisierten oder statistischen Restbestand. Aktive rechtliche oder datenschutzrechtliche Sperren verhindern die Löschung. Kundenlokale Rechts-, BV-, DPO- oder Evidenzreferenzen werden außerhalb des Produkts verantwortet und blockieren den technischen Löschlauf nicht."
+      },
+      "international_transfers": "Filzmann Rooms übermittelt selbst keine Buchungsdaten an Drittländer.",
+      "automated_decisions": "Die Kollisionsprüfung verhindert Doppelbelegungen, trifft aber keine Entscheidung mit rechtlicher oder vergleichbar erheblicher Wirkung.",
+      "special_safeguards": [
+        "Serverseitige Bindung der Besitzer-UID aus der Sitzung",
+        "Deny-by-default für fremde Änderungen",
+        "Serverseitige Prüfung app-lokaler Einzelrechte gegen den öffentlichen V1-Organisationssnapshot von `flz_organization` mit deny by default bei leerer oder fehlerhafter Konfiguration",
+        "Freititel ausschließlich für Konten mit dem eigenständigen booking.title.read-Recht",
+        "Redaktion möglicher Drittpersonenangaben in der Art.-15-Auskunft",
+        "Fachliche Datenschutzkonfiguration ausschließlich durch die Nextcloud-Gruppe Datenschutzbeauftragte",
+        "Automatische Retention standardmäßig deaktiviert; Aktivierung ausschließlich über den getrennten technischen Operatorpfad des Datenschutz-Centers"
+      ],
+      "systems": [
+        "Nextcloud",
+        "Filzmann Rooms",
+        "App-eigene Tabellen flz_room_bookings und flz_room_rooms"
+      ]
+    },
+    {
+      "processing_id": "secretariat_foreign_booking_intervention",
+      "name": "Organisatorischer Fremdeingriff in eine Raumbuchung",
+      "controller": {
+        "component": "Filzmann Rooms",
+        "business_owner": {
+          "status": "PRIVACY-DECISION-REQUIRED",
+          "affected_data": "Eingriffsaudit und ausstehende beziehungsweise dauerhaft fehlgeschlagene Benachrichtigung",
+          "planned_processing": "Organisatorische Konfliktlösung mit Nachweis und Benachrichtigung",
+          "missing_decision": "Kundenlokale fachliche Verantwortlichkeit und Rechtsgrundlage",
+          "reason": "Das verkaufbare Produkt darf keine kundenspezifische Vereinbarung oder Organisation hardcodieren.",
+          "technical_impact": "Die neutrale technische Funktion bleibt bis zur kundenlokalen Risikoscope-Freigabe fail-closed.",
+          "privacy_preserving_alternative": "Fremde Buchungen unverändert lassen und außerhalb der App abstimmen.",
+          "responsible_party": "ungeklärt",
+          "blocking": false
+        }
+      },
+      "data_categories": [
+        "Audit: Aktion, handelnde Nextcloud-UID, Buchungs-ID, Zeitpunkt, alter und neuer Raum und Zeitraum sowie Begründung",
+        "Benachrichtigungsqueue: Empfänger-UID, derselbe minimierte Raum-/Zeit-/Begründungssnapshot, Zustellversuch, nächster Versuch und minimaler Fehlercode",
+        "Keine Buchungstitel, Zwecke, Namen anderer Personen oder Inhalte anderer Buchungen",
+        "AppConfig-Policyhistorie: Aufbewahrungsfristen, Revision, Wirksamkeits- und Prüfzeitpunkt sowie UID der konfigurierenden Datenschutzrolle"
+      ],
+      "data_subjects": ["Handelnde Mitglieder zugewiesener Organigrammrollen", "Betroffene buchende Person"],
+      "purposes": ["Nachvollziehbare organisatorische Konfliktlösung", "Information der betroffenen buchenden Person", "Technisch begrenzte Zustellwiederholung"],
+      "access_roles": [
+        "Eingriff ausschließlich mit app-lokalem Fremdeingriffsrecht aus einer zugewiesenen Organigrammrolle und zusätzlicher aktiver neutraler Risikoscope-Freigabe",
+        "Auditansicht ausschließlich Datenschutzbeauftragte; ein Betriebsratszugriff wird nicht als App-Rolle hardcodiert und erfolgt nur im kundenlokal vereinbarten Prüfweg",
+        "Subjectgebundene Art.-15-Projektion für handelnde beziehungsweise empfangende Person"
+      ],
+      "recipients": [{"category":"Betroffene buchende Person","allowed_disclosures":["Alter und soweit anwendbar neuer Raum und Zeitraum sowie Begründung"],"conditions":["Erfolgreich autorisierter und atomar gespeicherter Fremdeingriff"]}],
+      "data_sources": ["Serverseitig autorisierter organisatorischer Fremdeingriff", "App-eigene Tabellen flz_room_booking_audit und flz_room_notify_queue", "Native Nextcloud-Benachrichtigung"],
+      "legal_basis": {
+        "status": "PRIVACY-DECISION-REQUIRED",
+        "affected_data": "Eingriffsaudit und Benachrichtigungsdaten",
+        "planned_processing": "Kundenlokal freizugebender risikoreicher Funktionsscope",
+        "missing_decision": "Anwendbare kundenlokale Rechtsgrundlage und Interessenabwägung beziehungsweise kollektivrechtliche Freigabe",
+        "reason": "Die neutrale Produktfunktion kennt den jeweiligen Kundenkontext nicht.",
+        "technical_impact": "Ohne kompatible aktive Scope-Freigabe ist der Fremdeingriff serverseitig gesperrt.",
+        "privacy_preserving_alternative": "Normale Eigenbuchungen und externe Abstimmung bleiben verfügbar.",
+        "responsible_party": "ungeklärt",
+        "blocking": false
+      },
+      "retention": {
+        "policy_id": "secretariat_intervention_fixed_retention",
+        "trigger": "Eingriffszeitpunkt beziehungsweise Zeitpunkt der dauerhaft fehlgeschlagenen Zustellung",
+        "duration_or_deadline": "Audit standardmäßig P1Y, durch Datenschutzbeauftragte 30 bis 1095 Tage oder ein bis drei Kalenderjahre; dauerhaft fehlgeschlagene Queue standardmäßig P30D, konfigurierbar 1 bis 365 Tage; erfolgreiche Queue sofort",
+        "action": "delete",
+        "conditions_or_holds": ["Audit nach der aktuellen konfigurierten Frist vollständig löschen; neue Fristen gelten auch für vorhandene Datensätze", "Erfolgreiche Queuezeile unmittelbar löschen", "Nach initialem Versuch genau nach 5 Minuten, 1 Stunde und 24 Stunden wiederholen", "Dauerhaft fehlgeschlagene Queue samt minimalem Fehlernachweis nach der aktuellen konfigurierten Fehlerfrist vollständig löschen; auch für bereits fehlgeschlagene Zustellungen", "Friständerung und jährliche Prüfung ausschließlich durch Datenschutzbeauftragte als neue akteursgebundene Policyrevision; veraltete oder ungültige Änderungen bleiben ohne Nebenwirkung"]
+      },
+      "logging": {"audit_requirements":["Schreib- und Zustellfehler ohne Begründung, Buchungstitel, Empfänger- oder Akteurs-UID diagnostizieren"],"personal_data_policy":"Nur technischer Fehlercode, Versuchszahl und Fehlerklasse; keine vollständigen Payloads."},
+      "backup": {"relevance":{"status":"PRIVACY-DECISION-REQUIRED","affected_data":"Audit und Queue in der Nextcloud-Datenbank","planned_processing":"Betriebliche Sicherung und Wiederherstellung","missing_decision":"Kundenlokale Backup-Aufbewahrung und Löschgrenze","reason":"Der App-Code kennt den betrieblichen Backupzyklus nicht.","technical_impact":"Die App kann keinen Entfall aus Sicherungen behaupten.","privacy_preserving_alternative":"Keine app-eigene Sicherungskopie anlegen.","responsible_party":"ungeklärt","blocking":false},"restore_handling":"Fristen aus ursprünglichem Eingriffs- beziehungsweise Fehlerzeitpunkt neu bewerten; abgelaufene Datensätze erneut löschen."},
+      "exports_and_reports": {"article_15_relevance":"Handelnde Person erhält eigene Auditeinträge; Empfänger*in erhält noch persistente Queuewerte subjectgebunden. Eigene Policyrevisionen der Datenschutzrolle und aktuelle wirksame Fristen sind in der Auskunft enthalten.","other_outputs":["DPO-geschützte Auditansicht", "Native Nextcloud-Benachrichtigung"],"minimization":"Keine Titel, Zwecke, anderen Personen oder Buchungen ausgeben."},
+      "data_subject_rights": {"article_15":"Subjectgebundene Projektion ist im app-eigenen PersonalDataProvider enthalten.","rectification":"Append-only Audit wird nicht überschrieben; Fehler brauchen einen gesondert zu entscheidenden Korrekturpfad.","restriction":"Keine kundenspezifische Sperrentscheidung wird technisch erfunden.","erasure_or_anonymization":"Vollständige Löschung nach der aktuellen konfigurierten Audit- beziehungsweise Fehlerfrist; Defaults P1Y/P30D, neue Fristen gelten auch für Bestand; erfolgreiche Queue sofort."},
+      "international_transfers": "Filzmann Rooms übermittelt diese Daten selbst nicht an Drittländer.",
+      "automated_decisions": "Die Scope-Prüfung und Zustellwiederholung treffen keine Entscheidung mit rechtlicher oder vergleichbar erheblicher Wirkung.",
+      "special_safeguards": ["Fail-closed Risikoscope", "Aktuelle Session, Fachrolle und Zielobjekt serverseitig prüfen", "Mutation, Audit und Outbox atomar", "Datenminimierte Pflichtbegründung mit 10 bis 500 Zeichen", "Keine Leistungs- oder Verhaltenskontrolle"],
+      "systems": ["Nextcloud", "Filzmann Rooms", "App-eigene Tabellen flz_room_booking_audit und flz_room_notify_queue", "Native Nextcloud-AppConfig retention_policy_history_v1"]
+    },
+    {
+      "processing_id": "temporary_admin_full_access",
+      "name": "Zeitlich begrenzte fachliche Adminfreigabe",
+      "controller": {
+        "component": "Filzmann Rooms",
+        "business_owner": {
+          "status": "PRIVACY-DECISION-REQUIRED",
+          "affected_data": "Freigabehistorie für fachlichen Admin-Vollzugriff",
+          "planned_processing": "Erteilen, Beenden, Widerrufen und Nachweisen zeitlich begrenzter Freigaben",
+          "missing_decision": "Fachlich verantwortliche Stelle für Freigabeprozess und Nachweis",
+          "reason": "Technische Administration und fachliche Verantwortung sind getrennt.",
+          "technical_impact": "Die fachliche Ownerbezeichnung bleibt offen.",
+          "privacy_preserving_alternative": "Ohne aktive app-lokale Freigabe keinen fachlichen Vollzugriff erteilen.",
+          "responsible_party": "ungeklärt",
+          "blocking": false
+        }
+      },
+      "data_categories": [
+        "Nextcloud-UID des Zielkontos (aktives Nextcloud-Administrationskonto) sowie UIDs der freigebenden und widerrufenden Mitglieder von Datenschutzbeauftragte",
+        "Beginn, geplantes Ende, tatsächliches Ende und Status der Freigabe"
+      ],
+      "data_subjects": [
+        "Administrationskonten mit Bezug zu einer app-lokalen Vollzugriffsfreigabe"
+      ],
+      "purposes": [
+        "Durchsetzung einer höchstens 24 Stunden gültigen fachlichen Adminfreigabe",
+        "Sicherheits- und Auditnachweis der Freigabehistorie"
+      ],
+      "access_roles": [
+        "Erteilen und Widerrufen: Mitglied der kanonischen Nextcloud-Gruppe Datenschutzbeauftragte; nativer Adminstatus ist dafür weder erforderlich noch ausreichend",
+        "Ziel: ausschließlich aktives Nextcloud-Administrationskonto",
+        "Betroffene Person für die eigene Art.-15-Projektion",
+        "Ausdrücklich berechtigte Datenschutz-Prüfrolle"
+      ],
+      "recipients": [
+        {
+          "category": "Betroffene Person",
+          "allowed_disclosures": [
+            "Eigene Rolle und Zeitpunkte ohne Kennungen anderer beteiligter Personen"
+          ]
+        },
+        {
+          "category": "Ausdrücklich berechtigte Prüfrolle",
+          "allowed_disclosures": [
+            "Für Sicherheitsprüfung und Audit erforderliche Freigabenachweise"
+          ],
+          "conditions": [
+            "Serverseitige fachliche Berechtigungsprüfung"
+          ]
+        }
+      ],
+      "data_sources": [
+        "App-lokaler Freigabevorgang durch Datenschutzbeauftragte im Filzmann Rooms",
+        "App-eigene Tabelle flz_room_admin_access"
+      ],
+      "legal_basis": {
+        "status": "PRIVACY-DECISION-REQUIRED",
+        "affected_data": "Personenbezogene Adminfreigabehistorie",
+        "planned_processing": "Sicherheitsprüfung und Audit des fachlichen Vollzugriffs",
+        "missing_decision": "Kundenlokale Dokumentation der anwendbaren Rechtsgrundlage, Beteiligung und Verantwortlichkeit außerhalb des Produktpakets",
+        "reason": "Das auslieferbare Produkt darf keine kundenspezifische Vereinbarung, Interessenabwägung oder Rechtsgrundlagenauswahl enthalten.",
+        "technical_impact": "Der Katalog behauptet keine instanzspezifische Rechtsgrundlage; ihr Fehlen aktiviert oder blockiert die automatische Löschung nicht.",
+        "privacy_preserving_alternative": "Nur minimale UIDs und Zeitpunkte speichern und subjectgebunden ausgeben.",
+        "responsible_party": "kundenlokal außerhalb des Produktpakets zu dokumentieren",
+        "blocking": false
+      },
+      "retention": {
+        "policy_id": "temporary_admin_access_history_default_six_months",
+        "trigger": "Tatsächliches Ende der zeitlich begrenzten app-lokalen Adminfreigabe",
+        "duration_or_deadline": "P6M",
+        "action": "delete",
+        "conditions_or_holds": [
+          "Nach Fristablauf wird die Adminfreigabehistorie vollständig gelöscht; es verbleibt kein anonymisierter oder statistischer Restbestand.",
+          "Aktive rechtliche oder datenschutzrechtliche Sperren blockieren die Löschung.",
+          "Nur Mitglieder der Nextcloud-Gruppe Datenschutzbeauftragte dürfen eine Sperre begründet und auditiert aufheben.",
+          "Nach Restore wird die Frist aus dem ursprünglichen tatsächlichen Ende neu bewertet; bereits abgelaufene ungesperrte Historie wird erneut zur Löschung eingeplant.",
+          "Ein Restore reaktiviert niemals eine fachliche Adminfreigabe.",
+          "Die automatische Ausführung startet im Datenschutz-Center standardmäßig deaktiviert und benötigt dort ausschließlich die technische Operatoraktivierung mit gültigem Backup-/Restore-Status; kundenlokale Rechts-, BV-, DPO- oder Evidenzreferenzen sind keine technische Aktivierungsvoraussetzung."
+        ]
+      },
+      "logging": {
+        "audit_requirements": [
+          "Beginn, geplantes Ende und Widerruf der app-lokalen Freigabe bleiben nachvollziehbar"
+        ],
+        "personal_data_policy": "Keine vollständigen Requests oder Kennungen unbeteiligter Personen in Standardlogs übernehmen."
+      },
+      "backup": {
+        "relevance": {
+          "status": "PRIVACY-DECISION-REQUIRED",
+          "affected_data": "Persistierte Adminfreigabehistorie",
+          "planned_processing": "Einbeziehung in Sicherung und Wiederherstellung der Nextcloud-Datenbank",
+          "missing_decision": "Kundenlokale Dokumentation des Sicherungsbetriebs außerhalb des Produktpakets",
+          "reason": "Der App-Code kann externe Sicherungsmedien nicht prüfen oder lokale Betriebsdokumentation rechtlich bewerten.",
+          "technical_impact": "Fehlende Kundenevidenz blockiert nicht. Der getrennte technische Operatorpfad des Datenschutz-Centers verlangt jedoch eine gültige Backupgrenze, vergangene Backup-/Restore-Prüfzeitpunkte und einen spätestens jährlichen nächsten Prüftermin.",
+          "privacy_preserving_alternative": "Keine separate app-eigene Backupkopie anlegen.",
+          "responsible_party": "kundenlokaler IT-Betrieb",
+          "blocking": false
+        },
+        "restore_handling": "Nach Restore wird die Aufbewahrungsfrist aus dem ursprünglichen tatsächlichen Ende der Adminfreigabe neu bewertet. Bereits abgelaufene ungesperrte Historie wird erneut zur Löschung eingeplant; eine fachliche Adminfreigabe wird niemals reaktiviert."
+      },
+      "exports_and_reports": {
+        "article_15_relevance": "Eigene Rollen und Zeitpunkte werden subjectgebunden ausgegeben.",
+        "other_outputs": [
+          "Autorisierte administrative Prüfung der Freigabehistorie"
+        ],
+        "minimization": "In der Selbstauskunft Kennungen anderer beteiligter Administrationskonten neutralisieren."
+      },
+      "data_subject_rights": {
+        "article_15": "Subjectgebundene Projektion der eigenen Beteiligung ist implementiert.",
+        "rectification": "Die Freigabehistorie ist append-only (ADR 0004): Historische Einträge werden weder überschrieben noch gelöscht. Eine Berichtigung erfolgt ausschließlich durch einen neuen, auditierten Eintrag; ein generischer Berichtigungsbefehl existiert nicht.",
+        "restriction": "Eine aktive rechtliche oder datenschutzrechtliche Sperre (Hold) blockiert die Löschung und beschränkt die weitere Nutzung auf den dokumentierten Sperrzweck. Nur die autorisierte Datenschutzrolle der App darf Sperren setzen oder aufheben; die Historie bleibt berechtigten Prüfrollen vorbehalten.",
+        "erasure_or_anonymization": "Die Adminfreigabehistorie wird bei technischer Operatoraktivierung sechs Monate nach ihrem tatsächlichen Ende vollständig gelöscht, ohne anonymisierten oder statistischen Restbestand. Aktive rechtliche oder datenschutzrechtliche Sperren blockieren die Löschung. Kundenlokale Rechts-, BV-, DPO- oder Evidenzreferenzen blockieren den technischen Löschlauf nicht."
+      },
+      "international_transfers": "Filzmann Rooms übermittelt die Freigabehistorie nicht an Drittländer.",
+      "automated_decisions": "Der Server beendet die Freigabe spätestens nach 24 Stunden; es findet keine automatisierte Entscheidung über eine Person statt.",
+      "special_safeguards": [
+        "Nativer Adminstatus und aktive app-lokale Freigabe sind gemeinsam erforderlich",
+        "Ablauf und Fehler führen deny by default zu keinem fachlichen Vollzugriff",
+        "Drittpersonen-UIDs werden in der Selbstauskunft neutralisiert",
+        "Die Laufzeitdurchsetzung der Ziel- und Gruppenbedingungen sowie Allow-, Deny- und Manipulationsprüfungen stehen aus; diese Metadaten aktivieren keine Rechte"
+      ],
+      "systems": [
+        "Nextcloud",
+        "Filzmann Rooms",
+        "App-eigene Tabelle flz_room_admin_access"
+      ]
+    },
+    {
+      "processing_id": "personal_admin_layout",
+      "name": "Persönliche Anordnung der Administrationskarten",
+      "controller": {
+        "component": "Filzmann Rooms",
+        "business_owner": {
+          "status": "PRIVACY-DECISION-REQUIRED",
+          "affected_data": "Benutzergebundene Layoutpräferenz im Adminbereich",
+          "planned_processing": "Speichern der persönlichen Reihenfolge und des Klappzustands von Administrationskarten",
+          "missing_decision": "Fachlich verantwortliche Stelle für die persönliche Oberflächenkonfiguration",
+          "reason": "Die technische Implementierung legt keine fachliche Verantwortung fest.",
+          "technical_impact": "Die verantwortliche Stelle bleibt im Katalog offen.",
+          "privacy_preserving_alternative": "Ohne gespeicherten Wert jederzeit das neutrale Standardlayout verwenden.",
+          "responsible_party": "ungeklärt",
+          "blocking": false
+        }
+      },
+      "data_categories": [
+        "Nextcloud-UID als UserConfig-Zuordnung",
+        "Reihenfolge und Klappzustand der bekannten Administrationskarten",
+        "Konfigurationsformat-Version"
+      ],
+      "data_subjects": [
+        "Administrationskonten, die den Filzmann Rooms-Adminbereich personalisieren"
+      ],
+      "purposes": [
+        "Wiederherstellung der persönlichen Anordnung des app-eigenen Adminbereichs"
+      ],
+      "access_roles": [
+        "Jeweilige authentifizierte Person für den eigenen UserConfig-Wert und dessen Reset; weder native Administration noch Datenschutzbeauftragte dürfen fremde Layoutwerte zurücksetzen"
+      ],
+      "recipients": [
+        {
+          "category": "Betroffene Person",
+          "allowed_disclosures": [
+            "Eigene gespeicherte Layoutpräferenz"
+          ],
+          "conditions": [
+            "Serverseitige Bindung an die authentifizierte UID"
+          ]
+        }
+      ],
+      "data_sources": [
+        "Eingabe der authentifizierten Person im Filzmann Rooms-Adminbereich",
+        "Nextcloud IUserConfig unter flzrooms/admin_dashboard_layout"
+      ],
+      "legal_basis": {
+        "status": "PRIVACY-DECISION-REQUIRED",
+        "affected_data": "UID-gebundene Oberflächenpräferenz",
+        "planned_processing": "Speichern und Laden der persönlichen Adminanordnung",
+        "missing_decision": "Anwendbare Rechtsgrundlage beziehungsweise Einordnung als nutzerinitiierte Komfortfunktion",
+        "reason": "Die rechtliche Einordnung darf nicht technisch angenommen werden.",
+        "technical_impact": "Der Katalog weist noch keine freigegebene Rechtsgrundlage aus.",
+        "privacy_preserving_alternative": "Das Standardlayout ohne gespeicherten Wert verwenden.",
+        "responsible_party": "ungeklärt",
+        "blocking": false
+      },
+      "retention": {
+        "policy_id": "personal_admin_layout_lifecycle",
+        "trigger": "Ausdrücklicher Self-Reset durch das zugeordnete Nextcloud-Konto, Löschung dieses Nextcloud-Kontos oder Deinstallation von Filzmann Rooms",
+        "duration_or_deadline": "Keine eigenständige Aufbewahrungsfrist; bei jedem Auslöser unverzüglich löschen",
+        "action": "delete",
+        "conditions_or_holds": [
+          "Nur die Kontoinhaberin oder der Kontoinhaber darf den eigenen Layoutwert zurücksetzen; native Administration und Datenschutzbeauftragte dürfen keinen fremden Wert zurücksetzen.",
+          "Der derzeitige Service kann nur lesen und speichern; Reset-Endpunkt sowie Konto- und App-Lifecycle-Anbindung sind noch nicht implementiert.",
+          "Backup- und Restore-Verhalten bleibt bis zu einer eigenen Entscheidung offen."
+        ]
+      },
+      "logging": {
+        "audit_requirements": [
+          "Ungültige Konfiguration nur als technischer Warnzustand diagnostizieren"
+        ],
+        "personal_data_policy": "Layoutinhalt und UID nicht unnötig in Standardlogs übernehmen."
+      },
+      "backup": {
+        "relevance": {
+          "status": "PRIVACY-DECISION-REQUIRED",
+          "affected_data": "Nextcloud-UserConfig-Wert des Adminlayouts",
+          "planned_processing": "Einbeziehung in betriebliche Sicherung und Wiederherstellung",
+          "missing_decision": "Backup-Relevanz und Aufbewahrungsdauer",
+          "reason": "Der App-Code kennt den betrieblichen Backupzyklus nicht.",
+          "technical_impact": "Die App kann keinen Entfall aus Sicherungen behaupten.",
+          "privacy_preserving_alternative": "Keine separate app-eigene Backupkopie anlegen.",
+          "responsible_party": "ungeklärt",
+          "blocking": false
+        },
+        "restore_handling": "Ein wiederhergestellter valider Wert personalisiert erneut nur das Konto, dem die Nextcloud-UserConfig zugeordnet ist."
+      },
+      "exports_and_reports": {
+        "article_15_relevance": "Der Wert ist personenbezogen, wird vom aktuellen PersonalDataProvider aber noch nicht ausgegeben.",
+        "other_outputs": [
+          "Eigener Filzmann Rooms-Adminbereich"
+        ],
+        "minimization": "Nur bekannte Karten-IDs, Reihenfolge, Klappzustand und Formatversion speichern."
+      },
+      "data_subject_rights": {
+        "article_15": "Ein tatsächlich gespeicherter Wert wird subjectgebunden und mit verständlichen Kartenbezeichnungen ausgegeben; fremde und bloße Standardwerte bleiben ausgeschlossen.",
+        "rectification": "Die Person kann durch erneutes Speichern eine valide eigene Anordnung setzen.",
+        "restriction": "Durch Nichtnutzung bleibt das Standardlayout wirksam; ein gesonderter Sperrworkflow ist nicht implementiert.",
+        "erasure_or_anonymization": "Der eigene Wert ist beim ausdrücklichen Self-Reset sowie beim Löschen des zugeordneten Nextcloud-Kontos oder bei App-Deinstallation unverzüglich zu löschen. Nur die Kontoinhaberin oder der Kontoinhaber darf den eigenen Reset auslösen; weder native Administration noch Datenschutzbeauftragte dürfen fremde Layouts zurücksetzen. Der Service bietet derzeit keinen Löschpfad; die technische Umsetzung steht aus."
+      },
+      "international_transfers": "Filzmann Rooms übermittelt die Layoutpräferenz nicht an Drittländer.",
+      "automated_decisions": "Die Präferenz steuert nur die Darstellung und keine fachliche oder rechtliche Entscheidung.",
+      "special_safeguards": [
+        "Nextcloud-native kontogebundene IUserConfig",
+        "Strikte Allowlist bekannter Karten-IDs",
+        "Ungültige Werte führen zum neutralen Standardlayout"
+      ],
+      "systems": [
+        "Nextcloud IUserConfig",
+        "Filzmann Rooms"
+      ]
+    }
+  ]
+}

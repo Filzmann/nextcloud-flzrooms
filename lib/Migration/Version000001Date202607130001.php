@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace OCA\AdRoom\Migration;
+namespace OCA\FlzRooms\Migration;
 
 use Closure;
 use OCP\DB\ISchemaWrapper;
@@ -16,8 +16,8 @@ final class Version000001Date202607130001 extends SimpleMigrationStep {
         /** @var ISchemaWrapper $schema */
         $schema = $schemaClosure();
 
-        if (!$schema->hasTable('adr_rooms')) {
-            $rooms = $schema->createTable('adr_rooms');
+        if (!$schema->hasTable('flz_room_rooms')) {
+            $rooms = $schema->createTable('flz_room_rooms');
             $rooms->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true]);
             $rooms->addColumn('name', Types::STRING, ['length' => 255, 'notnull' => true]);
             $rooms->addColumn('description', Types::STRING, ['length' => 500, 'notnull' => true, 'default' => '']);
@@ -25,12 +25,12 @@ final class Version000001Date202607130001 extends SimpleMigrationStep {
             $rooms->addColumn('created_at', Types::DATETIME_IMMUTABLE, ['notnull' => true]);
             $rooms->addColumn('updated_at', Types::DATETIME_IMMUTABLE, ['notnull' => true]);
             $rooms->setPrimaryKey(['id']);
-            $rooms->addUniqueIndex(['name'], 'adr_room_name');
-            $rooms->addIndex(['sort_order', 'name'], 'adr_room_order');
+            $rooms->addUniqueIndex(['name'], 'flz_room_room_name');
+            $rooms->addIndex(['sort_order', 'name'], 'flz_room_room_order');
         }
 
-        if (!$schema->hasTable('adr_bookings')) {
-            $bookings = $schema->createTable('adr_bookings');
+        if (!$schema->hasTable('flz_room_bookings')) {
+            $bookings = $schema->createTable('flz_room_bookings');
             $bookings->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true]);
             $bookings->addColumn('room_id', Types::BIGINT, ['notnull' => true]);
             $bookings->addColumn('user_uid', Types::STRING, ['length' => 64, 'notnull' => true]);
@@ -41,8 +41,8 @@ final class Version000001Date202607130001 extends SimpleMigrationStep {
             $bookings->addColumn('created_at', Types::DATETIME_IMMUTABLE, ['notnull' => true]);
             $bookings->addColumn('updated_at', Types::DATETIME_IMMUTABLE, ['notnull' => true]);
             $bookings->setPrimaryKey(['id']);
-            $bookings->addIndex(['room_id', 'starts_at', 'ends_at'], 'adr_room_range');
-            $bookings->addIndex(['user_uid', 'starts_at'], 'adr_user_start');
+            $bookings->addIndex(['room_id', 'starts_at', 'ends_at'], 'flz_room_room_range');
+            $bookings->addIndex(['user_uid', 'starts_at'], 'flz_room_user_start');
         }
 
         return $schema;

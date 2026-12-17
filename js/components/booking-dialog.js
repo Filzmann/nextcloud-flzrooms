@@ -1,7 +1,7 @@
 (function() {
     'use strict';
+    const translate = typeof t === 'function' ? t : (_app, text, params) => Object.entries(params || {}).reduce((s, [k, v]) => s.split('{' + k + '}').join(String(v)), text)
 
-    const pad = value => String(value).padStart(2, '0');
 
     /** Zweck: Zeigt das Buchungsformular und übergibt Formularwerte an den Buchungsworkflow. */
     class BookingDialog {
@@ -9,6 +9,9 @@
             this.dialog = dialog;
             this.form = form;
             this.onSubmit = onSubmit;
+            this.errorNode = this.dialog.querySelector('#flz-room-booking-error');
+            this.reasonGroup = this.dialog.querySelector('#flz-room-intervention-reason-group');
+            this.opener = null;
             this.form.addEventListener('submit', event => this.submit(event));
             this.dialog.addEventListener('cancel', event => { event.preventDefault(); this.close(); });
             this.dialog.querySelectorAll('[data-dialog-close]').forEach(button => button.addEventListener('click', () => this.close()));
@@ -31,7 +34,8 @@
             this.form.elements.date.value = date;
             this.form.elements.startTime.value = '08:00';
             this.form.elements.endTime.value = '09:00';
-            this.open('Raumbuchung anlegen');
+            this.configureReason(false);
+            this.open(translate('flzrooms', 'Raumbuchung anlegen'));
         }
 
         edit(booking) {
@@ -44,16 +48,33 @@
             this.form.elements.endTime.value = end.time;
             this.form.elements.purpose.value = booking.purpose;
             this.form.elements.title.value = booking.title;
-            this.open('Raumbuchung bearbeiten');
+            this.configureReason(booking.requiresInterventionReason);
+            this.open(translate('flzrooms', 'Raumbuchung bearbeiten'));
         }
 
         open(title) {
+            this.opener = document.activeElement;
+            this.clearError();
             this.dialog.querySelector('h2').textContent = title;
             this.dialog.showModal();
         }
 
         close() {
-            this.dialog.close();
+            if (this.dialog.open) this.dialog.close();
+            this.clearError();
+            this.opener?.focus();
+            this.opener = null;
+        }
+
+        showError(error, fallback) {
+            this.errorNode.textContent = error?.message || fallback;
+            this.errorNode.hidden = false;
+            this.errorNode.focus();
+        }
+
+        clearError() {
+            this.errorNode.textContent = '';
+            this.errorNode.hidden = true;
         }
 
         async submit(event) {
@@ -68,19 +89,24 @@
                     end: `${date}T${values.get('endTime')}`,
                     purpose: String(values.get('purpose') || ''),
                     title: String(values.get('title') || ''),
+                    reason: String(values.get('reason') || ''),
                 },
             });
         }
 
         localParts(value) {
-            const date = new Date(value);
-            return {
-                date: `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`,
-                time: `${pad(date.getHours())}:${pad(date.getMinutes())}`,
-            };
+            return window.FlzRooms.BookingWallTime.parts(value);
+        }
+
+        configureReason(required) {
+            const input = this.form.elements.reason;
+            this.reasonGroup.hidden = !required;
+            input.required = required;
+            input.disabled = !required;
+            input.value = '';
         }
     }
 
-    window.AdRoom = window.AdRoom || {};
-    window.AdRoom.BookingDialog = BookingDialog;
+    window.FlzRooms = window.FlzRooms || {};
+    window.FlzRooms.BookingDialog = BookingDialog;
 }());

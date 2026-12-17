@@ -1,7 +1,7 @@
 (function() {
     'use strict';
 
-    const BaseModel = window.LocalBase.models.Model;
+    const BaseModel = window.OCA.FlzRooms.Shared.models.Model;
 
     /** Zweck: Repräsentiert eine Raumbuchung einschließlich Besitzeranzeige und serverseitig berechneter UI-Capability. */
     class Booking extends BaseModel {
@@ -16,6 +16,7 @@
             this.startsAt = String(data.startsAt || '');
             this.endsAt = String(data.endsAt || '');
             this.canManage = Boolean(data.canManage);
+            this.requiresInterventionReason = Boolean(data.requiresInterventionReason);
         }
 
         toArray() {
@@ -29,10 +30,11 @@
                 startsAt: this.startsAt,
                 endsAt: this.endsAt,
                 canManage: this.canManage,
+                requiresInterventionReason: this.requiresInterventionReason,
             };
         }
     }
 
-    window.AdRoom = window.AdRoom || {};
-    window.AdRoom.Booking = Booking;
+    window.FlzRooms = window.FlzRooms || {};
+    window.FlzRooms.Booking = Booking;
 }());

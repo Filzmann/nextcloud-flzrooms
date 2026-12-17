@@ -2,10 +2,11 @@
 
 declare(strict_types=1);
 
-namespace OCA\AdRoom\Settings;
+namespace OCA\FlzRooms\Settings;
 
-use OCA\AdRoom\AppInfo\Application;
+use OCA\FlzRooms\AppInfo\Application;
 use OCP\IURLGenerator;
+use OCP\IL10N;
 use OCP\Settings\IIconSection;
 
 /** Zweck: Registriert den eigenen, nur für Nextcloud-Admins sichtbaren Raumplaner-Abschnitt. */
@@ -21,7 +22,7 @@ final class AdminSection implements IIconSection {
     }
 
     public function getName(): string {
-        return 'AD Raumplaner';
+        return 'Filzmann Rooms';
     }
 
     public function getPriority(): int {

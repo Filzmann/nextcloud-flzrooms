@@ -1,8 +1,13 @@
 (function() {
     'use strict';
+    const translate = typeof t === 'function' ? t : (_app, text, params) => Object.entries(params || {}).reduce((s, [k, v]) => s.split('{' + k + '}').join(String(v)), text)
 
-    const dayNames = ['So.', 'Mo.', 'Di.', 'Mi.', 'Do.', 'Fr.', 'Sa.'];
+
     const pad = value => String(value).padStart(2, '0');
+    // ZM-06/ROOM-L10N: Wochentags- und Datumsnamen folgen der Nextcloud-Nutzerlocale, nicht hartkodiertem Deutsch.
+    const locale = () => String((window.OC && typeof window.OC.getLocale === 'function' && window.OC.getLocale()) || 'de').replace('_', '-');
+    const dayName = index => new Intl.DateTimeFormat(locale(), {weekday: 'short'}).format(new Date(2024, 0, 7 + index)); // 07.01.2024 war ein Sonntag
+    const formatDayLabel = date => `${dayName(date.getDay())}, ${new Intl.DateTimeFormat(locale(), {day: '2-digit', month: '2-digit'}).format(date)}`;
 
     /**
      * Zweck: Rendert die Monatsmatrix mit einer gemeinsamen vertikalen Zeitachse je Tag.
@@ -13,7 +18,7 @@
             this.head = head;
             this.body = body;
             this.state = null;
-            this.timeline = new window.AdRoom.BookingTimeline();
+            this.timeline = new window.FlzRooms.BookingTimeline();
         }
 
         render(state) {
@@ -26,7 +31,7 @@
             const row = document.createElement('tr');
             const day = document.createElement('th');
             day.scope = 'col';
-            day.textContent = 'Tag';
+            day.textContent = translate('flzrooms', 'Tag');
             row.append(day);
             for (const room of this.state.rooms) {
                 const heading = document.createElement('th');
@@ -43,7 +48,7 @@
             if (this.state.rooms.length === 0) {
                 const row = document.createElement('tr');
                 const cell = document.createElement('td');
-                cell.textContent = 'Noch keine Räume angelegt.';
+                cell.textContent = translate('flzrooms', 'Noch keine Räume angelegt.');
                 row.append(cell);
                 this.body.replaceChildren(row);
                 return;
@@ -63,17 +68,21 @@
             row.append(this.dayLabel(date, month, day, holiday));
             const scheduleCell = document.createElement('td');
             scheduleCell.colSpan = this.state.rooms.length;
-            scheduleCell.className = 'adr-day-schedule-cell';
+            scheduleCell.className = 'flz-room-day-schedule-cell';
             scheduleCell.append(this.daySchedule(dateKey));
             row.append(scheduleCell);
             return row;
+        }
+
+        dayLabelText(date) {
+            return formatDayLabel(date);
         }
 
         dayLabel(date, month, day, holiday) {
             const label = document.createElement('th');
             label.scope = 'row';
             const value = document.createElement('strong');
-            value.textContent = `${dayNames[date.getDay()]}, ${pad(day)}.${pad(month)}.`;
+            value.textContent = this.dayLabelText(date);
             label.append(value);
             if (holiday) {
                 const note = document.createElement('small');
@@ -87,7 +96,7 @@
             const bookings = this.bookingsFor(dateKey);
             const points = this.timeline.points(bookings);
             const schedule = document.createElement('div');
-            schedule.className = 'adr-day-schedule';
+            schedule.className = 'flz-room-day-schedule';
             schedule.setAttribute('role', 'group');
             schedule.setAttribute('aria-label', `Buchungen am ${dateKey}`);
             schedule.style.gridTemplateColumns = `repeat(${this.state.rooms.length}, minmax(150px, 1fr))`;
@@ -99,13 +108,13 @@
 
         roomLane(room, index, dateKey, lineCount) {
             const lane = document.createElement('div');
-            lane.className = 'adr-room-lane';
+            lane.className = 'flz-room-room-lane';
             lane.style.gridColumn = String(index + 1);
             lane.style.gridRow = `1 / ${lineCount}`;
             lane.setAttribute('aria-label', room.name);
             const add = this.iconButton('+', `Buchung für ${room.name} anlegen`);
-            add.classList.add('adr-add');
-            add.addEventListener('click', () => this.dispatch('adroom:add-booking', { room, date: dateKey }));
+            add.classList.add('flz-room-add');
+            add.addEventListener('click', () => this.dispatch('flzrooms:add-booking', { room, date: dateKey }));
             lane.append(add);
             return lane;
         }
@@ -121,19 +130,19 @@
 
         bookingCard(booking) {
             const card = document.createElement('article');
-            card.className = 'adr-booking';
+            card.className = 'flz-room-booking';
             card.append(
                 this.node('strong', `${this.time(booking.startsAt)}–${this.time(booking.endsAt)}`),
-                this.node('span', booking.purpose, 'adr-booking-purpose'),
-                this.node('span', booking.title, 'adr-booking-title'),
+                this.node('span', booking.purpose, 'flz-room-booking-purpose'),
+                this.node('span', booking.title, 'flz-room-booking-title'),
                 this.node('small', booking.userName),
             );
             if (booking.canManage) {
                 const actions = document.createElement('div');
-                actions.className = 'adr-booking-actions';
+                actions.className = 'flz-room-booking-actions';
                 actions.append(
-                    this.actionButton('✎', 'Buchung bearbeiten', 'adroom:edit-booking', booking),
-                    this.actionButton('×', 'Buchung löschen', 'adroom:delete-booking', booking),
+                    this.actionButton('✎', translate('flzrooms', 'Buchung bearbeiten'), 'flzrooms:edit-booking', booking),
+                    this.actionButton('×', translate('flzrooms', 'Buchung löschen'), 'flzrooms:delete-booking', booking),
                 );
                 card.append(actions);
             }
@@ -149,7 +158,7 @@
         iconButton(icon, label) {
             const button = document.createElement('button');
             button.type = 'button';
-            button.className = 'adr-icon-button';
+            button.className = 'flz-room-icon-button';
             button.title = label;
             button.setAttribute('aria-label', label);
             const symbol = document.createElement('span');
@@ -162,7 +171,7 @@
         bookingsFor(dateKey) {
             return this.state.bookings
                 .filter(booking => this.dateKey(booking.startsAt) === dateKey)
-                .sort((a, b) => new Date(a.startsAt) - new Date(b.startsAt));
+                .sort((a, b) => this.timeline.minute(a.startsAt) - this.timeline.minute(b.startsAt));
         }
 
         node(tag, value, className) {
@@ -177,15 +186,14 @@
         }
 
         dateKey(value) {
-            const date = new Date(value);
-            return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+            return window.FlzRooms.BookingWallTime.parts(value).date;
         }
 
         time(value) {
-            return new Date(value).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+            return window.FlzRooms.BookingWallTime.parts(value).time;
         }
     }
 
-    window.AdRoom = window.AdRoom || {};
-    window.AdRoom.MonthCalendar = MonthCalendar;
+    window.FlzRooms = window.FlzRooms || {};
+    window.FlzRooms.MonthCalendar = MonthCalendar;
 }());

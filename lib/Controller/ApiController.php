@@ -2,19 +2,22 @@
 
 declare(strict_types=1);
 
-namespace OCA\AdRoom\Controller;
+namespace OCA\FlzRooms\Controller;
 
-use OCA\AdRoom\AppInfo\Application;
-use OCA\AdRoom\Exception\BookingConflictException;
-use OCA\AdRoom\Service\BookingService;
-use OCA\AdRoom\Service\RoomAccessService;
-use OCA\AdRoom\Service\RoomService;
+use OCA\FlzRooms\AppInfo\Application;
+use OCA\FlzRooms\Exception\BookingConflictException;
+use OCA\FlzRooms\Service\BookingService;
+use OCA\FlzRooms\Service\RoomAccessService;
+use OCA\FlzRooms\Service\RoomService;
+use OCA\FlzRooms\Service\SecretariatBookingInterventionService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
+use OCP\AppFramework\Http\DataDownloadResponse;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use OCP\IL10N;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -27,6 +30,7 @@ final class ApiController extends Controller {
         IRequest $request,
         private RoomAccessService $access,
         private BookingService $bookings,
+        private SecretariatBookingInterventionService $interventions,
         private RoomService $rooms,
         private LoggerInterface $logger,
     ) {
@@ -46,9 +50,43 @@ final class ApiController extends Controller {
         }
     }
 
+    /**
+     * Export „Meine Buchungen" (Art. 20 DSGVO / EU Data Act): nur eigene
+     * Buchungen des angemeldeten Nutzers als JSON- oder CSV-Download.
+     */
+    #[NoAdminRequired]
+    #[NoCSRFRequired]
+    public function export(string $format): DataDownloadResponse|JSONResponse {
+        if (!$this->access->canView()) return $this->denied();
+        $uid = $this->access->currentUid();
+        if ($uid === '') return $this->denied();
+
+        try {
+            $export = $this->bookings->export($uid, $format);
+
+            return new DataDownloadResponse($export['content'], $export['filename'], $export['content_type']);
+        } catch (\InvalidArgumentException) {
+            return $this->error('Ungültiges Exportformat.', Http::STATUS_BAD_REQUEST);
+        } catch (\Throwable $error) {
+            $this->logger->error('Buchungsexport fehlgeschlagen.', ['exception' => $error]);
+
+            return $this->error('Der Export konnte nicht erstellt werden.', Http::STATUS_INTERNAL_SERVER_ERROR);
+        }
+    }
+
+    #[NoAdminRequired]
+    #[NoCSRFRequired]
+    public function rooms(): JSONResponse {
+        if (!$this->access->canManageRooms()) return $this->denied();
+
+        return new JSONResponse([
+            'rooms' => array_map(static fn($room): array => $room->toArray(), $this->rooms->all()),
+        ]);
+    }
+
     #[NoAdminRequired]
     public function createBooking(int $roomId, string $start, string $end, string $purpose, string $title): JSONResponse {
-        if (!$this->access->canView()) return $this->denied();
+        if (!$this->access->canCreateOwnBooking()) return $this->denied();
 
         try {
             return new JSONResponse([
@@ -72,14 +110,19 @@ final class ApiController extends Controller {
     }
 
     #[NoAdminRequired]
-    public function updateBooking(int $id, int $roomId, string $start, string $end, string $purpose, string $title): JSONResponse {
+    public function updateBooking(int $id, int $roomId, string $start, string $end, string $purpose, string $title, string $reason = ''): JSONResponse {
         try {
             $booking = $this->bookings->existing($id);
-            if (!$this->access->canManageBooking($booking)) return $this->denied();
-
+            if ($this->access->canManageBooking($booking)) {
+                return new JSONResponse([
+                    'id' => $this->bookings->update($booking, $roomId, $start, $end, $purpose, $title),
+                ]);
+            }
             return new JSONResponse([
-                'id' => $this->bookings->update($booking, $roomId, $start, $end, $purpose, $title),
+                'id' => $this->interventions->update($id, $roomId, $start, $end, $purpose, $title, $reason),
             ]);
+        } catch (\DomainException $error) {
+            return $this->denied();
         } catch (BookingConflictException $error) {
             return $this->error($error->getMessage(), Http::STATUS_CONFLICT);
         } catch (\OutOfBoundsException $error) {
@@ -91,13 +134,17 @@ final class ApiController extends Controller {
     }
 
     #[NoAdminRequired]
-    public function deleteBooking(int $id): JSONResponse {
+    public function deleteBooking(int $id, string $reason = ''): JSONResponse {
         try {
             $booking = $this->bookings->existing($id);
-            if (!$this->access->canManageBooking($booking)) return $this->denied();
-
-            $this->bookings->delete($id);
+            if ($this->access->canManageBooking($booking)) {
+                $this->bookings->delete($id);
+                return new JSONResponse(['deleted' => true]);
+            }
+            $this->interventions->delete($id, $reason);
             return new JSONResponse(['deleted' => true]);
+        } catch (\DomainException $error) {
+            return $this->denied();
         } catch (\OutOfBoundsException $error) {
             return $this->error($error->getMessage(), Http::STATUS_NOT_FOUND);
         } catch (\Throwable $error) {
@@ -106,6 +153,7 @@ final class ApiController extends Controller {
         }
     }
 
+    #[NoAdminRequired]
     public function createRoom(string $name, string $description = '', int $sortOrder = 0): JSONResponse {
         if (!$this->access->canManageRooms()) return $this->denied();
 
@@ -119,6 +167,7 @@ final class ApiController extends Controller {
         }
     }
 
+    #[NoAdminRequired]
     public function updateRoom(int $id, string $name, string $description = '', int $sortOrder = 0): JSONResponse {
         if (!$this->access->canManageRooms()) return $this->denied();
 
@@ -134,6 +183,7 @@ final class ApiController extends Controller {
         }
     }
 
+    #[NoAdminRequired]
     public function deleteRoom(int $id): JSONResponse {
         if (!$this->access->canManageRooms()) return $this->denied();
 

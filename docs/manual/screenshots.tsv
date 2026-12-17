@@ -1,0 +1,4 @@
+id	kategorie	zielgruppe	datei	beschreibung	synthetische_daten
+hauptansicht	hauptansicht	nutzer	screenshots/hauptansicht.png	Monatsübersicht Dezember 2026 mit Tagen als Zeilen, Räumen als Spalten und Beispielbuchungen am 04.12. mit synthetischen Demo-Daten	ja
+bedienung	bedienung	nutzer	screenshots/bedienung.png	Dialog Raumbuchung bearbeiten mit vorausgefülltem Raum, Datum, Beginn, Ende, Zweck und Titel sowie Datenschutz-Hinweis mit synthetischen Demo-Daten	ja
+admin	admin	admin	screenshots/admin.png	Einstellungstab Räume verwalten mit Raumliste, Berechtigungsmatrix nach Organigrammrolle und Aufbewahrungsprüfung mit synthetischen Demo-Daten	ja

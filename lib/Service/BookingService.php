@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace OCA\AdRoom\Service;
+namespace OCA\FlzRooms\Service;
 
 use DateTimeImmutable;
 use DateTimeZone;
-use OCA\AdRoom\Exception\BookingConflictException;
-use OCA\AdRoom\Model\Booking;
-use OCA\AdRoom\Model\Room;
-use OCA\AdRoom\Repository\BookingRepository;
+use OCA\FlzRooms\Exception\BookingConflictException;
+use OCA\FlzRooms\Model\Booking;
+use OCA\FlzRooms\Model\Room;
+use OCA\FlzRooms\Repository\BookingRepository;
 use OCP\IUserManager;
 
 /**
@@ -25,13 +25,73 @@ final class BookingService {
         private RoomService $rooms,
         private IUserManager $users,
         private HolidayService $holidays,
+        OrganizationCalendarContextService $contexts,
     ) {
-        $this->localTimezone = new DateTimeZone('Europe/Berlin');
+        $this->localTimezone = $contexts->timezone();
         $this->utc = new DateTimeZone('UTC');
     }
 
     public function existing(int $id): Booking {
         return $this->bookings->find($id) ?? throw new \OutOfBoundsException('Buchung nicht gefunden.');
+    }
+
+    /**
+     * Maschinenlesbarer Export aller eigenen Buchungen (Art. 20 DSGVO / EU Data Act).
+     * Nur Buchungen des aufrufenden Nutzers; Format json oder csv.
+     *
+     * @return array{content: string, filename: string, content_type: string}
+     */
+    public function export(string $uid, string $format): array {
+        if (!in_array($format, ['json', 'csv'], true)) {
+            throw new \InvalidArgumentException('Ungültiges Exportformat.');
+        }
+
+        $utc = $this->utc;
+        $rows = array_map(
+            static fn(Booking $booking): array => [
+                'id' => $booking->id(),
+                'room_id' => $booking->roomId(),
+                'user_uid' => $booking->userUid(),
+                'purpose' => $booking->purpose(),
+                'title' => $booking->title(),
+                'starts_at' => $booking->startsAt()->setTimezone($utc)->format('c'),
+                'ends_at' => $booking->endsAt()->setTimezone($utc)->format('c'),
+            ],
+            $this->bookings->findAllByUserUid($uid),
+        );
+
+        $now = new DateTimeImmutable('now', $this->utc);
+        if ($format === 'csv') {
+            $handle = fopen('php://temp', 'r+');
+            fputcsv($handle, ['id', 'room_id', 'user_uid', 'purpose', 'title', 'starts_at', 'ends_at'], ',', '"', '\\');
+            foreach ($rows as $row) {
+                fputcsv($handle, $row, ',', '"', '\\');
+            }
+            rewind($handle);
+            $content = (string)stream_get_contents($handle);
+            fclose($handle);
+
+            return [
+                'content' => $content,
+                'filename' => sprintf('flzrooms-export-%s-%s.csv', $uid, $now->format('Y-m-d')),
+                'content_type' => 'text/csv; charset=utf-8',
+            ];
+        }
+
+        $payload = [
+            'app' => 'flzrooms',
+            'format' => 'json',
+            'exported_at' => $now->format('c'),
+            'user_uid' => $uid,
+            'count' => count($rows),
+            'bookings' => $rows,
+        ];
+
+        return [
+            'content' => (string)json_encode($payload, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE),
+            'filename' => sprintf('flzrooms-export-%s-%s.json', $uid, $now->format('Y-m-d')),
+            'content_type' => 'application/json; charset=utf-8',
+        ];
     }
 
     public function month(string $month, RoomAccessService $access): array {
@@ -52,8 +112,14 @@ final class BookingService {
         $bookingItems = [];
         foreach ($this->bookings->findRange($start->setTimezone($this->utc), $end->setTimezone($this->utc)) as $booking) {
             $item = $booking->toArray();
+            $item['startsAt'] = $booking->startsAt()->setTimezone($this->localTimezone)->format(DATE_ATOM);
+            $item['endsAt'] = $booking->endsAt()->setTimezone($this->localTimezone)->format(DATE_ATOM);
             $item['userName'] = $this->users->get($booking->userUid())?->getDisplayName() ?: $booking->userUid();
-            $item['canManage'] = $access->canManageBooking($booking);
+            $canManageNormally = $access->canManageBooking($booking);
+            $canIntervene = !$canManageNormally && $access->canInterveneInBooking($booking);
+            $item['canManage'] = $canManageNormally || $canIntervene;
+            $item['requiresInterventionReason'] = $canIntervene;
+            if (!$access->canViewBookingTitle($booking)) unset($item['title']);
             $bookingItems[] = $item;
         }
 
@@ -92,11 +158,8 @@ final class BookingService {
         if ($startsAt->format('Y-m-d') !== $endsAt->format('Y-m-d') || $startsAt >= $endsAt) {
             throw new \InvalidArgumentException('Beginn und Ende müssen am selben Tag in richtiger Reihenfolge liegen.');
         }
-        if ($startsAt->format('H:i') < '06:00' || $endsAt->format('H:i') > '21:00') {
-            throw new \InvalidArgumentException('Buchungen sind zwischen 06:00 und 21:00 Uhr erlaubt.');
-        }
-        if ((int)$startsAt->format('i') % 15 !== 0 || (int)$endsAt->format('i') % 15 !== 0) {
-            throw new \InvalidArgumentException('Buchungen verwenden 15-Minuten-Schritte.');
+        if ((int)$startsAt->format('i') % 5 !== 0 || (int)$endsAt->format('i') % 5 !== 0) {
+            throw new \InvalidArgumentException('Buchungen verwenden 5-Minuten-Schritte.');
         }
 
         $startUtc = $startsAt->setTimezone($this->utc);
