@@ -6,6 +6,7 @@ $appRoot = dirname(__DIR__);
 $workspaceRoot = dirname($appRoot);
 
 require_once $appRoot . '/vendor/flz-shared/php/vendor/autoload.php';
+require_once $appRoot . '/tests/Support/template_source.php';
 
 spl_autoload_register(static function (string $class) use ($appRoot, $workspaceRoot): void {
     $mappings = [

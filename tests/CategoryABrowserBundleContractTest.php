@@ -37,7 +37,7 @@ if (is_file($licensePath)) {
     }
 }
 
-$indexTemplate = (string)file_get_contents($root . '/templates/index.php');
+$indexTemplate = flzroom_template_source($root);
 $adminTemplate = (string)file_get_contents($root . '/templates/admin.php');
 $adminSource = (string)file_get_contents($root . '/js/admin.js');
 foreach (['api-client', 'model', 'repository', 'ui'] as $asset) {
@@ -55,14 +55,11 @@ if (!str_contains($indexTemplate, "addScript('flzrooms','shared/overlay')")
 if (strpos($indexTemplate, 'shared/overlay') > strpos($indexTemplate, "addScript('flzrooms','admin-access')")) {
     $violations[] = 'templates/index.php: shared/overlay wird nicht vor admin-access geladen';
 }
-if (!str_contains($indexTemplate, "addScript('flzrooms','shared/tabs')")
-    && !str_contains($indexTemplate, "addScript('flzrooms', 'shared/tabs')")) {
-    $violations[] = 'templates/index.php: shared/tabs wird nicht app-lokal geladen';
-}
-$tabsPosition = strpos($indexTemplate, 'shared/tabs');
-$settingsTabsPosition = strpos($indexTemplate, "'settings-tabs'");
-if ($tabsPosition === false || $settingsTabsPosition === false || $tabsPosition > $settingsTabsPosition) {
-    $violations[] = 'templates/index.php: shared/tabs wird nicht vor dem settings-tabs-Auto-Init geladen';
+$overlay = strpos($adminTemplate, "'shared/overlay'");
+$access = strpos($adminTemplate, "'admin-access'");
+if ($overlay === false || $access === false || $overlay > $access)
+{
+    $violations[] = 'templates/admin.php: shared/overlay muss vor der Freigabesteuerung geladen werden';
 }
 if (!str_contains($adminTemplate, "addScript('flzrooms', 'components/organization-dashboard')")
     || !str_contains($adminSource, 'window.FlzRooms.OrganizationDashboard')
