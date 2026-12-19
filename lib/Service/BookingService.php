@@ -145,6 +145,18 @@ final class BookingService {
         $this->bookings->delete($id);
     }
 
+    /** Löscht alle Buchungen eines Kontos (z. B. Demokonto beim Demo-Cleanup); idempotent. */
+    public function deleteAllByUser(string $uid): int {
+        $deleted = 0;
+        foreach ($this->bookings->findAllByUserUid($uid) as $booking) {
+            $id = $booking->id();
+            if ($id === null) continue;
+            $this->bookings->delete($id);
+            $deleted++;
+        }
+        return $deleted;
+    }
+
     private function save(?int $id, int $roomId, string $start, string $end, string $purpose, string $title, string $userUid): int {
         if ($this->rooms->get($roomId) === null) throw new \OutOfBoundsException('Raum nicht gefunden.');
 

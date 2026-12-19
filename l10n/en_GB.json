@@ -187,6 +187,13 @@
   "Filzmann Software ein- oder ausklappen": "Collapse or expand Filzmann Software",
   "Filzmann Software per Drag-and-drop verschieben": "Move Filzmann Software by drag and drop",
   "Mehr erfahren": "Learn more",
-  "Offene Nextcloud-Apps, Dienstleistungen und Unterstützung über unsere Website.": "Open Nextcloud apps, services and support via our website."
-}
+  "Offene Nextcloud-Apps, Dienstleistungen und Unterstützung über unsere Website.": "Open Nextcloud apps, services and support via our website.",
+  "Demo-Content ist aktiv.": "Demo content is active.",
+  "Demo-Content ist inaktiv.": "Demo content is inactive.",
+  " Ich bestätige die Entfernung der synthetischen Demodaten.": " I confirm the removal of the synthetic demo data.",
+  "Raum-Demo-Pack entfernen": "Remove room demo pack",
+  "Die Bereinigung synthetischer Demodaten erfordert eine ausdrückliche Bestätigung.": "Cleaning up synthetic demo data requires explicit confirmation.",
+  "Demo-Pack wird entfernt …": "Removing demo pack …",
+  "Das Demo-Pack konnte nicht entfernt werden.": "The demo pack could not be removed."
+ }
 }

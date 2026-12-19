@@ -78,6 +78,16 @@ namespace OCA\FlzRooms\Service
             return $this->allowed;
         }
     }
+
+    final class RoomDemoPackService
+    {
+        public bool $active = false;
+
+        public function isActive(): bool
+        {
+            return $this->active;
+        }
+    }
 }
 
 namespace {
@@ -149,9 +159,11 @@ namespace {
             throw new LogicException('Rendering must never load grant history.');
         }
     };
-    $admin = new Admin(new OCA\FlzRooms\Service\RoomAccessService(), $groups, $permissions, $retention, $grants);
+    $demoPack = new OCA\FlzRooms\Service\RoomDemoPackService();
+    $admin = new Admin(new OCA\FlzRooms\Service\RoomAccessService(), $groups, $permissions, $retention, $grants, $demoPack);
     $form = $admin->getForm();
     $assert($form->appName === 'flzrooms' && $form->templateName === 'admin', 'The admin form points to the wrong template.');
+    $assert(($form->params['demoContentActive'] ?? null) === false, 'Der Demo-Content-Status fehlt in den Admin-Parametern.');
     $assert($admin->getSection() === 'flzrooms', 'The admin form points to the wrong section.');
     $assert($admin->getPriority() === 30, 'The admin form priority changed unexpectedly.');
 

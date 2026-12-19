@@ -48,11 +48,36 @@
             demoNotice.classList.add('is-success');
             demoNotice.textContent = `${response.result.rooms} Räume synchronisiert; ${response.result.createdBookings} Buchungen angelegt.`;
             demoConfirmation.checked = false;
+            if (demoStatus) demoStatus.textContent = response.active ? translate('flzrooms', 'Demo-Content ist aktiv.') : translate('flzrooms', 'Demo-Content ist inaktiv.');
             await load();
         } catch (error) {
             demoNotice.classList.add('is-error');
             demoNotice.textContent = error.message || translate('flzrooms', 'Das Demo-Pack konnte nicht installiert werden.');
             demoButton.disabled = false;
+        }
+    });
+
+    const demoCleanupConfirmation = byId('flz-room-demo-cleanup-confirm');
+    const demoCleanupButton = byId('flz-room-demo-cleanup');
+    const demoStatus = byId('flz-room-demo-status');
+    demoCleanupConfirmation.addEventListener('change', () => { demoCleanupButton.disabled = !demoCleanupConfirmation.checked; });
+    demoCleanupButton.addEventListener('click', async () => {
+        if (!demoCleanupConfirmation.checked) return;
+        demoCleanupButton.disabled = true;
+        demoNotice.hidden = false;
+        demoNotice.className = 'flz-room-notice';
+        demoNotice.textContent = translate('flzrooms', 'Demo-Pack wird entfernt …');
+        try {
+            const response = await client.request('/api/admin/demo-pack/cleanup', { method: 'POST', body: JSON.stringify({ confirm: true }) });
+            demoNotice.classList.add('is-success');
+            demoNotice.textContent = `${response.result.deletedRooms} Räume und ${response.result.deletedBookings} Buchungen entfernt.`;
+            demoCleanupConfirmation.checked = false;
+            if (demoStatus) demoStatus.textContent = response.active ? translate('flzrooms', 'Demo-Content ist aktiv.') : translate('flzrooms', 'Demo-Content ist inaktiv.');
+            await load();
+        } catch (error) {
+            demoNotice.classList.add('is-error');
+            demoNotice.textContent = error.message || translate('flzrooms', 'Das Demo-Pack konnte nicht entfernt werden.');
+            demoCleanupButton.disabled = false;
         }
     });
 

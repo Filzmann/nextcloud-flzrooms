@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace OCA\FlzRooms\AppInfo;
 
+use OCA\FlzRooms\Listener\DemoContentStateChangedListener;
 use OCA\FlzRooms\Listener\IntegrationCapabilityQueryListener;
 use OCA\FlzRooms\Listener\RoomBookingRequestListener;
 use OCA\FlzRooms\Listener\StandaloneNavigationListener;use OCA\FlzRooms\Listener\UserDeletedLayoutListener;
@@ -24,6 +25,7 @@ use OCA\FlzRooms\Vendor\Filzmann\Shared\AdminAccess\TemporaryAdminAccessManager;
 use OCA\FlzRooms\Vendor\Filzmann\Shared\AdminAccess\TemporaryAdminAccessManagerPolicy;
 use OCA\FlzRooms\Vendor\Filzmann\Shared\AdminAccess\TemporaryAdminAccessRepositoryInterface;
 use OCA\FlzRooms\Vendor\Filzmann\Shared\AdminAccess\TemporaryAdminAccessService;
+use OCA\FlzRooms\Vendor\Filzmann\Shared\Event\DemoContentStateChangedEvent;
 use OCA\FlzDataProtection\PublicApi\V1\RegisterPersonalDataProvidersEvent;
 use OCA\FlzDataProtection\PublicApi\V1\RegisterProcessingMetadataProvidersEvent;
 use OCA\FlzDataProtection\PublicApi\V1\RegisterRetentionProvidersEvent;
@@ -95,6 +97,8 @@ final class Application extends App implements IBootstrap
             StandaloneNavigationListener::class
         );
         $context->registerEventListener(UserDeletedEvent::class, UserDeletedLayoutListener::class);
+        // Demo-Content-Vertrag V1 (DC-01): serverweiter Status-Wechsel setzt nur den app-eigenen Demo-Status.
+        $context->registerEventListener(DemoContentStateChangedEvent::class, DemoContentStateChangedListener::class);
         $context->registerNotifierService(Notifier::class);
         // App-lokaler Admin-Vollzugriff (ADR 0004) kommt aus dem Kategorie-A-Bundle;
         // Tabelle und Manager-Gruppe bleiben app-lokal konfiguriert.

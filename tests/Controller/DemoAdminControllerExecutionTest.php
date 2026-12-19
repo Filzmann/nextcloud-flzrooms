@@ -44,6 +44,11 @@ namespace OCA\FlzRooms\Service {
             if ($this->fail) throw new \RuntimeException('Demo nicht verfügbar.');
             return ['rooms' => 3, 'createdBookings' => 2];
         }
+        public function cleanup(): array {
+            if ($this->fail) throw new \RuntimeException('Demo nicht verfügbar.');
+            return ['deletedRooms' => 3, 'deletedBookings' => 2, 'accounts' => ['deletedUsers' => 1]];
+        }
+        public function isActive(): bool { return false; }
     }
 }
 
@@ -95,6 +100,27 @@ namespace {
     $assert($response->getStatus() === Http::STATUS_BAD_REQUEST, 'Demo failures do not return a safe client status.');
     $assert($response->getData()['error'] === 'Demo nicht verfügbar.', 'Demo failures lose their actionable message.');
     $assert($logger->errors[0][0] === 'Raum-Demo-Pack konnte nicht installiert werden.', 'Demo failures are not logged.');
+
+    // Cleanup: Negativfälle zuerst.
+    $access->allowed = false;
+    $response = $controller->cleanup(true);
+    $assert($response->getStatus() === Http::STATUS_FORBIDDEN, 'Non-authorized users can clean up demo data.');
+    $access->allowed = true;
+    $response = $controller->cleanup(false);
+    $assert($response->getStatus() === Http::STATUS_BAD_REQUEST, 'Cleanup without explicit confirmation is accepted.');
+    $response = $controller->cleanup();
+    $assert($response->getStatus() === Http::STATUS_BAD_REQUEST, 'Cleanup without confirmation parameter is accepted.');
+
+    $demoPack->fail = false;
+    $response = $controller->cleanup(true);
+    $assert($response->getStatus() === 200, 'Authorized cleanup with confirmation fails.');
+    $assert($response->getData()['result']['deletedRooms'] === 3, 'The cleanup result is not forwarded.');
+    $assert($response->getData()['active'] === false, 'The demo status is not reported.');
+
+    $demoPack->fail = true;
+    $response = $controller->cleanup(true);
+    $assert($response->getStatus() === Http::STATUS_BAD_REQUEST, 'Cleanup failures do not return a safe client status.');
+    $assert($logger->errors[1][0] === 'Raum-Demo-Pack konnte nicht bereinigt werden.', 'Cleanup failures are not logged.');
 
     echo "Filzmann Rooms demo admin controller tests passed\n";
 }
