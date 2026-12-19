@@ -5,6 +5,21 @@ declare(strict_types=1);
 $root = dirname(__DIR__);
 $adminTemplate = (string)file_get_contents($root . '/templates/admin.php');
 $template = flzroom_template_source($root);
+// Das Admin-Access-Overlay wird als shared UI-Element (flz_shared) gerendert;
+// die Overlay-internen Marker werden am gerenderten Partial geprueft.
+require_once $root . '/vendor/flz-shared/php/vendor/autoload.php';
+$l = new class
+{
+    public function t(string $text, array $parameters = []): string
+    {
+        return $text;
+    }
+};
+$_['showMissingAdminGrant'] = true;
+$_['adminAccessUrl'] = '/cloud/settings/admin/flzrooms#flz-room-open-admin-access';
+ob_start();
+require $root . '/templates/partials/frontend/admin-access-overlay.php';
+$overlayHtml = (string)ob_get_clean();
 $script = is_file($root . '/js/admin-access.js') ? (string)file_get_contents($root . '/js/admin-access.js') : '';
 $bundleOverlay = is_file($root . '/js/shared/overlay.js') ? (string)file_get_contents($root . '/js/shared/overlay.js') : '';
 $routes = (string)file_get_contents($root . '/appinfo/routes.php');
@@ -29,10 +44,6 @@ if (!str_contains($accessController, 'extends SharedTemporaryAdminAccessControll
 // Overlay-Vertrag: Das Warn-Icon am App-Titel ist ein Button, der ein modales Overlay öffnet.
 $overlayId = 'flz-room-admin-access-overlay';
 foreach ([
-    'id="' . $overlayId . '"',
-    'role="dialog"',
-    'aria-modal="true"',
-    'flz-room-admin-access-overlay-close',
     'id="flz-room-admin-grant-warning"',
     'aria-haspopup="dialog"',
     'aria-controls="' . $overlayId . '"',
@@ -40,10 +51,21 @@ foreach ([
 ] as $contract) {
     if (!str_contains($template, $contract)) throw new RuntimeException("Overlay-Vertrag fehlt in der Vorlage: {$contract}");
 }
+foreach ([
+    'id="' . $overlayId . '"',
+    'role="dialog"',
+    'aria-modal="true"',
+    'flz-room-admin-access-overlay-close',
+    'class="flz-shared-overlay"',
+] as $contract) {
+    if (!str_contains($overlayHtml, $contract)) throw new RuntimeException("Overlay-Vertrag fehlt im gerenderten Overlay: {$contract}");
+}
+$overlayPartial = (string)file_get_contents($root . '/templates/partials/frontend/admin-access-overlay.php');
+if (!str_contains($overlayPartial, 'AdminAccessOverlay::render')) throw new RuntimeException('Das Overlay-Partial muss an das shared UI-Element delegieren.');
 if (str_contains($template, '<details class="flz-room-admin-grant-warning"')) throw new RuntimeException('Warn-Icon ist noch als aufklappbares details-Element umgesetzt.');
 if (str_contains($template, 'href="#flz-room-full-access"')) throw new RuntimeException('Veralteter Anchor-Verweis auf die Freigabesteuerung ist noch vorhanden.');
-$overlayPos = strpos($template, 'id="' . $overlayId . '"');
-$warningPos = strpos($template, 'Kein fachlicher Admin-Vollzugriff.');
+$overlayPos = strpos($overlayHtml, 'id="' . $overlayId . '"');
+$warningPos = strpos($overlayHtml, 'Kein fachlicher Admin-Vollzugriff.');
 if ($overlayPos === false || $warningPos === false || $overlayPos >= $warningPos)
 {
     throw new RuntimeException('Warnung fehlt im Kalender-Overlay.');
@@ -59,7 +81,7 @@ if (!str_contains($script, $overlayId) || !str_contains($script, 'AdminAccessOve
 foreach (['Overlay','AdminAccessOverlay','Escape','aria-expanded','data-open-admin-access','flz-shared-overlay','flz-shared-warn-trigger','Widerrufen','hidden'] as $contract) {
     if (!str_contains($bundleOverlay, $contract)) throw new RuntimeException("Geteiltes Overlay-Bundle fehlt: {$contract}");
 }
-foreach (["addScript('flzrooms','shared/overlay')", 'class="flz-shared-overlay"', 'class="flz-shared-warn-trigger"'] as $contract) {
+foreach (["addScript('flzrooms','shared/overlay')", 'class="flz-shared-warn-trigger"'] as $contract) {
     if (!str_contains($template, $contract)) throw new RuntimeException("Overlay-Vertrag fehlt in der Vorlage: {$contract}");
 }
 foreach (['status','activate','revoke'] as $method) {

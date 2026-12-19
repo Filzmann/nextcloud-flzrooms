@@ -1,18 +1,18 @@
-        <div id="flz-room-admin-access-overlay" class="flz-shared-overlay" hidden>
-            <div class="flz-shared-overlay__panel" role="dialog" aria-modal="true" aria-labelledby="flz-room-admin-access-overlay-title">
-                <div class="flz-shared-overlay__head">
-                    <h2 id="flz-room-admin-access-overlay-title"><?php p($l->t('Zeitlich begrenzter Admin-Vollzugriff')); ?></h2>
-                    <button type="button" id="flz-room-admin-access-overlay-close" class="flz-room-icon-button" aria-label="<?php p($l->t('Schließen')); ?>" title="<?php p($l->t('Schließen')); ?>"><span aria-hidden="true">×</span></button>
-                </div>
-                <div class="flz-shared-overlay__content">
-                    <div class="flz-shared-overlay__warning">
-                        <p><strong><?php p($l->t('Kein fachlicher Admin-Vollzugriff.')); ?></strong></p>
-                        <p><?php p($l->t('Native Nextcloud-Administration erteilt keinen fachlichen Vollzugriff. Es fehlt eine aktive app-lokale Freigabe.')); ?></p>
-                        <p><?php p($l->t('Freigaben verwalten Nextcloud-Admins mit Datenschutzrolle in den Verwaltungseinstellungen unter „Filzmann Rooms“.')); ?></p>
-                        <?php if (isset($_['adminAccessUrl'])): ?>
-                            <a href="<?php p($_['adminAccessUrl']); ?>"><?php p($l->t('Zeitlich begrenzten Admin-Vollzugriff verwalten')); ?></a>
-                        <?php endif; ?>
-                    </div>
-                </div>
-            </div>
-        </div>
+<?php
+// Admin-Access-Overlay als shared UI-Element (flz_shared php-runtime, ADR 0004).
+// Sichtbare Texte bleiben app-spezifisch und laufen ueber $l->t().
+$warningHtml = '<p><strong>' . htmlspecialchars($l->t('Kein fachlicher Admin-Vollzugriff.'), ENT_QUOTES, 'UTF-8') . '</strong></p>'
+    . '<p>' . htmlspecialchars($l->t('Native Nextcloud-Administration erteilt keinen fachlichen Vollzugriff. Es fehlt eine aktive app-lokale Freigabe.'), ENT_QUOTES, 'UTF-8') . '</p>'
+    . '<p>' . htmlspecialchars($l->t('Freigaben verwalten Nextcloud-Admins mit Datenschutzrolle in den Verwaltungseinstellungen unter „Filzmann Rooms“.'), ENT_QUOTES, 'UTF-8') . '</p>';
+if (isset($_['adminAccessUrl'])) {
+    $warningHtml .= '<a href="' . htmlspecialchars((string)$_['adminAccessUrl'], ENT_QUOTES, 'UTF-8') . '">'
+        . htmlspecialchars($l->t('Zeitlich begrenzten Admin-Vollzugriff verwalten'), ENT_QUOTES, 'UTF-8') . '</a>';
+}
+echo \OCA\FlzRooms\Vendor\Filzmann\Shared\Ui\AdminAccessOverlay::render([
+    'id_prefix' => 'flz-room',
+    'title' => $l->t('Zeitlich begrenzter Admin-Vollzugriff'),
+    'close_label' => $l->t('Schließen'),
+    'close_button_class' => 'flz-room-icon-button',
+    'close_icon_html' => '<span aria-hidden="true">×</span>',
+    'warning_html' => $warningHtml,
+], true, false);

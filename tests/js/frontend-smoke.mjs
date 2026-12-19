@@ -73,10 +73,17 @@ if(!readFileSync(new URL('../../js/repositories/room-repository.js',import.meta.
 const adminBookingModel=adminTemplate.indexOf("\\OCP\\Util::addScript('flzrooms', 'models/booking');");
 const adminRepository=adminTemplate.indexOf("\\OCP\\Util::addScript('flzrooms', 'repositories/room-repository');");
 if(adminBookingModel<0||adminRepository<0||adminBookingModel>adminRepository) throw new Error('Der Raum-Adminbereich lädt das Buchungsmodell nicht vor dem gemeinsamen Monats-Repository.');
-for(const contract of ['id="flz-room-admin-access-overlay"','role="dialog"','aria-modal="true"','id="flz-room-admin-grant-warning"','aria-haspopup="dialog"','aria-controls="flz-room-admin-access-overlay"','aria-expanded','Datenschutzrolle']) if(!indexTemplate.includes(contract)) throw new Error(`Overlay für fehlenden Admin-Vollzugriff fehlt: ${contract}`);
+for(const contract of ['id="flz-room-admin-grant-warning"','aria-haspopup="dialog"','aria-controls="flz-room-admin-access-overlay"','aria-expanded','Datenschutzrolle']) if(!indexTemplate.includes(contract)) throw new Error(`Overlay für fehlenden Admin-Vollzugriff fehlt: ${contract}`);
+// Das Admin-Access-Overlay wird serverseitig als shared UI-Element (flz_shared) gerendert:
+// das Partial delegiert an AdminAccessOverlay::render, die Overlay-Shell liegt im Vendor-Bundle.
+const overlayPartialSource=readFileSync(new URL('../../templates/partials/frontend/admin-access-overlay.php',import.meta.url),'utf8');
+const vendorOverlayElement=readFileSync(new URL('../../vendor/flz-shared/php/src/Ui/AdminAccessOverlay.php',import.meta.url),'utf8');
+for(const contract of ['admin-access-overlay','role="dialog"','aria-modal="true"']) if(!vendorOverlayElement.includes(contract)) throw new Error(`Overlay-Shell fehlt im shared UI-Element: ${contract}`);
+if(!overlayPartialSource.includes('AdminAccessOverlay::render')||!overlayPartialSource.includes("'id_prefix' => 'flz-room'")) throw new Error('Das Overlay-Partial muss an das shared UI-Element mit id_prefix flz-room delegieren.');
+if(!vendorOverlayElement.includes('class="flz-shared-overlay"')) throw new Error('Die Overlay-Shell (flz-shared-overlay) muss im Vendor-Bundle liegen.');
 if(indexTemplate.includes('<details class="flz-room-admin-grant-warning"')||indexTemplate.includes('href="#flz-room-full-access"')) throw new Error('Warn-Icon/Verweis ist noch als details-Element bzw. Anchor umgesetzt.');
 const overlayBundleSource=readFileSync(new URL('../../js/shared/overlay.js',import.meta.url),'utf8');
-for(const contract of ['class="flz-shared-warn-trigger"','class="flz-shared-overlay"','\\OCP\\Util::addScript(\'flzrooms\',\'shared/overlay\')']) if(!indexTemplate.includes(contract)) throw new Error(`Geteilte Overlay-Klassen/Registrierung fehlen in der Vorlage: ${contract}`);
+for(const contract of ['class="flz-shared-warn-trigger"','\\OCP\\Util::addScript(\'flzrooms\',\'shared/overlay\')']) if(!indexTemplate.includes(contract)) throw new Error(`Geteilte Overlay-Klassen/Registrierung fehlen in der Vorlage: ${contract}`);
 if(!overlayBundleSource.includes('.flz-shared-warn-trigger')||!overlayBundleSource.includes('.flz-shared-overlay')) throw new Error('Warn-Icon und Overlay werden nicht mehr durch das geteilte Bundle gestaltet.');
 for(const contract of ['adminHistoryDurationPeriod','durationPeriod','expectedRevision']) if(!retentionPolicySource.includes(contract)||!adminTemplate.includes(contract)) throw new Error(`Retention-Konfigurationsfeld fehlt in Oberfläche oder Request: ${contract}`);
 console.log('Filzmann Rooms frontend smoke test passed');

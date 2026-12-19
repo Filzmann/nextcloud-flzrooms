@@ -15,13 +15,16 @@ foreach (['api-client.js', 'l10n.js', 'model.js', 'overlay.js', 'pdfjs-loader.js
 $lockPath = $bundleRoot . '/flz-shared.lock.json';
 if (is_file($lockPath)) {
     $lock = json_decode((string)file_get_contents($lockPath), true, flags: JSON_THROW_ON_ERROR);
+    // Kanonische Quelle für Name, Version und Digest des Browser-Pakets ist der gebündelte Vendor-Lock.
+    $vendorLock = json_decode((string)file_get_contents($root . '/vendor/flz-shared/flz-shared.lock.json'), true, flags: JSON_THROW_ON_ERROR);
     if (($lock['schema'] ?? null) !== 1
         || ($lock['component'] ?? null) !== 'browser'
         || ($lock['app_id'] ?? null) !== 'flzrooms'
         || ($lock['app_namespace'] ?? null) !== 'FlzRooms'
         || ($lock['browser_global'] ?? null) !== 'window.OCA.FlzRooms.Shared'
-        || ($lock['packages']['browser']['name'] ?? null) !== '@filzmann/shared-browser'
-        || ($lock['packages']['browser']['version'] ?? null) !== '0.4.0'
+        || ($lock['packages']['browser']['name'] ?? null) !== ($vendorLock['packages']['browser']['name'] ?? null)
+        || ($lock['packages']['browser']['version'] ?? null) !== ($vendorLock['packages']['browser']['version'] ?? null)
+        || ($lock['packages']['browser']['sha256'] ?? null) !== ($vendorLock['packages']['browser']['sha256'] ?? null)
         || !preg_match('/^[a-f0-9]{64}$/', (string)($lock['packages']['browser']['sha256'] ?? ''))
         || array_keys($lock['packages'] ?? []) !== ['browser']) {
         $violations[] = 'js/shared/flz-shared.lock.json: Browser-Paket, Zielglobal oder Quelldigest ist inkohärent';
