@@ -63,9 +63,10 @@ final class BookingService {
         $now = new DateTimeImmutable('now', $this->utc);
         if ($format === 'csv') {
             $handle = fopen('php://temp', 'r+');
-            fputcsv($handle, ['id', 'room_id', 'user_uid', 'purpose', 'title', 'starts_at', 'ends_at'], ',', '"', '\\');
+            // Leeres Escape-Zeichen: Backslashes bleiben wörtlich; Formelpräfixe werden per csvText neutralisiert (SEC-02).
+            fputcsv($handle, array_map([$this, 'csvText'], ['id', 'room_id', 'user_uid', 'purpose', 'title', 'starts_at', 'ends_at']), ',', '"', '');
             foreach ($rows as $row) {
-                fputcsv($handle, $row, ',', '"', '\\');
+                fputcsv($handle, array_map([$this, 'csvText'], $row), ',', '"', '');
             }
             rewind($handle);
             $content = (string)stream_get_contents($handle);
@@ -177,6 +178,14 @@ final class BookingService {
             'startsAt' => $startUtc,
             'endsAt' => $endUtc,
         ]));
+    }
+
+    /** CSV quoting alone does not prevent spreadsheet formula interpretation. */
+    private function csvText(string $value): string
+    {
+        return preg_match('/^[\x00-\x20]*[=+\-@]/', $value) === 1
+            ? "'" . $value
+            : $value;
     }
 
     private function parseLocal(string $value): DateTimeImmutable {
