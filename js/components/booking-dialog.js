@@ -56,7 +56,7 @@
             this.opener = document.activeElement;
             this.clearError();
             this.dialog.querySelector('h2').textContent = title;
-            this.dialog.showModal();
+            if (!this.dialog.open) this.dialog.showModal();
         }
 
         close() {
