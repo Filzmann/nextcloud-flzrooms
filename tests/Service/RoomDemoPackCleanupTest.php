@@ -7,7 +7,6 @@ namespace OCP {
         public function getValueString(string $app, string $key, string $default = ''): string;
         public function setValueString(string $app, string $key, string $value): void;
         public function deleteKey(string $app, string $key): void;
-        public function deleteValue(string $app, string $key): void;
     }
     interface IUser {
         public function getUID(): string;
@@ -108,7 +107,6 @@ namespace {
             $this->values[$app . '/' . $key] = $value;
         }
         public function deleteKey(string $app, string $key): void { unset($this->values[$app . '/' . $key]); }
-        public function deleteValue(string $app, string $key): void { unset($this->values[$app . '/' . $key]); }
     };
     final class FakeUser implements IUser {
         public function __construct(private string $uid, private \ArrayObject $store) {}

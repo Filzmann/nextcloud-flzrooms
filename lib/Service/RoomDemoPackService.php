@@ -101,7 +101,7 @@ final class RoomDemoPackService implements DemoContentPackInterface {
                 }
             }
         }
-        $this->config->deleteValue(AppId::VALUE, self::ROOM_IDS_KEY);
+        $this->config->deleteKey(AppId::VALUE, self::ROOM_IDS_KEY);
 
         $accounts = $this->accounts->cleanup(self::OWNER_APP_ID);
         $this->setActive(false);
