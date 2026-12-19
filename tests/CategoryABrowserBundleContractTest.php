@@ -6,7 +6,7 @@ $root = dirname(__DIR__);
 $bundleRoot = $root . '/js/shared';
 $violations = [];
 
-foreach (['api-client.js', 'app-shell.js', 'l10n.js', 'model.js', 'overlay.js', 'pdfjs-loader.js', 'repository.js', 'tabs.js', 'ui.js', 'LICENSE', 'flz-shared.lock.json'] as $asset) {
+foreach (['api-client.js', 'app-shell.js', 'components.js', 'l10n.js', 'model.js', 'overlay.js', 'pdfjs-loader.js', 'repository.js', 'tabs.js', 'ui.js', 'LICENSE', 'flz-shared.lock.json'] as $asset) {
     if (!is_file($bundleRoot . '/' . $asset)) {
         $violations[] = 'js/shared/' . $asset . ': app-lokales Kategorie-A-Artefakt fehlt';
     }
@@ -43,7 +43,7 @@ if (is_file($licensePath)) {
 $indexTemplate = flzroom_template_source($root);
 $adminTemplate = (string)file_get_contents($root . '/templates/admin.php');
 $adminSource = (string)file_get_contents($root . '/js/admin.js');
-foreach (['api-client', 'model', 'repository', 'ui'] as $asset) {
+foreach (['api-client', 'components', 'model', 'repository', 'ui'] as $asset) {
     foreach (['templates/index.php' => $indexTemplate, 'templates/admin.php' => $adminTemplate] as $path => $template) {
         if (!str_contains($template, "addScript('flzrooms', 'shared/{$asset}')")
             && !str_contains($template, "addScript('flzrooms','shared/{$asset}')")) {

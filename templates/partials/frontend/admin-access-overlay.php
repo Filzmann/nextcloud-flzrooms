@@ -13,5 +13,7 @@ echo \OCA\FlzRooms\Vendor\Filzmann\Shared\Ui\AdminAccessOverlay::render([
     'title' => $l->t('Zeitlich begrenzter Admin-Vollzugriff'),
     'close_label' => $l->t('Schließen'),
     'close_button_class' => 'flz-room-icon-button',
+    'table_wrap_class' => 'flz-shared-overlay__table-wrap flz-table-wrap',
+    'table_class' => 'flz-shared-overlay__table flz-table',
     'warning_html' => $warningHtml,
 ], true, false);

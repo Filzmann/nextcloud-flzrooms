@@ -40,7 +40,7 @@ const context = vm.createContext({
     String,
     window,
 });
-for (const file of ['api-client.js', 'app-shell.js', 'l10n.js', 'model.js', 'overlay.js', 'pdfjs-loader.js', 'repository.js', 'tabs.js', 'ui.js']) {
+for (const file of ['api-client.js', 'app-shell.js', 'components.js', 'l10n.js', 'model.js', 'overlay.js', 'pdfjs-loader.js', 'repository.js', 'tabs.js', 'ui.js']) {
     const sourcePath = fileURLToPath(new URL(file, bundleRoot));
     vm.runInContext(readFileSync(sourcePath, 'utf8'), context, { filename: sourcePath });
 }

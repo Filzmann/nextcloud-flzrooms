@@ -38,10 +38,10 @@
 .flz-room-admin-access th,.flz-room-admin-access td { padding:5px; border:1px solid var(--color-border); text-align:left; vertical-align:top; }
 .flz-room-admin-access :is(button,input,select,a):focus-visible { outline:2px solid var(--color-primary-element); outline-offset:2px; }
 #flz-room-calendar-view { min-width:0; min-height:0; display:flex; flex:0 0 auto; flex-direction:column; gap:10px; overflow:visible; }
-.flz-room-table-wrap { min-width:0; min-height:0; max-width:100%; flex:0 0 auto; overflow-x:auto; overflow-y:visible; overscroll-behavior:contain; }
-.flz-room-calendar,.flz-room-room-table { width:max-content; min-width:100%; border-collapse:collapse; table-layout:auto; }
+.flz-room-table-wrap { min-width:0; min-height:0; max-width:100%; flex:0 0 auto; overflow-y:visible; overscroll-behavior:contain; }
+.flz-room-calendar,.flz-room-room-table { width:max-content; min-width:100%; table-layout:auto; }
 .flz-room-calendar caption,.flz-room-room-table caption { text-align:left; padding:6px 0; color:var(--color-text-maxcontrast); }
-.flz-room-calendar th,.flz-room-calendar td,.flz-room-room-table th,.flz-room-room-table td { border:1px solid var(--color-border); padding:5px; vertical-align:top; text-align:left; }
+.flz-room-calendar th,.flz-room-calendar td,.flz-room-room-table th,.flz-room-room-table td { padding:5px; }
 .flz-room-calendar thead th { position:sticky; top:0; z-index:2; min-width:150px; background:var(--color-main-background); }
 .flz-room-calendar thead th:first-child { min-width:120px; }
 .flz-room-calendar tbody th { white-space:nowrap; background:var(--color-main-background); }

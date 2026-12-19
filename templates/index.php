@@ -4,6 +4,7 @@
 \OCP\Util::addScript('flzrooms','shared/repository');
 \OCP\Util::addScript('flzrooms','shared/ui');
 \OCP\Util::addScript('flzrooms','shared/app-shell');
+\OCP\Util::addScript('flzrooms','shared/components');
 \OCP\Util::addScript('flzrooms','models/room');
 \OCP\Util::addScript('flzrooms','models/booking');
 \OCP\Util::addScript('flzrooms','repositories/room-repository');
