@@ -1,6 +1,6 @@
     <dialog id="flz-room-booking-dialog" class="flz-room-dialog" aria-labelledby="flz-room-booking-title">
         <form id="flz-room-booking-form">
-            <header><h2 id="flz-room-booking-title">Raumbuchung</h2><button type="button" class="flz-room-icon-button" data-dialog-close aria-label="Dialog schließen" title="Schließen"><span aria-hidden="true">×</span></button></header>
+            <header><h2 id="flz-room-booking-title">Raumbuchung</h2><button type="button" class="flz-icon-btn flz-room-icon-button" data-dialog-close aria-label="Dialog schließen" title="Schließen"><span class="icon icon-close" aria-hidden="true"></span></button></header>
             <input name="id" type="hidden">
             <label>Raum <select name="roomId" required></select></label>
             <label>Datum <input name="date" type="date" required></label>

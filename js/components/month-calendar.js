@@ -2,6 +2,8 @@
     'use strict';
     const translate = typeof t === 'function' ? t : (_app, text, params) => Object.entries(params || {}).reduce((s, [k, v]) => s.split('{' + k + '}').join(String(v)), text)
 
+    // Kanonische Aktions-Icons (shared.components.icons): Kernklasse "icon icon-<name>".
+    const canonicalIcons = { '✓': 'checkmark', '✎': 'rename', '×': 'delete', '+': 'add', 'ℹ': 'info' };
 
     const pad = value => String(value).padStart(2, '0');
     // ZM-06/ROOM-L10N: Wochentags- und Datumsnamen folgen der Nextcloud-Nutzerlocale, nicht hartkodiertem Deutsch.
@@ -142,28 +144,33 @@
                 actions.className = 'flz-room-booking-actions';
                 actions.append(
                     this.actionButton('✎', translate('flzrooms', 'Buchung bearbeiten'), 'flzrooms:edit-booking', booking),
-                    this.actionButton('×', translate('flzrooms', 'Buchung löschen'), 'flzrooms:delete-booking', booking),
+                    this.actionButton('×', translate('flzrooms', 'Buchung löschen'), 'flzrooms:delete-booking', booking, { danger: true }),
                 );
                 card.append(actions);
             }
             return card;
         }
 
-        actionButton(icon, label, eventName, booking) {
-            const button = this.iconButton(icon, label);
+        actionButton(icon, label, eventName, booking, options = {}) {
+            const button = this.iconButton(icon, label, options);
             button.addEventListener('click', () => this.dispatch(eventName, { booking }));
             return button;
         }
 
-        iconButton(icon, label) {
+        iconButton(icon, label, options = {}) {
             const button = document.createElement('button');
             button.type = 'button';
-            button.className = 'flz-room-icon-button';
+            button.className = 'flz-icon-btn flz-room-icon-button' + (options.danger ? ' flz-icon-btn--danger' : '');
             button.title = label;
             button.setAttribute('aria-label', label);
+            const canonical = canonicalIcons[icon] || '';
             const symbol = document.createElement('span');
             symbol.setAttribute('aria-hidden', 'true');
-            symbol.textContent = icon;
+            if (canonical) {
+                symbol.className = `icon icon-${canonical}`;
+            } else {
+                symbol.textContent = icon;
+            }
             button.append(symbol);
             return button;
         }
