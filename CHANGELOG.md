@@ -9,71 +9,6 @@
   Die bestehenden API-Berechtigungen gelten weiter.
 - Der Raumkalender lässt sich mit dem Mausrad vertikal scrollen, auch wenn der Zeiger über der Monatsmatrix steht.
 - Store-Release 0.13.5 live (2026-12-08): Bump nötig, weil der Store 0.13.4 (seit 04.12.) nicht überschreibt (POST war HTTP 200). Kandidat `nc35-rc20261208-03` aus `ea8bace` signiert (SHA-256 `64f16b9e…5997`), GitHub-Release v0.13.5 + Store-POST HTTP 201; Store-Seite listet 0.13.5. ROOM-STORE-08 erledigt.
-
-## 0.13.5 (2026-12-08)
-
-- Store-Release 0.13.5: Versions-Bump, weil der Store bestehende Versionen nicht überschreibt (Kandidat nc35-rc20261208-02 wurde als 0.13.4 mit HTTP 200 abgelehnt). Inhalt: alle seit 0.13.4 unreleased Änderungen (siehe bisheriger Unreleased-Abschnitt). Kandidat nc35-rc20261208-03, signiert, Store-Upload HTTP 201.
-
-
-- Store 2026-12-08: Kandidat `nc35-rc20261208-02` aus HEAD `3d78d9f` gebaut (Gate exit 0, SHA-256 `23a60175…a16e`) und in DDEV signiert + sha512-verifiziert inkl. Negativtest — `dist/flzrooms-store-nc35-rc20261208-02-signed.tar.gz` (SHA-256 `a333a51a…71a0c`, 203 Dateien; Zertifikat PR #1507, crt-SHA-256 `46d5371e…ccb8` gegen upstream master verifiziert, key↔cert-Pubkey-Match). Verbleibend: Registrierung + Store-Upload (Simon). Details in `docs/store-readiness.md`.
-
-- Neuer öffentlicher Provider-Vertrag `PublicApi\V1\RoomCatalogQueryEvent` (V1, CONTRACT_VERSION 1.0) + `RoomCatalogQueryListener`: liefert Konsumenten (flzcalendar, flz_planer) den buchbaren Raumkatalog (id, name, sortOrder — sortiert, ohne Buchungsdaten); antwortet nur bei passender Vertragsversion und actorUid, sonst leere Liste. Buchungsrechte-Prüfung bleibt beim `RoomBookingRequestListener` autoritativ. Registriert in `Application`; Test `tests/Contract/RoomCatalogQueryContractTest.php` (Version, Sortierung, Drift, Doppel-respond, Fremd-Event); PHP-/JS-Suiten grün.
-
-- Datenexport „Meine Buchungen" (Art. 20 DSGVO / EU Data Act, additiv): `GET /api/export/{json|csv}` liefert alle eigenen Buchungen als JSON/CSV-Download (nur angemeldete UID, serverseitig erzwungen; 403 ohne Session/Berechtigung, 400 bei ungültigem Format). `BookingRepository::findAllByUserUid` + `BookingService::export` + `ApiController::export`; TDD `tests/Controller/ApiControllerExportTest.php` (Red→Green, inkl. CSV-Escaping, Fremddaten-Ausschluss, Routen-Vertrag). PHP-/JS-Suiten grün; l10n-Kataloge (en/en_GB/de/de_DE + en.js/en_GB.js), `resources/privacy-processing.json` (`exports_and_reports`) und HANDBUCH aktualisiert.
-- Store: Zertifikats-PR nextcloud/app-certificate-requests#1507 am 30.11.2026 gemerged; `flzrooms.crt` liegt im Registry (upstream master) und lokal in `~/.nextcloud/certificates/flzrooms.crt` (geprüft 07.12.2026) — nächster Store-Release signierbar.
-- Neuer öffentlicher V1-Vertrag für Direktbuchung (Cross-App-Sonderlauf flzroom+flzcalendar, 2026-12-06): `PublicApi\V1\RoomBookingRequestEvent` (Vertragsversion 1.0) + `RoomBookingRequestListener` (registriert in `Application`). Serverseitige Rechte: Eigenbuchung nur mit `booking.manage-own`; Fremdbuchung nur mit `booking.intervene-foreign` UND autorisiertem Risikoscope (Guard). Antworten: `booked` (mit Buchungs-ID), `denied`, `conflict`, `invalid`, `unavailable`. Test: `tests/Contract/RoomBookingRequestContractTest.php`; PHP-/JS-Suiten grün; DDEV-E2E über flzcalendar verifiziert.
-- Fix (fail-closed-Verhalten, 2026-12-06): `SecretariatForeignBookingInterventionGuard` referenzierte die bei der App-ID-Umbenennung entfallene Konstante `ScopeAuthorizationQueryEvent::FLZROOM_SECRETARIAT_FOREIGN_BOOKING_INTERVENTION`, die in der installierten Provider-Klasse (flz_data_protection) nicht mehr definiert ist — der Fremdeingriff blieb dadurch auch mit autorisiertem RiskScope de facto inaktiv. Korrigiert auf `FLZROOMS_SECRETARIAT_FOREIGN_BOOKING_INTERVENTION`; Test-Stub und Integrationstest synchronisiert. Neuer Contract-Drift-Test `tests/Contract/ScopeAuthorizationContractTest.php` stellt sicher, dass jede in `lib/` referenzierte Event-Konstante in der realen Provider-Klasse definiert ist. `php tests/run.php` + `node tests/run-js.mjs` grün. DDEV-E2E (NC 35.0.3.2, RiskScope Revision 1 authorized): Sekretariats-Fremdeingriff auf fremde Buchung HTTP 200; ohne Interventionsrecht HTTP 403.
-- info.xml: Marketing-Positionierung (DSGVO/Self-Hosted/AGPL, Filzmann-Brand) in name/summary/description; website/bugs-URL ergaenzt; l10n-Kataloge synchronisiert.
-- Browser-Bundle `js/shared/` auf `flz_shared` 0.4.0 aktualisiert (inkl. `tabs.js`, `l10n.js`, `pdfjs-loader.js`; Lock-Datei entsprechend).
-- Einstellungstab: `js/settings-tabs.js` nutzt statt eigener `SettingsTabs`-Klasse das gebündelte `shared.ui.Tabs` (`new shared.ui.Tabs({ root: document, hash: true })`); `templates/index.php` lädt `shared/tabs` an derselben Position vor dem Auto-Init. Verhalten identisch (Klick, ArrowLeft/Right/Home/End mit Fokus, aria-selected/tabindex, Panel-Umschaltung, Location-Hash-Initialwahl mit Vorrang vor dem serverseitig markierten Tab).
-- `css/style.css`: tote Admin-Grant-Warnungs-Blöcke mit Fremdpräfixen (`.recr-`/`.bq-`/`.data-protection-admin-grant-warning` inkl. `summary`- und `__details`-Varianten) entfernt; das sichtbare Styling kommt aus `js/shared/overlay.js` (`.flz-shared-warn-trigger`/`.flz-shared-overlay`).
-
-## 0.13.4 (2026-12-04)
-
-- Store-Auftritt überarbeitet (beauftragt Simon, 04.12.2026): neues Filzmann-App-Icon (`img/app.svg`, Markenfarbe #245b78 mit Raum-Motiv), Markdown-Beschreibungen de/en in `appinfo/info.xml` mit Feature-Liste und dezentem Verweis auf https://simonbeyer.de/filzmann/ sowie drei Store-Screenshots (`<screenshot>`-URLs auf simonbeyer.de, lokale Kopien in `img/screenshots/`).
-
-## 0.13.3 (2026-12-03)
-
-- Processing-IDs im Katalog `resources/privacy-processing.json` schema-konform
-  ohne App-Präfix/Punkt (`room_booking_management`,
-  `secretariat_foreign_booking_intervention`, `temporary_admin_full_access`,
-  `personal_admin_layout`); das Rebrand hatte `flzrooms.*` eingeführt, was das
-  kanonische Muster `^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$` (docs/contracts/
-  privacy-processing-metadata.schema.json) verletzt und den zentralen
-  Provider-Vertragstest im Parent brach. Die Risk-Scope-ID in flz_data_protection
-  bleibt `flzrooms.secretariat_foreign_booking_intervention` (Scope-Verträge
-  erlauben Punkte; `app_id.processing_id`-Konvention bleibt gewahrt).
-- Handbuch-Screenshots gegen echte App-Ansichten ausgetauscht: Monatsübersicht
-  Dezember 2026 mit Beispielbuchungen, Dialog `Raumbuchung bearbeiten` und
-  Einstellungstab `Räume verwalten` (Raumliste, Berechtigungsmatrix,
-  Aufbewahrungsprüfung). Alle Bilder wurden in der lokalen DDEV-Umgebung mit
-  dem synthetischen Demo-Pack aufgenommen (`docs/manual/screenshots/`, Manifest
-  in `screenshots.tsv`); das Handbuch referenziert jeden Eintrag.
-- Standalone-Navigation: Registriert den eigenen Hauptnavigationseintrag zusätzlich, wenn
-  die OrgSuite-Capability `menu_apps['flz']` meldet und `flzrooms` darin fehlt (Fallback gegen
-  stilles Verschwinden aus dem Suite-Menü, z. B. nach App-ID-Umbenennungen). Vertrag:
-  `orgsuite/docs/architecture.md`. Tests: `tests/StandaloneNavigationListenerTest.php` (Faelle a-g).
-
-## 0.13.2 (2026-12-01)
-
-- Provider-Missing-Guards: Fehlende oder zu alte optionale Provider-Apps
-  (`flz_organization`, `flz_data_protection`, `flz_permission_matrix`, `orgsuite`)
-  fuehren nicht mehr zu HTTP 500 ("Class not found"), sondern zu fail-closed
-  Standalone-Verhalten. Store-Installation allein ist damit fehlerfrei nutzbar.
-
-## 0.13.1 (2026-11-30)
-
-- Stabile Version für den offiziellen Nextcloud App Store (Nachfolger von 0.13.1-rc.1).
-- Store-Paket signiert (Zertifikat nextcloud/app-certificate-requests, appinfo/signature.json mit unpräfixierten Hash-Pfaden), reproduzierbarer Build.
-
-## 0.13.0 (2026-11-28)
-
-- Release für den offiziellen Nextcloud App Store: stabile Version 0.13.0
-  (vorher 0.13.0-rc.2); Store-Artefakt rc3/rc4 über `scripts/build-app-store-candidate.sh`
-  mit reproduzierbarem sha256 und Evidence geprüft.
-
-## Unreleased
-
 - ROOM-STORE-06 Release Evidence (29.11.2026): `docs/release-evidence.md` mit
   datensparsamem Nachweisindex abgeleitet aus bestehenden Tests und Harness-Regeln;
   alle Behauptungen mit konkreten Test-Commands/Dateien verknüpft: serverseitige
@@ -268,6 +203,68 @@
 - Nextcloud 33.0.7 bis 34.0.2 durch Fresh Install und Upgrade 33→34 mit
   App-Suiten, DI-/Registrierungs-, API-, Rechte-, HTTPS-, Asset- und UI-Smokes unterstützt.
 - Dokumentations- und Steuerungsstruktur vereinheitlicht.
+
+## 0.13.5 (2026-12-08)
+
+- Store-Release 0.13.5: Versions-Bump, weil der Store bestehende Versionen nicht überschreibt (Kandidat nc35-rc20261208-02 wurde als 0.13.4 mit HTTP 200 abgelehnt). Inhalt: alle seit 0.13.4 unreleased Änderungen (siehe bisheriger Unreleased-Abschnitt). Kandidat nc35-rc20261208-03, signiert, Store-Upload HTTP 201.
+
+
+- Store 2026-12-08: Kandidat `nc35-rc20261208-02` aus HEAD `3d78d9f` gebaut (Gate exit 0, SHA-256 `23a60175…a16e`) und in DDEV signiert + sha512-verifiziert inkl. Negativtest — `dist/flzrooms-store-nc35-rc20261208-02-signed.tar.gz` (SHA-256 `a333a51a…71a0c`, 203 Dateien; Zertifikat PR #1507, crt-SHA-256 `46d5371e…ccb8` gegen upstream master verifiziert, key↔cert-Pubkey-Match). Verbleibend: Registrierung + Store-Upload (Simon). Details in `docs/store-readiness.md`.
+
+- Neuer öffentlicher Provider-Vertrag `PublicApi\V1\RoomCatalogQueryEvent` (V1, CONTRACT_VERSION 1.0) + `RoomCatalogQueryListener`: liefert Konsumenten (flzcalendar, flz_planer) den buchbaren Raumkatalog (id, name, sortOrder — sortiert, ohne Buchungsdaten); antwortet nur bei passender Vertragsversion und actorUid, sonst leere Liste. Buchungsrechte-Prüfung bleibt beim `RoomBookingRequestListener` autoritativ. Registriert in `Application`; Test `tests/Contract/RoomCatalogQueryContractTest.php` (Version, Sortierung, Drift, Doppel-respond, Fremd-Event); PHP-/JS-Suiten grün.
+
+- Datenexport „Meine Buchungen" (Art. 20 DSGVO / EU Data Act, additiv): `GET /api/export/{json|csv}` liefert alle eigenen Buchungen als JSON/CSV-Download (nur angemeldete UID, serverseitig erzwungen; 403 ohne Session/Berechtigung, 400 bei ungültigem Format). `BookingRepository::findAllByUserUid` + `BookingService::export` + `ApiController::export`; TDD `tests/Controller/ApiControllerExportTest.php` (Red→Green, inkl. CSV-Escaping, Fremddaten-Ausschluss, Routen-Vertrag). PHP-/JS-Suiten grün; l10n-Kataloge (en/en_GB/de/de_DE + en.js/en_GB.js), `resources/privacy-processing.json` (`exports_and_reports`) und HANDBUCH aktualisiert.
+- Store: Zertifikats-PR nextcloud/app-certificate-requests#1507 am 30.11.2026 gemerged; `flzrooms.crt` liegt im Registry (upstream master) und lokal in `~/.nextcloud/certificates/flzrooms.crt` (geprüft 07.12.2026) — nächster Store-Release signierbar.
+- Neuer öffentlicher V1-Vertrag für Direktbuchung (Cross-App-Sonderlauf flzroom+flzcalendar, 2026-12-06): `PublicApi\V1\RoomBookingRequestEvent` (Vertragsversion 1.0) + `RoomBookingRequestListener` (registriert in `Application`). Serverseitige Rechte: Eigenbuchung nur mit `booking.manage-own`; Fremdbuchung nur mit `booking.intervene-foreign` UND autorisiertem Risikoscope (Guard). Antworten: `booked` (mit Buchungs-ID), `denied`, `conflict`, `invalid`, `unavailable`. Test: `tests/Contract/RoomBookingRequestContractTest.php`; PHP-/JS-Suiten grün; DDEV-E2E über flzcalendar verifiziert.
+- Fix (fail-closed-Verhalten, 2026-12-06): `SecretariatForeignBookingInterventionGuard` referenzierte die bei der App-ID-Umbenennung entfallene Konstante `ScopeAuthorizationQueryEvent::FLZROOM_SECRETARIAT_FOREIGN_BOOKING_INTERVENTION`, die in der installierten Provider-Klasse (flz_data_protection) nicht mehr definiert ist — der Fremdeingriff blieb dadurch auch mit autorisiertem RiskScope de facto inaktiv. Korrigiert auf `FLZROOMS_SECRETARIAT_FOREIGN_BOOKING_INTERVENTION`; Test-Stub und Integrationstest synchronisiert. Neuer Contract-Drift-Test `tests/Contract/ScopeAuthorizationContractTest.php` stellt sicher, dass jede in `lib/` referenzierte Event-Konstante in der realen Provider-Klasse definiert ist. `php tests/run.php` + `node tests/run-js.mjs` grün. DDEV-E2E (NC 35.0.3.2, RiskScope Revision 1 authorized): Sekretariats-Fremdeingriff auf fremde Buchung HTTP 200; ohne Interventionsrecht HTTP 403.
+- info.xml: Marketing-Positionierung (DSGVO/Self-Hosted/AGPL, Filzmann-Brand) in name/summary/description; website/bugs-URL ergaenzt; l10n-Kataloge synchronisiert.
+- Browser-Bundle `js/shared/` auf `flz_shared` 0.4.0 aktualisiert (inkl. `tabs.js`, `l10n.js`, `pdfjs-loader.js`; Lock-Datei entsprechend).
+- Einstellungstab: `js/settings-tabs.js` nutzt statt eigener `SettingsTabs`-Klasse das gebündelte `shared.ui.Tabs` (`new shared.ui.Tabs({ root: document, hash: true })`); `templates/index.php` lädt `shared/tabs` an derselben Position vor dem Auto-Init. Verhalten identisch (Klick, ArrowLeft/Right/Home/End mit Fokus, aria-selected/tabindex, Panel-Umschaltung, Location-Hash-Initialwahl mit Vorrang vor dem serverseitig markierten Tab).
+- `css/style.css`: tote Admin-Grant-Warnungs-Blöcke mit Fremdpräfixen (`.recr-`/`.bq-`/`.data-protection-admin-grant-warning` inkl. `summary`- und `__details`-Varianten) entfernt; das sichtbare Styling kommt aus `js/shared/overlay.js` (`.flz-shared-warn-trigger`/`.flz-shared-overlay`).
+
+## 0.13.4 (2026-12-04)
+
+- Store-Auftritt überarbeitet (beauftragt Simon, 04.12.2026): neues Filzmann-App-Icon (`img/app.svg`, Markenfarbe #245b78 mit Raum-Motiv), Markdown-Beschreibungen de/en in `appinfo/info.xml` mit Feature-Liste und dezentem Verweis auf https://simonbeyer.de/filzmann/ sowie drei Store-Screenshots (`<screenshot>`-URLs auf simonbeyer.de, lokale Kopien in `img/screenshots/`).
+
+## 0.13.3 (2026-12-03)
+
+- Processing-IDs im Katalog `resources/privacy-processing.json` schema-konform
+  ohne App-Präfix/Punkt (`room_booking_management`,
+  `secretariat_foreign_booking_intervention`, `temporary_admin_full_access`,
+  `personal_admin_layout`); das Rebrand hatte `flzrooms.*` eingeführt, was das
+  kanonische Muster `^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$` (docs/contracts/
+  privacy-processing-metadata.schema.json) verletzt und den zentralen
+  Provider-Vertragstest im Parent brach. Die Risk-Scope-ID in flz_data_protection
+  bleibt `flzrooms.secretariat_foreign_booking_intervention` (Scope-Verträge
+  erlauben Punkte; `app_id.processing_id`-Konvention bleibt gewahrt).
+- Handbuch-Screenshots gegen echte App-Ansichten ausgetauscht: Monatsübersicht
+  Dezember 2026 mit Beispielbuchungen, Dialog `Raumbuchung bearbeiten` und
+  Einstellungstab `Räume verwalten` (Raumliste, Berechtigungsmatrix,
+  Aufbewahrungsprüfung). Alle Bilder wurden in der lokalen DDEV-Umgebung mit
+  dem synthetischen Demo-Pack aufgenommen (`docs/manual/screenshots/`, Manifest
+  in `screenshots.tsv`); das Handbuch referenziert jeden Eintrag.
+- Standalone-Navigation: Registriert den eigenen Hauptnavigationseintrag zusätzlich, wenn
+  die OrgSuite-Capability `menu_apps['flz']` meldet und `flzrooms` darin fehlt (Fallback gegen
+  stilles Verschwinden aus dem Suite-Menü, z. B. nach App-ID-Umbenennungen). Vertrag:
+  `orgsuite/docs/architecture.md`. Tests: `tests/StandaloneNavigationListenerTest.php` (Faelle a-g).
+
+## 0.13.2 (2026-12-01)
+
+- Provider-Missing-Guards: Fehlende oder zu alte optionale Provider-Apps
+  (`flz_organization`, `flz_data_protection`, `flz_permission_matrix`, `orgsuite`)
+  fuehren nicht mehr zu HTTP 500 ("Class not found"), sondern zu fail-closed
+  Standalone-Verhalten. Store-Installation allein ist damit fehlerfrei nutzbar.
+
+## 0.13.1 (2026-11-30)
+
+- Stabile Version für den offiziellen Nextcloud App Store (Nachfolger von 0.13.1-rc.1).
+- Store-Paket signiert (Zertifikat nextcloud/app-certificate-requests, appinfo/signature.json mit unpräfixierten Hash-Pfaden), reproduzierbarer Build.
+
+## 0.13.0 (2026-11-28)
+
+- Release für den offiziellen Nextcloud App Store: stabile Version 0.13.0
+  (vorher 0.13.0-rc.2); Store-Artefakt rc3/rc4 über `scripts/build-app-store-candidate.sh`
+  mit reproduzierbarem sha256 und Evidence geprüft.
 
 ## 0.12.0-rc.1
 
