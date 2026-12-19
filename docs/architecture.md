@@ -33,14 +33,8 @@ Paket-Lock und stellt seine Laufzeittypen ausschließlich unter
 LocalBase-Browserassets noch Dateien aus einem benachbarten
 Workspace-Repository.
 
-Die ARIA-Tablist des App-Root wird von `shared.ui.Tabs` aus dem Browser-Paket
-0.4.0 betrieben: `templates/index.php` lädt `shared/tabs` an der bisherigen
-Position des Einstellungstab-Skripts, das verbleibende `js/settings-tabs.js`
-initiert ausschließlich `new shared.ui.Tabs({ root: document, hash: true })`
-und wählt per Location-Hash initial den Tab, dessen Panel das Hash-Ziel
-enthält (Vorrang vor dem serverseitig mit `aria-selected="true"` markierten
-Tab). Klick, ArrowLeft/ArrowRight/Home/End mit Fokus, `aria-selected`/`tabindex`
-und die Panel-Umschaltung bleiben damit unverändert.
+Der Raumkalender dient der Arbeit mit Buchungen. Die Verwaltungsoberfläche
+nutzt den nativen Nextcloud-Adminabschnitt `Filzmann Rooms`.
 
 Die im technischen Nextcloud-Adminbereich weiterhin verwendete
 `OrganizationDashboard`-Komponente und deren Stylesheet sind nicht Teil
@@ -66,11 +60,14 @@ Stunden freigegebene Adminpfad bleibt die ausdrücklich dokumentierte Ausnahme
 für die Verwaltung aller Buchungen.
 
 Raumstammdaten werden über einen eigenen Endpunkt ohne Buchungsdaten
-projiziert. Native Nextcloud-Administrationskonten und standardmäßig das
-Sekretariat dürfen sie verwalten; daraus entsteht weder Buchungsleserecht noch
-fachlicher Admin-Vollzugriff. Datenschutzbeauftragte verwalten Rechtematrix,
-Eingriffsaudit, Retention und Holds sowie temporäre Adminfreigaben im getrennten
-App-Einstellungstab.
+projiziert. Das fachliche API-Recht zur Raumverwaltung gilt für native
+Nextcloud-Administrationskonten und standardmäßig für das Sekretariat.
+Buchungsleserecht und fachlicher Admin-Vollzugriff werden separat geprüft.
+Die Verwaltungsoberfläche ist nativen Nextcloud-Administrationskonten
+vorbehalten. Rechtematrix, Retention und temporäre Freigaben einschließlich
+ihrer Historie setzen dort zusätzlich die bestehende
+Datenschutzberechtigung voraus. Die fachlichen API-Prüfungen gelten auch für
+Eingriffsaudits und Holds.
 
 Das Fremdeingriffsrecht ist eine app-lokale Berechtigung und keine
 Organigrammrolle. Standardmäßig ist es Sekretariat, (stellvertretenden)
@@ -102,10 +99,11 @@ Benachrichtigung lässt die Änderung bestehen und wird aus der Queue genau nach
 sofort gelöscht. Für dauerhaft fehlgeschlagene Zustellungen gilt standardmäßig
 eine Frist von 30 Tagen ab dauerhaftem Fehler, für das Eingriffsaudit ein
 Kalenderjahr ab Eingriff. Das Audit enthält weder Titel noch Zweck oder
-Eigentümer-UID. Ausschließlich `Datenschutzbeauftragte` dürfen beide Fristen
-im app-lokalen Einstellungstab als neue Revision ändern: Audit 30 bis 1095
-ganze Tage oder ein bis drei Kalenderjahre, Fehlernachweis ein bis 365 ganze
-Tage. Die aktuelle Revision gilt ausdrücklich auch für vorhandene Datensätze;
+Eigentümer-UID. Die Fristen lassen sich als neue Revision ändern. Im
+Adminabschnitt ist dafür die zusätzliche Mitgliedschaft in
+`Datenschutzbeauftragte` erforderlich. Für Audits sind 30 bis 1095 ganze
+Tage oder ein bis drei Kalenderjahre möglich, für Fehlernachweise ein bis
+365 ganze Tage. Die aktuelle Revision gilt ausdrücklich auch für vorhandene Datensätze;
 eine Verkürzung kann beim nächsten Joblauf eine frühere vollständige Löschung
 bewirken. Job, Vorschau und persönliche Auskunft beziehen diese Fristen aus
 derselben `RoomRetentionPolicyService`-Historie. Native Nextcloud-Schreibsperre

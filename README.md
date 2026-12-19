@@ -32,37 +32,40 @@ im Parent-Workspace (erzeugt `dist/flzrooms-store-<label>.tar.gz` plus SHA-256
 und Evidence). Signierung und Veröffentlichung bleiben getrennte, menschlich
 freizugebende Delivery-Ereignisse.
 
-Räume werden nach der Aktivierung im eigenen Nextcloud-Adminabschnitt `Filzmann Rooms` eingerichtet. `flzrooms:demo:seed` ist ausschließlich für synthetische Testdaten bestimmt.
+Native Nextcloud-Administrationskonten verwalten die App unter **Administration
+→ Filzmann Rooms**. Dort richten sie die Räume ein. Rechtematrix, Aufbewahrung
+und temporäre Adminfreigaben einschließlich Historie erfordern zusätzlich die
+Mitgliedschaft in `Datenschutzbeauftragte`. `flzrooms:demo:seed` ist
+ausschließlich für synthetische Testdaten bestimmt.
 
 Der Raumplan verwendet getrennte app-lokale Einzelrechte und semantische
 Organigrammrollen aus dem öffentlichen V1-Snapshot von `flz_organization`.
 Standardmäßig
 dürfen alle Organigrammrollen außer `flz-AS` und `flz-ASN-*` den Raumplan lesen,
-eigene Buchungen verwalten und freie Titel lesen. `Datenschutzbeauftragte`
-können die Rollen je Einzelrecht im App-Tab `Einstellungen` zuordnen, ohne
-Gruppenmitgliedschaften zu verändern. Ein fehlender oder ungültiger Snapshot
+eigene Buchungen verwalten und freie Titel lesen. Die Rechtematrix im
+Adminabschnitt ordnet Einzelrechte den Rollen zu. Gruppenmitgliedschaften
+werden weiterhin in Nextcloud verwaltet. Ein fehlender oder ungültiger Snapshot
 oder eine ungültige Zuordnung sperrt den regulären Zugriff fail-closed;
 LocalBase wird nicht als Fallback verwendet.
 
 Fremde Buchungen dürfen standardmäßig Sekretariat, (stellvertretende)
 Büroleitungen, (stellvertretende) PDL und Geschäftsführung ausschließlich mit
-Begründung und zusätzlicher Risikoskop-Freigabe bearbeiten. Räume verwalten
-native Nextcloud-Administrationskonten und standardmäßig das Sekretariat; das
-erteilt keinen Zugriff auf fremde Buchungen. Alle Buchungen bleiben nur für
+Begründung und zusätzlicher Risikoskop-Freigabe bearbeiten. Die API zur
+Raumverwaltung steht nativen Nextcloud-Administrationskonten und standardmäßig
+dem Sekretariat offen. Der Zugriff auf fremde Buchungen ist separat geregelt. Alle Buchungen bleiben nur für
 native Admins mit aktiver, höchstens 24 Stunden gültiger app-lokaler Freigabe
 verwaltbar.
 
 Native Nextcloud-Administration besitzt keinen automatischen Vollzugriff auf
 Buchungsdaten; die ausdrücklich getrennte Raumstammdatenverwaltung bleibt
-davon unberührt. Ausschließlich Mitglieder der kanonischen Nextcloud-Gruppe
-`Datenschutzbeauftragte` können in der Hauptoberfläche ein aktuelles
-Administrationskonto für höchstens 24 Stunden freischalten oder die Freigabe
-vorzeitig widerrufen. Nativer Adminstatus allein genügt dafür nicht. Beginn,
-geplantes Ende und tatsächliches Ende bleiben app-lokal protokolliert; ohne
-aktive Freigabe sind die Verwaltung aller Buchungen und die Demo-Installation
-gesperrt. Der sichere Eintrittshinweis ist nur für betroffene native
-Administrationskonten sichtbar und verlinkt die Freigabesteuerung nur bei
-gleichzeitiger Datenschutzrolle.
+davon unberührt. Im Adminabschnitt können Mitglieder der Nextcloud-Gruppe
+`Datenschutzbeauftragte` ein aktuelles Administrationskonto für höchstens
+24 Stunden freischalten oder die Freigabe vorzeitig widerrufen. Beginn,
+geplantes Ende und tatsächliches Ende bleiben app-lokal protokolliert.
+Die Verwaltung aller Buchungen und die Demo-Installation setzen eine
+aktive Freigabe voraus. Betroffene native Administrationskonten sehen im
+Raumkalender einen Hinweis. Mit der Datenschutzrolle führt der Hinweis
+direkt zur Freigabesteuerung im Adminabschnitt.
 
 Der technische Guard für den begründeten organisatorischen Fremdeingriff in
 fremde Buchungen fragt optional den neutralen V1-Risikoscope des
@@ -87,8 +90,8 @@ Wiederholung und Retention geprüft. Die synthetische Testfreigabe war keine
 reale Datenschutzbestätigung und erlaubt keinen Rückschluss auf eine Freigabe
 für einen konkreten Betrieb.
 
-Mitglieder der Nextcloud-Gruppe `Datenschutzbeauftragte` können die
-Eingriffsfristen im Einstellungsbereich ändern. Die Auditfrist beträgt
+Administrationskonten mit Mitgliedschaft in `Datenschutzbeauftragte`
+können die Eingriffsfristen im Adminabschnitt ändern. Die Auditfrist beträgt
 standardmäßig ein Jahr und kann auf 30 bis 1095 Tage oder ein bis drei
 Kalenderjahre gesetzt werden. Die Frist für dauerhaft fehlgeschlagene
 Zustellungen beträgt standardmäßig 30 Tage und kann auf einen bis 365 Tage

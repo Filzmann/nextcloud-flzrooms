@@ -2,7 +2,15 @@
 
 declare(strict_types=1);
 
-namespace OCP { interface IRequest {} }
+namespace OCP
+{
+    interface IRequest {}
+
+    interface IURLGenerator
+    {
+        public function linkToRoute(string $route, array $parameters): string;
+    }
+}
 namespace OCP\AppFramework { class Controller { public function __construct(string $appName,\OCP\IRequest $request){} } final class Http { public const STATUS_FORBIDDEN=403; } }
 namespace OCP\AppFramework\Http {
     class TemplateResponse { public function __construct(public string $appName,public string $templateName,public array $params=[]){} }
@@ -27,42 +35,56 @@ namespace OCA\FlzRooms\Service {
         public function state():array{return ['maxDurationMinutes'=>1440,'history'=>[]];}
         public function activate(string $targetUid,int $durationMinutes):array{return [];}
         public function revoke(string $targetUid):bool{return true;}
-        public function canManageGrants():bool{return false;}
+        public bool $managesGrants = false;
+
+        public function canManageGrants(): bool
+        {
+            return $this->managesGrants;
+        }
         public function currentAdminNeedsGrant():bool{return $this->needsGrant;}
     }
-    final class RoomRetentionPolicyService { public function canConfigure():bool{return false;} }
-    final class RoomAccessService { public bool $allowed=false; public bool $manageRooms=false; public function canView():bool{return $this->allowed;} public function canManageRooms():bool{return $this->manageRooms;} }
-    final class RoomPermissionPolicyService { public bool $configurator=false; public function canConfigure():bool{return $this->configurator;} }
+    final class RoomAccessService { public bool $allowed=false; public function canView():bool{return $this->allowed;} }
 }
 namespace {
     use OCA\FlzRooms\Controller\PageController;
-    use OCA\FlzRooms\Service\RoomPermissionPolicyService;
     use OCA\FlzRooms\Service\RoomAccessService;
-    use OCA\FlzRooms\Service\RoomRetentionPolicyService;
     use OCA\FlzRooms\Service\TemporaryAdminAccessService;
     use OCP\AppFramework\Http;
 
+    $url = new class implements OCP\IURLGenerator
+    {
+        public function linkToRoute(string $route, array $parameters): string
+        {
+            if ($route !== 'settings.AdminSettings.index' || $parameters !== ['section' => 'flzrooms'])
+            {
+                throw new RuntimeException('Falscher Nextcloud-Adminabschnitt.');
+            }
+            return '/cloud/settings/admin/flzrooms';
+        }
+    };
     $access=new RoomAccessService();
-    $permissions=new RoomPermissionPolicyService();
-    $controller=new PageController(new class implements OCP\IRequest{},new TemporaryAdminAccessService(),new RoomRetentionPolicyService(),$access,$permissions);
+    $grantManager = new TemporaryAdminAccessService();
+    $controller = new PageController(new class implements OCP\IRequest {}, $grantManager, $access, $url);
     $denied=$controller->index();
     if(!$denied instanceof OCP\AppFramework\Http\JSONResponse||$denied->getStatus()!==Http::STATUS_FORBIDDEN)throw new RuntimeException('Direkter Seitenzugriff bleibt für gewöhnliche Konten offen.');
-    $permissions->configurator=true;
-    $configurationPage=$controller->index();
-    if(!$configurationPage instanceof OCP\AppFramework\Http\TemplateResponse||($configurationPage->params['canViewRoomPlan']??true)!==false||($configurationPage->params['canConfigurePermissions']??false)!==true)throw new RuntimeException('Datenschutzbeauftragte erreichen die Rechtesteuerung nicht getrennt von Raumdaten.');
-    $permissions->configurator=false;
-    $access->manageRooms=true;
-    $roomSettingsPage=$controller->index();
-    if(!$roomSettingsPage instanceof OCP\AppFramework\Http\TemplateResponse||($roomSettingsPage->params['canManageRooms']??false)!==true||($roomSettingsPage->params['canViewRoomPlan']??true)!==false)throw new RuntimeException('Sekretariat oder native Administration erreicht die Raumverwaltung nicht getrennt von Buchungsdaten.');
-    $access->manageRooms=false;
+    $grantManager->managesGrants = true;
+    $configurationPage = $controller->index();
+    if (!$configurationPage instanceof OCP\AppFramework\Http\JSONResponse || $configurationPage->getStatus() !== Http::STATUS_FORBIDDEN)
+    {
+        throw new RuntimeException('Die Datenschutzrolle allein öffnet den Kalender über den früheren Einstellungstab.');
+    }
     $access->allowed=true;
     $roomPage=$controller->index();
+    if (isset($roomPage->params['adminAccessUrl']) || isset($roomPage->params['canManageAdminAccess']))
+    {
+        throw new RuntimeException('Die Kalenderseite liefert weiterhin Verwaltungseinstellungen.');
+    }
     if(!$roomPage instanceof OCP\AppFramework\Http\TemplateResponse||($roomPage->params['canViewRoomPlan']??false)!==true)throw new RuntimeException('Konfigurierte Organisationskräfte erreichen den Raumplan nicht.');
 
     // Overlay-Gating: showMissingAdminGrant nur bei bestätigter Datenschutz-Capability
     $adminAccess=new TemporaryAdminAccessService();
     $adminAccess->needsGrant=true;
-    $gatedController=new PageController(new class implements OCP\IRequest{},$adminAccess,new RoomRetentionPolicyService(),$access,$permissions);
+    $gatedController=new PageController(new class implements OCP\IRequest{},$adminAccess, $access, $url);
 
     // Positiv: flz_data_protection available=true + dpo_configured=true, Grant fehlt -> Overlay anzeigen
     \OCP\Server::setService('\\OC\\CapabilitiesManager',new class extends \OC\CapabilitiesManager {
@@ -70,6 +92,17 @@ namespace {
     });
     $gatedPage=$gatedController->index();
     if(!$gatedPage instanceof OCP\AppFramework\Http\TemplateResponse||($gatedPage->params['showMissingAdminGrant']??false)!==true)throw new RuntimeException('Positiv: Overlay muss bei bestätigter Datenschutz-Capability und fehlendem Grant angezeigt werden.');
+
+    if (isset($gatedPage->params['adminAccessUrl']))
+    {
+        throw new RuntimeException('Technische Administration erhält den Link ohne Datenschutzrolle.');
+    }
+    $adminAccess->managesGrants = true;
+    $privacyAdminPage = $gatedController->index();
+    if (($privacyAdminPage->params['adminAccessUrl'] ?? null) !== '/cloud/settings/admin/flzrooms#flz-room-open-admin-access')
+    {
+        throw new RuntimeException('Der Warnung für Admins mit Datenschutzrolle fehlt der Direktlink zur Freigabe.');
+    }
 
     // Negativ 1: dpo_configured=false, Grant fehlt -> kein Overlay
     \OCP\Server::setService('\\OC\\CapabilitiesManager',new class extends \OC\CapabilitiesManager {

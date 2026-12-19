@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Raumverwaltung, Rechtematrix, Aufbewahrung und temporäre Adminfreigaben sind
+  in der Oberfläche unter **Administration → Filzmann Rooms** gebündelt.
+  Der Abschnitt ist nativen Nextcloud-Admins vorbehalten. Für die
+  Datenschutz-Einstellungen gilt dort zusätzlich die Datenschutzberechtigung.
+  Die bestehenden API-Berechtigungen gelten weiter.
+- Der Raumkalender lässt sich mit dem Mausrad vertikal scrollen, auch wenn der Zeiger über der Monatsmatrix steht.
 - Store-Release 0.13.5 live (2026-12-08): Bump nötig, weil der Store 0.13.4 (seit 04.12.) nicht überschreibt (POST war HTTP 200). Kandidat `nc35-rc20261208-03` aus `ea8bace` signiert (SHA-256 `64f16b9e…5997`), GitHub-Release v0.13.5 + Store-POST HTTP 201; Store-Seite listet 0.13.5. ROOM-STORE-08 erledigt.
 
 ## 0.13.5 (2026-12-08)

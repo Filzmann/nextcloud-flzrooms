@@ -32,18 +32,22 @@ serverseitig an der angemeldeten Sitzung.
 
 ## Für Administratorinnen und Administratoren
 
-Die App wird in der App-Verwaltung von Nextcloud aktiviert. Raumstammdaten,
-Berechtigungen und Aufbewahrungsfristen richten Sie im Tab `Einstellungen`
-der App ein (native Nextcloud-Administration oder die zugewiesene
-Organigrammrolle).
+Aktivieren Sie die App in der App-Verwaltung von Nextcloud. Als
+Nextcloud-Administratorin oder -Administrator öffnen Sie **Administration →
+Filzmann Rooms**, um Räume einzurichten. Für die Berechtigungsmatrix, die
+Aufbewahrungsfristen und die Freigabesteuerung müssen Sie zusätzlich der
+Gruppe `Datenschutzbeauftragte` angehören.
 
-![Räume verwalten mit synthetischen Demo-Daten](screenshots/admin.png)
+![Adminabschnitt Filzmann Rooms mit Raumverwaltung, Berechtigungsmatrix und Aufbewahrungsprüfung](screenshots/admin.png)
 
 Beim Löschen eines Raums werden auch alle zugehörigen Buchungen gelöscht.
 Die Berechtigungsmatrix zeigt Berechtigungen als Zeilen und
 Organigrammrollen als Spalten; Änderungen werden erst mit
 `Berechtigungen speichern` wirksam. Die Aufbewahrungsprüfung legt die
 Kalenderfrist, die Adminfreigabehistorie, das Eingriffsaudit und dauerhaft
-fehlgeschlagene Benachrichtigungen fest.
+fehlgeschlagene Benachrichtigungen fest. Unter **Freigabesteuerung** können
+Sie einem nativen Nextcloud-Administrationskonto für höchstens 24 Stunden
+Vollzugriff auf alle Buchungen erteilen, die Freigabe vorzeitig widerrufen
+und vergangene Freigaben einsehen.
 
 Alle Screenshots in diesem Handbuch zeigen ausschließlich synthetische Demo-Daten.

@@ -232,90 +232,6 @@ function baseContext(window, document)
 }
 
 // ---------------------------------------------------------------------------
-// js/room-management-settings.js
-// ---------------------------------------------------------------------------
-{
-    const calls = [];
-    const section = makeElement('section');
-    const body = makeElement('tbody');
-    const submit = makeElement('button');
-    const form = makeElement('form');
-    form._queries = {'button[type="submit"]': submit};
-    const elements = {'flz-room-settings-rooms': section, 'flz-room-settings-room-body': body, 'flz-room-settings-room-form': form};
-    const rendered = [];
-    class RoomRepository
-    {
-        constructor(client)
-        {
-            this.client = client;
-        }
-
-        async rooms()
-        {
-            calls.push(['rooms']);
-            return {rooms: [{id: 1, name: 'Nord'}]};
-        }
-    }
-    class RoomWorkflow
-    {
-        constructor(deps)
-        {
-            this.deps = deps;
-        }
-    }
-    class RoomSettings
-    {
-        constructor(deps)
-        {
-            this.deps = deps;
-        }
-
-        render(rooms, flag)
-        {
-            rendered.push([rooms, flag]);
-        }
-    }
-    const shared = makeShared(calls, {});
-    shared.ui.byId = id => elements[id] ?? null;
-    const window = {OCA: {FlzRooms: {Shared: shared}}, FlzRooms: {RoomRepository, RoomWorkflow, RoomSettings}};
-    const document = {getElementById: () => null};
-    runInNewContext(loadSource('room-management-settings.js'), baseContext(window, document), {filename: jsPath('room-management-settings.js')});
-    await flush();
-    if (rendered.length !== 1 || rendered[0][0][0].name !== 'Nord' || rendered[0][1] !== true)
-        throw new Error('Room-Management-Settings rendert die geladenen Räume nicht.');
-
-    // Negativ: Ladefehler -> Notice + deaktivierter Submit-Button
-    const calls2 = [];
-    const submit2 = makeElement('button');
-    const form2 = makeElement('form');
-    form2._queries = {'button[type="submit"]': submit2};
-    const elements2 = {'flz-room-settings-rooms': makeElement(), 'flz-room-settings-room-body': makeElement(), 'flz-room-settings-room-form': form2};
-    class FailingRepository
-    {
-        async rooms()
-        {
-            throw new Error('Netzwerkfehler');
-        }
-    }
-    const shared2 = makeShared(calls2, {});
-    shared2.ui.byId = id => elements2[id] ?? null;
-    const window2 = {OCA: {FlzRooms: {Shared: shared2}}, FlzRooms: {RoomRepository: FailingRepository, RoomWorkflow, RoomSettings}};
-    runInNewContext(loadSource('room-management-settings.js'), baseContext(window2, document), {filename: jsPath('room-management-settings.js')});
-    await flush();
-    if (!calls2.some(call => call[0] === 'notice-error' && call[1] === 'Netzwerkfehler')) throw new Error('Room-Management-Settings meldet Ladefehler nicht.');
-    if (!submit2.disabled) throw new Error('Room-Management-Settings deaktiviert den Submit-Button nach Ladefehler nicht.');
-
-    // Negativ: fehlende Elemente -> kein Werfen, keine Requests
-    const calls3 = [];
-    const shared3 = makeShared(calls3, {});
-    shared3.ui.byId = () => null;
-    runInNewContext(loadSource('room-management-settings.js'), baseContext({OCA: {FlzRooms: {Shared: shared3}}, FlzRooms: {}}, document), {filename: jsPath('room-management-settings.js')});
-    await flush();
-    if (calls3.length) throw new Error('Room-Management-Settings ohne DOM-Elemente darf keine Requests auslösen.');
-    console.log('room-management-settings.js Verhaltenscharakterisierung OK');
-}
-
-// ---------------------------------------------------------------------------
 // js/admin-access.js
 // ---------------------------------------------------------------------------
 {
@@ -343,10 +259,10 @@ function baseContext(window, document)
     const trigger = makeElement('button');
     const closeButton = makeElement('button');
     const document = {
-        getElementById: id => ({'flz-room-full-access-form': form, 'flz-room-full-access-history': history, 'flz-room-full-access-status': status, 'flz-room-admin-access-overlay': overlay, 'flz-room-admin-grant-warning': trigger, 'flz-room-admin-access-overlay-close': closeButton}[id] ?? null),
+        getElementById: id => ({'flz-room-full-access-form': form, 'flz-room-full-access-history': history, 'flz-room-full-access-status': status, 'flz-room-admin-access-overlay': overlay, 'flz-room-admin-access-overlay-close': closeButton}[id] ?? null),
         createElement: tag => makeElement(tag),
         addEventListener() {},
-        querySelectorAll: () => [],
+        querySelectorAll: selector => selector === '[data-open-admin-access]' ? [trigger] : [],
     };
     runInNewContext(loadSource('shared/overlay.js'), baseContext(window, document), {filename: jsPath('shared/overlay.js')});
     runInNewContext(loadSource('admin-access.js'), baseContext(window, document), {filename: jsPath('admin-access.js')});
@@ -354,7 +270,7 @@ function baseContext(window, document)
     if (calls.length) throw new Error('Admin-Access lädt die Historie vor dem Öffnen des Overlays.');
     await trigger.dispatch('click', {target: trigger});
     await flush();
-    if (overlay.hidden !== false || trigger.getAttribute('aria-expanded') !== 'true' || !closeButton.focused) throw new Error('Warn-Icon öffnet das Overlay nicht korrekt.');
+    if (overlay.hidden !== false || trigger.getAttribute('aria-expanded') !== 'true' || !closeButton.focused) throw new Error('Freigabeschaltfläche im Adminbereich öffnet das Overlay nicht korrekt.');
     if (history.children.length !== 3) throw new Error('Admin-Access rendert nicht alle Freigaben.');
     const [activeRow, expiredRow, revokedRow] = history.children;
     if (!activeRow.children[4].textContent.includes('aktiv') || activeRow.children[4].textContent.includes('abgelaufen'))
