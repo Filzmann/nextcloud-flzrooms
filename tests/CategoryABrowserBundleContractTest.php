@@ -6,7 +6,7 @@ $root = dirname(__DIR__);
 $bundleRoot = $root . '/js/shared';
 $violations = [];
 
-foreach (['api-client.js', 'l10n.js', 'model.js', 'overlay.js', 'pdfjs-loader.js', 'repository.js', 'tabs.js', 'ui.js', 'LICENSE', 'flz-shared.lock.json'] as $asset) {
+foreach (['api-client.js', 'app-shell.js', 'l10n.js', 'model.js', 'overlay.js', 'pdfjs-loader.js', 'repository.js', 'tabs.js', 'ui.js', 'LICENSE', 'flz-shared.lock.json'] as $asset) {
     if (!is_file($bundleRoot . '/' . $asset)) {
         $violations[] = 'js/shared/' . $asset . ': app-lokales Kategorie-A-Artefakt fehlt';
     }
@@ -54,6 +54,10 @@ foreach (['api-client', 'model', 'repository', 'ui'] as $asset) {
 if (!str_contains($indexTemplate, "addScript('flzrooms','shared/overlay')")
     && !str_contains($indexTemplate, "addScript('flzrooms', 'shared/overlay')")) {
     $violations[] = 'templates/index.php: shared/overlay wird nicht app-lokal geladen';
+}
+if (!str_contains($indexTemplate, "addScript('flzrooms','shared/app-shell')")
+    && !str_contains($indexTemplate, "addScript('flzrooms', 'shared/app-shell')")) {
+    $violations[] = 'templates/index.php: shared/app-shell wird nicht app-lokal geladen';
 }
 if (strpos($indexTemplate, 'shared/overlay') > strpos($indexTemplate, "addScript('flzrooms','admin-access')")) {
     $violations[] = 'templates/index.php: shared/overlay wird nicht vor admin-access geladen';

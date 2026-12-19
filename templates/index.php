@@ -3,6 +3,7 @@
 \OCP\Util::addScript('flzrooms','shared/model');
 \OCP\Util::addScript('flzrooms','shared/repository');
 \OCP\Util::addScript('flzrooms','shared/ui');
+\OCP\Util::addScript('flzrooms','shared/app-shell');
 \OCP\Util::addScript('flzrooms','models/room');
 \OCP\Util::addScript('flzrooms','models/booking');
 \OCP\Util::addScript('flzrooms','repositories/room-repository');
@@ -20,7 +21,7 @@ if ($_['canViewRoomPlan'] ?? false) \OCP\Util::addScript('flzrooms','main');
 \OCP\Util::addStyle('flzrooms','style');
 $canViewRoomPlan = $_['canViewRoomPlan'] ?? false;
 ?>
-<main id="flzrooms-app" class="flz-room-app">
+<main id="flzrooms-app" class="flz-room-app flz-app-shell">
     <div class="orgsuite-host" data-orgsuite data-suite="flz" data-current-app="flzrooms"></div>
 <?php require __DIR__ . '/partials/frontend/header.php'; ?>
 <?php require __DIR__ . '/partials/frontend/notice.php'; ?>
