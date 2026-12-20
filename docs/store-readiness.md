@@ -109,3 +109,11 @@ schema-konform ohne Punkt-Präfix (siehe CHANGELOG Unreleased).
 - **DC-01-Doppelimplementierung — entschieden 2026-12-20 (Simon): „Origin gewinnt.“** Release-Basis bleibt `origin/main@d1c50fa` mit der veröffentlichten Implementierung 27f643a; die lokale Implementierung 3eb7f9e wird beim Merge verworfen, nur nicht-konfliktierende lokale Änderungen (Public Readiness, FR-02 Teil 4) werden auf den Release-Branch übernommen.
 - **Verbleibende Gates (alle freigabepflichtig, keine ohne ausdrücklichen Auftrag):** Merge der lokalen Readiness-/FR-02-Änderungen auf einen Release-Branch gegen `origin/main`; Kandidaten-Build aus sauberem Commit (`scripts/build-app-store-candidate.sh --app flzrooms --label <label>`); Signierung in DDEV inkl. sha512 + Tamper-Negativtest; GitHub-Release v0.13.7; Store-Release-POST (HTTP 201 erwartet, da 0.13.7 neu ist).
 - **Delta-Prüfungen nach den Readiness-Änderungen (2026-12-20, lokal grün):** `php tests/run.php` Exit 0; `node tests/run-js.mjs` Exit 0 (inkl. l10n `node --check`-Gate); `bash tests/check-markdown-links.sh` Exit 0; `xmllint` gegen appstore-XSD validates.
+
+## Store-Release 0.13.7 — LIVE (2026-12-20)
+
+- Merge: PR #49 (release/0.13.7 → main, alle 5 erforderlichen Status-Checks grün: PHP 8.3, PHP 8.5, JavaScript, Store-Review Dry-Run, GitGuardian), Merge-Commit 31dbc77; Tag v0.13.7 auf 1332b20 gepusht. DC-01: „Origin gewinnt“ (Simon 2026-12-20) — lokale Implementierung 3eb7f9e verworfen.
+- Kandidat `nc35-rc20261220-01` aus 31dbc77 gebaut (Gate exit 0, SHA-256 `d27d3c21daa165d0df0c7f78b649de7bb4877d2b867d719bf92f866b2f8ab991`).
+- Signierung in DDEV: entpackt, `occ integrity:sign-app` auf dem Verzeichnis (184 Hash-Einträge, keine `flzrooms/`-Präfixe), reproduzierbar repackt (SOURCE_DATE_EPOCH=Commit-Zeit 1797791261) → `flzrooms-store-nc35-rc20261220-01-signed.tar.gz`, SHA-256 `a676aca280a1f8f723632230dcb79bdd0e86926854c10fd1e640d2357e2cb9d5`; sha512-Release-Signatur verifiziert. Signier-Arbeitsverzeichnis inkl. Key-Kopie anschließend entfernt.
+- GitHub-Release v0.13.7 mit signiertem Asset angelegt; Asset-URL HTTP 200.
+- Store-Release-POST `POST /api/v1/apps/releases`: **HTTP 201** am 2026-12-20. Store-Seite `https://apps.nextcloud.com/apps/flzrooms` listet **0.13.7** (apps.json-CDN puffert bis zu 4 h, zeigt noch 0.13.6).

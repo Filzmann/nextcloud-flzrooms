@@ -7,7 +7,7 @@ Architektur in `docs/architecture.md`.
 
 ## Aktueller Fokus
 
-- Release-Vorbereitung 0.13.7 (2026-12-20): Release-Basis ist `origin/main@d1c50fa` (Store-Release 0.13.6, Tag v0.13.6). DC-01-Doppelimplementierung entschieden 2026-12-20 (Simon): „Origin gewinnt“ — veröffentlichte Implementierung 27f643a bleibt authoritative, lokale 3eb7f9e wird beim Merge verworfen. Verbleibende Gates (freigabepflichtig): Merge auf Release-Branch, Kandidaten-Build, Signierung, GitHub-Release, Store-POST. Details: `docs/store-readiness.md` Abschnitt „Release-Vorbereitung 0.13.7“.
+- **Store-Release 0.13.7 LIVE (2026-12-20):** PR #49 gemerged (31dbc77, alle Status-Checks grün), Tag v0.13.7, signierter Kandidat `nc35-rc20261220-01`, GitHub-Release v0.13.7, Store-POST HTTP 201 — Store-Seite listet 0.13.7. DC-01 entschieden (Simon): „Origin gewinnt“. Details: `docs/store-readiness.md` Abschnitt „Store-Release 0.13.7 — LIVE“.
 - Staging-Pass 2026-12-08 (DDEV, NC 35.0.3.2): `tests/http-smoke.sh` OK (Buchung, Rechte, Admin). Verbleibend: Fremdeingriff/Audit/Notifications nach echter DPO-Entscheidung, visuelle Abnahme.
 - App-lokalen temporären Admin-Vollzugriff und seine rollenabhängige
   Freigabesteuerung auf Staging abnehmen — automatisiert ausführbar via
