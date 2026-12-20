@@ -35,8 +35,12 @@
 
     const demoConfirmation = byId('flz-room-demo-confirm');
     const demoButton = byId('flz-room-demo-install');
+    const demoCleanupConfirmation = byId('flz-room-demo-cleanup-confirm');
+    const demoCleanupButton = byId('flz-room-demo-cleanup');
     const demoNotice = byId('flz-room-demo-notice');
+    const demoStatus = byId('flz-room-demo-status');
     demoConfirmation.addEventListener('change', () => { demoButton.disabled = !demoConfirmation.checked; });
+    demoCleanupConfirmation.addEventListener('change', () => { demoCleanupButton.disabled = !demoCleanupConfirmation.checked; });
     demoButton.addEventListener('click', async () => {
         if (!demoConfirmation.checked) return;
         demoButton.disabled = true;
@@ -44,7 +48,7 @@
         demoNotice.className = 'flz-room-notice';
         demoNotice.textContent = translate('flzrooms', 'Demo-Pack wird geprüft und installiert …');
         try {
-            const response = await client.request('/api/admin/demo-pack/install', { method: 'POST', body: '{}' });
+            const response = await client.request('/api/admin/demo-pack/install', { method: 'POST', body: '{"confirmed":true}' });
             demoNotice.classList.add('is-success');
             demoNotice.textContent = `${response.result.rooms} Räume synchronisiert; ${response.result.createdBookings} Buchungen angelegt.`;
             demoConfirmation.checked = false;
@@ -53,6 +57,25 @@
             demoNotice.classList.add('is-error');
             demoNotice.textContent = error.message || translate('flzrooms', 'Das Demo-Pack konnte nicht installiert werden.');
             demoButton.disabled = false;
+        }
+    });
+    demoCleanupButton.addEventListener('click', async () => {
+        if (!demoCleanupConfirmation.checked) return;
+        demoCleanupButton.disabled = true;
+        demoNotice.hidden = false;
+        demoNotice.className = 'flz-room-notice';
+        demoNotice.textContent = translate('flzrooms', 'Demo-Pack wird entfernt …');
+        try {
+            const response = await client.request('/api/admin/demo-pack/cleanup', { method: 'POST', body: '{"confirmed":true}' });
+            demoNotice.classList.add('is-success');
+            demoNotice.textContent = `${response.result.rooms.length} Räume entfernt; ${response.result.deletedUsers} Demokonten entfernt.`;
+            demoCleanupConfirmation.checked = false;
+            if (demoStatus) demoStatus.textContent = '';
+            await load();
+        } catch (error) {
+            demoNotice.classList.add('is-error');
+            demoNotice.textContent = error.message || translate('flzrooms', 'Das Demo-Pack konnte nicht entfernt werden.');
+            demoCleanupButton.disabled = false;
         }
     });
 

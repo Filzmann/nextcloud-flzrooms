@@ -4,7 +4,7 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInitFlzRoomsFlzShared507ba95223c51859
+class ComposerStaticInitFlzRoomsFlzSharedd466d738c14485cb
 {
     public static $prefixLengthsPsr4 = array (
         'O' => 
@@ -32,20 +32,25 @@ class ComposerStaticInitFlzRoomsFlzShared507ba95223c51859
         'OCA\\FlzRooms\\Vendor\\Filzmann\\Shared\\AdminAccess\\TemporaryAdminAccessRepositoryInterface' => __DIR__ . '/../..' . '/src/AdminAccess/TemporaryAdminAccessRepositoryInterface.php',
         'OCA\\FlzRooms\\Vendor\\Filzmann\\Shared\\AdminAccess\\TemporaryAdminAccessService' => __DIR__ . '/../..' . '/src/AdminAccess/TemporaryAdminAccessService.php',
         'OCA\\FlzRooms\\Vendor\\Filzmann\\Shared\\Controller\\ApiResponder' => __DIR__ . '/../..' . '/src/Controller/ApiResponder.php',
+        'OCA\\FlzRooms\\Vendor\\Filzmann\\Shared\\DemoContent\\DemoContentPackInterface' => __DIR__ . '/../..' . '/src/DemoContent/DemoContentPackInterface.php',
+        'OCA\\FlzRooms\\Vendor\\Filzmann\\Shared\\Event\\DemoContentStateChangedEvent' => __DIR__ . '/../..' . '/src/Event/DemoContentStateChangedEvent.php',
+        'OCA\\FlzRooms\\Vendor\\Filzmann\\Shared\\Html\\AllowlistHtmlSanitizer' => __DIR__ . '/../..' . '/src/Html/AllowlistHtmlSanitizer.php',
         'OCA\\FlzRooms\\Vendor\\Filzmann\\Shared\\Model\\ModelApiTrait' => __DIR__ . '/../..' . '/src/Model/ModelApiTrait.php',
         'OCA\\FlzRooms\\Vendor\\Filzmann\\Shared\\Service\\AppLogger' => __DIR__ . '/../..' . '/src/Service/AppLogger.php',
+        'OCA\\FlzRooms\\Vendor\\Filzmann\\Shared\\Service\\BrRoleGroupDetector' => __DIR__ . '/../..' . '/src/Service/BrRoleGroupDetector.php',
         'OCA\\FlzRooms\\Vendor\\Filzmann\\Shared\\Service\\DemoAccountProvisioningService' => __DIR__ . '/../..' . '/src/Service/DemoAccountProvisioningService.php',
         'OCA\\FlzRooms\\Vendor\\Filzmann\\Shared\\Service\\GroupProvisioningService' => __DIR__ . '/../..' . '/src/Service/GroupProvisioningService.php',
         'OCA\\FlzRooms\\Vendor\\Filzmann\\Shared\\SuiteNavigation\\StandaloneNavigationListener' => __DIR__ . '/../..' . '/src/SuiteNavigation/StandaloneNavigationListener.php',
         'OCA\\FlzRooms\\Vendor\\Filzmann\\Shared\\SuiteNavigation\\SuiteMenuReader' => __DIR__ . '/../..' . '/src/SuiteNavigation/SuiteMenuReader.php',
+        'OCA\\FlzRooms\\Vendor\\Filzmann\\Shared\\Ui\\AdminAccessOverlay' => __DIR__ . '/../..' . '/src/Ui/AdminAccessOverlay.php',
     );
 
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInitFlzRoomsFlzShared507ba95223c51859::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInitFlzRoomsFlzShared507ba95223c51859::$prefixDirsPsr4;
-            $loader->classMap = ComposerStaticInitFlzRoomsFlzShared507ba95223c51859::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInitFlzRoomsFlzSharedd466d738c14485cb::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInitFlzRoomsFlzSharedd466d738c14485cb::$prefixDirsPsr4;
+            $loader->classMap = ComposerStaticInitFlzRoomsFlzSharedd466d738c14485cb::$classMap;
 
         }, null, ClassLoader::class);
     }

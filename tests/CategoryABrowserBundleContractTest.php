@@ -21,7 +21,7 @@ if (is_file($lockPath)) {
         || ($lock['app_namespace'] ?? null) !== 'FlzRooms'
         || ($lock['browser_global'] ?? null) !== 'window.OCA.FlzRooms.Shared'
         || ($lock['packages']['browser']['name'] ?? null) !== '@filzmann/shared-browser'
-        || ($lock['packages']['browser']['version'] ?? null) !== '0.4.0'
+        || ($lock['packages']['browser']['version'] ?? null) !== '0.7.0'
         || !preg_match('/^[a-f0-9]{64}$/', (string)($lock['packages']['browser']['sha256'] ?? ''))
         || array_keys($lock['packages'] ?? []) !== ['browser']) {
         $violations[] = 'js/shared/flz-shared.lock.json: Browser-Paket, Zielglobal oder Quelldigest ist inkohärent';

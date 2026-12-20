@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+- DC-01 Demo-Content (beauftragt 2026-12-19) vollständig: `RoomDemoPackService`
+  implementiert `DemoContentPackInterface` (packId `flzrooms-demo`) inkl.
+  `cleanup()` (Demo-Räume samt Buchungen, registriertes Demokonto, idempotent,
+  Fremddaten unberührt) und AppConfig-Status `demo_content_active`;
+  `DemoAdminController` stellt auf nativen Admin-Check (`isAdmin()`) um und
+  verlangt für install und cleanup die ausdrückliche Bestätigung (`confirmed === true`,
+  CSRF-geschützte POST-Routen `/api/admin/demo-pack/install|cleanup`); neues
+  `occ flzrooms:demo:cleanup`; `DemoContentStateChangedListener` hört das
+  flz_shared-V1-Event `DemoContentStateChangedEvent`; Admin-Template/JS um
+  Cleanup-Steuerung ergänzt. Kategorie-A-Vendor-Bundle aus flz_shared main neu
+  gebaut (php-runtime 0.9.3, browser 0.7.0, sha256-gepinnt). TDD mit Red-Green-Nachweis
+  (`RoomDemoPackCleanupTest`, `DemoAdminCleanupControllerTest`,
+  `DemoAdminControllerExecutionTest`, `DemoContentStateChangedListenerTest`,
+  aktualisierter `DemoPackContractTest`); `php tests/run.php` und
+  `node tests/run-js.mjs` grün, l10n-Kataloge (en/en_GB/de/de_DE) synchronisiert.
+
 - Store-Release 0.13.5 live (2026-12-08): Bump nötig, weil der Store 0.13.4 (seit 04.12.) nicht überschreibt (POST war HTTP 200). Kandidat `nc35-rc20261208-03` aus `ea8bace` signiert (SHA-256 `64f16b9e…5997`), GitHub-Release v0.13.5 + Store-POST HTTP 201; Store-Seite listet 0.13.5. ROOM-STORE-08 erledigt.
 
 ## 0.13.5 (2026-12-08)

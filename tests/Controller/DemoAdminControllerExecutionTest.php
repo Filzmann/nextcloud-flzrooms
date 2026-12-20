@@ -15,6 +15,7 @@ namespace OCP\AppFramework {
     final class Http {
         public const STATUS_BAD_REQUEST = 400;
         public const STATUS_FORBIDDEN = 403;
+        public const STATUS_INTERNAL_SERVER_ERROR = 500;
     }
 }
 
@@ -37,11 +38,12 @@ namespace OCA\FlzRooms\AppInfo {
 }
 
 namespace OCA\FlzRooms\Service {
-    final class RoomAccessService { public bool $allowed=false; public function canManageAllBookings():bool{return $this->allowed;} }
     final class RoomDemoPackService {
         public bool $fail = false;
+        public int $installCalls = 0;
         public function install(): array {
-            if ($this->fail) throw new \RuntimeException('Demo nicht verfügbar.');
+            $this->installCalls++;
+            if ($this->fail) throw new \RuntimeException('SQL password=synthetic-secret');
             return ['rooms' => 3, 'createdBookings' => 2];
         }
     }
@@ -50,7 +52,6 @@ namespace OCA\FlzRooms\Service {
 namespace {
     use OCA\FlzRooms\Controller\DemoAdminController;
     use OCA\FlzRooms\Service\RoomDemoPackService;
-    use OCA\FlzRooms\Service\RoomAccessService;
     use OCP\AppFramework\Http;
     use OCP\IGroupManager;
     use OCP\IRequest;
@@ -70,30 +71,31 @@ namespace {
         public array $errors = [];
         public function error(string $message, array $context = []): void { $this->errors[] = [$message, $context]; }
     };
-    $access = new RoomAccessService();
-    $controller = new DemoAdminController($request, $access, $demoPack, $logger);
+    $controller = new DemoAdminController($request, $session, $groups, $demoPack, $logger);
     $assert = static function (bool $condition, string $message): void {
         if (!$condition) throw new RuntimeException($message);
     };
 
-    $assert($controller->install()->getStatus() === Http::STATUS_FORBIDDEN, 'Anonymous users can install demo data.');
+    $assert($controller->install(true)->getStatus() === Http::STATUS_FORBIDDEN, 'Anonymous users can install demo data.');
     $session->user = new class {
         public function getUID(): string { return 'anna'; }
     };
-    $assert($controller->install()->getStatus() === Http::STATUS_FORBIDDEN, 'Non-admin users can install demo data.');
+    $assert($controller->install(true)->getStatus() === Http::STATUS_FORBIDDEN, 'Non-admin users can install demo data.');
+    $assert($demoPack->installCalls === 0, 'Abgewiesene Installation darf den Demo-Service nicht ausfuehren.');
 
-    $response = $controller->install();
-    $assert($response->getStatus() === Http::STATUS_FORBIDDEN, 'Native admins without an app-local grant can install demo data.');
+    $groups->admin = true;
+    $assert($controller->install(false)->getStatus() === Http::STATUS_BAD_REQUEST, 'Unbestaetigte Admin-Installation muss mit 400 abgewiesen werden.');
+    $assert($demoPack->installCalls === 0, 'Unbestaetigte Installation darf den Demo-Service nicht ausfuehren.');
 
-    $access->allowed = true;
-    $response = $controller->install();
-    $assert($response->getStatus() === 200, 'Temporarily authorized admins cannot install demo data.');
+    $response = $controller->install(true);
+    $assert($response->getStatus() === 200, 'Bestaetigte native Admin-Installation muss gelingen.');
     $assert($response->getData()['result']['rooms'] === 3, 'The demo result is not forwarded.');
 
     $demoPack->fail = true;
-    $response = $controller->install();
-    $assert($response->getStatus() === Http::STATUS_BAD_REQUEST, 'Demo failures do not return a safe client status.');
-    $assert($response->getData()['error'] === 'Demo nicht verfügbar.', 'Demo failures lose their actionable message.');
+    $response = $controller->install(true);
+    $assert($response->getStatus() === Http::STATUS_INTERNAL_SERVER_ERROR, 'Demo failures do not return a safe client status.');
+    $assert($response->getData()['error'] === 'Demo-Daten konnten nicht installiert werden.', 'Demo failures must not leak technical details.');
+    $assert(!str_contains(json_encode($response->getData()), 'synthetic-secret'), 'API response leaks internal error details.');
     $assert($logger->errors[0][0] === 'Raum-Demo-Pack konnte nicht installiert werden.', 'Demo failures are not logged.');
 
     echo "Filzmann Rooms demo admin controller tests passed\n";

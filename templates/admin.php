@@ -44,8 +44,11 @@
             <div id="flz-room-demo-content" data-dashboard-content>
                 <p><?php p($l->t('Das Pack legt neutrale Räume und Beispielbuchungen unter einem synthetischen lokalen Demokonto an. Es wird nicht automatisch installiert und importiert keine Bestandsdaten.')); ?></p>
                 <p id="flz-room-demo-notice" class="flz-room-notice" role="status" aria-live="polite" hidden></p>
+                <p id="flz-room-demo-status" class="flz-room-demo-status"></p>
                 <label class="flz-room-demo-confirm"><input id="flz-room-demo-confirm" type="checkbox"><?php p($l->t(' Ich bestätige die Installation synthetischer Demodaten.')); ?></label>
                 <button id="flz-room-demo-install" type="button" class="primary" disabled><?php p($l->t('Raum-Demo-Pack installieren')); ?></button>
+                <label class="flz-room-demo-cleanup-confirm"><input id="flz-room-demo-cleanup-confirm" type="checkbox"><?php p($l->t(' Ich bestätige die Entfernung aller synthetischen Demodaten.')); ?></label>
+                <button id="flz-room-demo-cleanup" type="button" disabled><?php p($l->t('Raum-Demo-Pack entfernen')); ?></button>
             </div>
         </section>
         <section class="orgs-panel orgs-dashboard-widget" data-dashboard-widget data-widget-id="vendor" aria-labelledby="flz-room-vendor-info-heading">

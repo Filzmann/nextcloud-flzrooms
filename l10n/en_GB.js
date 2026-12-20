@@ -1,6 +1,18 @@
 OC.L10N.register(
     "flzrooms",
     {
+  "Das Demo-Pack konnte nicht entfernt werden.":"The demo pack could not be removed.",
+  "Demo-Pack wird entfernt …":"Removing demo pack …",
+  "Demogruppen entfernt.":"demo groups removed.",
+  "Demokonten und":"demo accounts and",
+  "Demo-Daten konnten nicht entfernt werden.":"Demo data could not be removed.",
+  "Demo-Daten konnten nicht installiert werden.":"Demo data could not be installed.",
+  "Die Bereinigung muss ausdrücklich bestätigt werden.":"The cleanup must be explicitly confirmed.",
+  "Die Installation muss ausdrücklich bestätigt werden.":"The installation must be explicitly confirmed.",
+  "Entfernt die Demo-Räume samt Beispielbuchungen und das synthetische Demokonto vollständig wieder.":"Removes the demo rooms including sample bookings and the synthetic demo account completely.",
+  "wurden als Demoräume entfernt.":"were removed as demo rooms.",
+  " Ich bestätige die Entfernung aller synthetischen Demodaten.":" I confirm the removal of all synthetic demo data.",
+  "Raum-Demo-Pack entfernen":"Remove room demo pack",
   "Raumbelegung und Buchung – DSGVO-konform, self-hosted auf Ihrem eigenen Nextcloud-Server.":"Room occupancy and booking – GDPR-compliant, self-hosted on your own Nextcloud server.",
   "Um alle Buchungen verwalten zu können, ist zusätzlich eine temporäre Admin-Freigabe von höchstens 24 Stunden erforderlich, die ebenfalls im Tab „Einstellungen“ erteilt wird.":"To manage all bookings, an additional temporary admin grant of no more than 24 hours is required, which is also issued in the \"Settings\" tab.",
   "Lesen und eigene Buchungen verwalten sind standardmäßig allen Organigrammrollen erlaubt. Die Rechtezuordnung verwaltet die Datenschutzbeauftragte im Tab „Einstellungen“.":"By default, all organization chart roles may read and manage their own bookings. The permission assignment is managed by the data protection officer in the \"Settings\" tab.",

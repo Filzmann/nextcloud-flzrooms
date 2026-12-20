@@ -91,6 +91,22 @@ produktübergreifender Werbung.
 - Git-Remote/Repo `nextcloud-flzrooms`: Umbenennung abgeschlossen (ROOM-STORE-02).
 - Status 08.12.2026: alle Consumer-Folgeaufgaben erledigt — orgsuite-Katalog (`id` `flzrooms`, `route` `flzrooms.page.index`), Parent-Skripte (Repo-Pfad `flzroom` bleibt korrekt), flz-full-suite-Doku, `flz_data_protection` (nur noch `flzrooms.*`-Vertrags-IDs) und DDEV-Mount (Ziel war bereits `custom_apps/flzrooms`; Compose-Override jetzt `nextcloud-dev/.ddev/docker-compose.flzrooms.yaml`, Parent-Commit nach Freigabe Simon 08.12.2026; `occ app:list` im laufenden Container unverändert `flzrooms: 0.13.4`). ROOM-STORE-04 damit vollständig abgeschlossen.
 
+## DC-01 Demo-Content
+
+- Erledigt 20.12.2026: Vollständiger Demo-Content-Vertrag V1 — `RoomDemoPackService`
+  implementiert `DemoContentPackInterface` (packId `flzrooms-demo`, install/cleanup/
+  isActive/setActive), `DemoAdminController` mit nativem Admin-Check + CSRF +
+  ausdrücklicher Bestätigung für install und cleanup (POST
+  `/api/admin/demo-pack/install|cleanup`), `occ flzrooms:demo:seed|cleanup`,
+  `DemoContentStateChangedListener` (registriert in `Application`), Cleanup-UI im
+  Admin-Template. Kategorie-A-Bundle auf flz_shared main (php-runtime 0.9.3,
+  browser 0.7.0) neu gebaut. TDD: `tests/Service/RoomDemoPackCleanupTest.php`,
+  `tests/Controller/DemoAdminCleanupControllerTest.php`,
+  `tests/Controller/DemoAdminControllerExecutionTest.php`,
+  `tests/Listener/DemoContentStateChangedListenerTest.php`, `DemoPackContractTest`
+  (inkl. Negativfällen: nicht-admin 403, unbestätigt/manipuliert 400 ohne Mutation,
+  Fehler 500 ohne technische Details); `php tests/run.php` + `node tests/run-js.mjs` grün.
+
 ## Offene Datenschutz- und Runtime-Nachweise
 
 - Erledigt 28. November 2026: Lifecycle für den subjectgebundenen

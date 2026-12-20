@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace OCA\FlzRooms\AppInfo;
 
+use OCA\FlzRooms\Listener\DemoContentStateChangedListener;
 use OCA\FlzRooms\Listener\IntegrationCapabilityQueryListener;
 use OCA\FlzRooms\Listener\RoomBookingRequestListener;
 use OCA\FlzRooms\Listener\StandaloneNavigationListener;use OCA\FlzRooms\Listener\UserDeletedLayoutListener;
@@ -95,6 +96,8 @@ final class Application extends App implements IBootstrap
             StandaloneNavigationListener::class
         );
         $context->registerEventListener(UserDeletedEvent::class, UserDeletedLayoutListener::class);
+        // Gemeinsamer Demo-Content-Vertrag V1 (DC-01): zentraler Aktiv-/Deaktivierungs-Status wird app-eigen abgebildet.
+        $context->registerEventListener(\OCA\FlzRooms\Vendor\Filzmann\Shared\Event\DemoContentStateChangedEvent::class, DemoContentStateChangedListener::class);
         $context->registerNotifierService(Notifier::class);
         // App-lokaler Admin-Vollzugriff (ADR 0004) kommt aus dem Kategorie-A-Bundle;
         // Tabelle und Manager-Gruppe bleiben app-lokal konfiguriert.

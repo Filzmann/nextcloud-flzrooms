@@ -487,12 +487,13 @@ function baseContext(window, document)
 {
     const calls = [];
     const ids = {};
-    for (const id of ['flzrooms-admin', 'flz-room-admin-room-body', 'flz-room-admin-room-form', 'flz-room-demo-confirm', 'flz-room-demo-install', 'flz-room-demo-notice', 'flz-room-admin-notice', 'flz-room-first-start', 'flz-room-first-start-button'])
+    for (const id of ['flzrooms-admin', 'flz-room-admin-room-body', 'flz-room-admin-room-form', 'flz-room-demo-confirm', 'flz-room-demo-install', 'flz-room-demo-cleanup-confirm', 'flz-room-demo-cleanup', 'flz-room-demo-notice', 'flz-room-demo-status', 'flz-room-admin-notice', 'flz-room-first-start', 'flz-room-first-start-button'])
         ids[id] = makeElement();
     const submit = makeElement('button');
     const nameInput = makeElement('input');
     ids['flz-room-admin-room-form']._queries = {'button[type="submit"]': submit, 'input[name="name"]': nameInput};
     ids['flz-room-demo-install'].disabled = true; // initialer Zustand laut Template
+    ids['flz-room-demo-cleanup'].disabled = true;
     const rendered = [];
     const firstStartRenders = [];
     class FirstStart
@@ -557,6 +558,7 @@ function baseContext(window, document)
     const shared = makeShared(calls, {
         'GET /api/admin/settings': {dashboardLayout: {cards: ['a']}},
         'POST /api/admin/demo-pack/install': {result: {rooms: 4, createdBookings: 12}},
+        'POST /api/admin/demo-pack/cleanup': {result: {rooms: ['Besprechungsraum Nord'], deletedUsers: 1, deletedGroups: 0, keptGroups: []}},
     });
     shared.ui.byId = id => ids[id] ?? null;
     const window = {
@@ -588,6 +590,17 @@ function baseContext(window, document)
         throw new Error(`Demo-Erfolgsmeldung falsch: ${demoNotice.textContent}`);
     if (demoConfirmation.checked) throw new Error('Demo-Checkbox wird nach Erfolg nicht zurückgesetzt.');
     if (calls.filter(call => call[0] === 'rooms').length < 2) throw new Error('Admin lädt die Räume nach der Demo-Installation nicht neu.');
+
+    const demoCleanupConfirmation = ids['flz-room-demo-cleanup-confirm'];
+    const demoCleanupButton = ids['flz-room-demo-cleanup'];
+    if (!demoCleanupButton.disabled) throw new Error('Demo-Cleanup-Button ist vor der Bestätigung nicht deaktiviert.');
+    demoCleanupConfirmation.checked = true;
+    await demoCleanupConfirmation.dispatch('change');
+    if (demoCleanupButton.disabled) throw new Error('Demo-Cleanup-Button wird nach Bestätigung nicht freigeschaltet.');
+    await demoCleanupButton.dispatch('click');
+    const cleanup = calls.find(call => call[0] === 'request' && call[1] === '/api/admin/demo-pack/cleanup' && call[2]?.method === 'POST' && call[2]?.body === '{"confirmed":true}');
+    if (!cleanup) throw new Error('Demo-Cleanup sendet keinen bestätigten POST.');
+    if (demoCleanupConfirmation.checked) throw new Error('Demo-Cleanup-Checkbox wird nach Erfolg nicht zurückgesetzt.');
 
     // Negativ: Klick ohne Bestätigung, Fehlerpfad, Ladefehler
     const calls2 = [];

@@ -1,6 +1,18 @@
 OC.L10N.register(
     "flzrooms",
     {
+  " Ich bestätige die Entfernung aller synthetischen Demodaten.":" Ich bestätige die Entfernung aller synthetischen Demodaten.",
+  "Raum-Demo-Pack entfernen":"Raum-Demo-Pack entfernen",
+  "Demogruppen entfernt.":"Demogruppen entfernt.",
+  "Demokonten und":"Demokonten und",
+  "Demo-Daten konnten nicht entfernt werden.":"Demo-Daten konnten nicht entfernt werden.",
+  "Demo-Daten konnten nicht installiert werden.":"Demo-Daten konnten nicht installiert werden.",
+  "Die Bereinigung muss ausdrücklich bestätigt werden.":"Die Bereinigung muss ausdrücklich bestätigt werden.",
+  "Die Installation muss ausdrücklich bestätigt werden.":"Die Installation muss ausdrücklich bestätigt werden.",
+  "Entfernt die Demo-Räume samt Beispielbuchungen und das synthetische Demokonto vollständig wieder.":"Entfernt die Demo-Räume samt Beispielbuchungen und das synthetische Demokonto vollständig wieder.",
+  "wurden als Demoräume entfernt.":"wurden als Demoräume entfernt.",
+  "Das Demo-Pack konnte nicht entfernt werden.":"Das Demo-Pack konnte nicht entfernt werden.",
+  "Demo-Pack wird entfernt …":"Demo-Pack wird entfernt …",
   "Raumbelegung und Buchung – DSGVO-konform, self-hosted auf Ihrem eigenen Nextcloud-Server.":"Raumbelegung und Buchung – DSGVO-konform, self-hosted auf Ihrem eigenen Nextcloud-Server.",
   " Ich bestätige die Installation synthetischer Demodaten.":" Ich bestätige die Installation synthetischer Demodaten.",
   "Adminlayout enthält unbekannte oder doppelte Karten.":"Adminlayout enthält unbekannte oder doppelte Karten.",
