@@ -186,6 +186,7 @@ OC.L10N.register(
   "Filzmann Software ein- oder ausklappen":"Filzmann Software ein- oder ausklappen",
   "Filzmann Software per Drag-and-drop verschieben":"Filzmann Software per Drag-and-drop verschieben",
   "Mehr erfahren":"Mehr erfahren",
-  "Offene Nextcloud-Apps, Dienstleistungen und Unterstützung über unsere Website.":"Offene Nextcloud-Apps, Dienstleistungen und Unterstützung über unsere Website."
+  "Offene Nextcloud-Apps, Dienstleistungen und Unterstützung über unsere Website.":"Offene Nextcloud-Apps, Dienstleistungen und Unterstützung über unsere Website.",
+  "Kollisionsfreie Raumbuchung und monatliche Raumbelegung für Nextcloud – serverseitige Berechtigungen, datensparsam.": "Kollisionsfreie Raumbuchung und monatliche Raumbelegung für Nextcloud – serverseitige Berechtigungen, datensparsam."
 },
 "nplurals=2; plural=(n != 1);");

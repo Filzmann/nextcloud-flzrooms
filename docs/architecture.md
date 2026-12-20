@@ -33,8 +33,15 @@ Paket-Lock und stellt seine Laufzeittypen ausschließlich unter
 LocalBase-Browserassets noch Dateien aus einem benachbarten
 Workspace-Repository.
 
-Der Raumkalender dient der Arbeit mit Buchungen. Die Verwaltungsoberfläche
-nutzt den nativen Nextcloud-Adminabschnitt `Filzmann Rooms`.
+Die ARIA-Tablist des App-Root wird von `shared.ui.Tabs` aus dem Browser-Paket
+0.7.0 (PHP-Runtime 0.9.3, siehe `js/shared/flz-shared.lock.json` /
+`vendor/flz-shared/flz-shared.lock.json`) betrieben: `templates/index.php` lädt `shared/tabs` an der bisherigen
+Position des Einstellungstab-Skripts, das verbleibende `js/settings-tabs.js`
+initiert ausschließlich `new shared.ui.Tabs({ root: document, hash: true })`
+und wählt per Location-Hash initial den Tab, dessen Panel das Hash-Ziel
+enthält (Vorrang vor dem serverseitig mit `aria-selected="true"` markierten
+Tab). Klick, ArrowLeft/ArrowRight/Home/End mit Fokus, `aria-selected`/`tabindex`
+und die Panel-Umschaltung bleiben damit unverändert.
 
 Die im technischen Nextcloud-Adminbereich weiterhin verwendete
 `OrganizationDashboard`-Komponente und deren Stylesheet sind nicht Teil
@@ -52,22 +59,24 @@ aufgelösten Gruppen und
 Mitgliedschaften. Standardmäßig erhalten alle Organigrammrollen außer
 `flz-AS` und `flz-ASN-*` Lese-, Eigenbuchungs- und Freititelrechte. Ein
 fehlender, deaktivierter, inkompatibler oder ungültiger Snapshot sowie eine
-ungültige Zuordnung sperren reguläre Zugriffe. LocalBase ist keine zweite
-Rollenquelle. Organisationskräfte verwalten
+ungültige Zuordnung sperren reguläre Zugriffe — dokumentierte Ausnahme
+(Entscheidung Simon, 29.11.2026, `docs/standalone-manifest.md` Abschnitt 5):
+Ohne gültigem Snapshot gewährt die native Nextcloud-App-Aktivierung
+(`IAppManager::isEnabledForUser`) serverseitig die Nutzungsrechte Lesen,
+eigene Buchungen verwalten und Freititel lesen; Raumverwaltung, Fremdeingriff,
+Rechtematrix, Retention und Admin-Vollzugriff bleiben fail-closed. LocalBase
+ist keine zweite Rollenquelle. Organisationskräfte verwalten
 ausschließlich eigene Buchungen, sofern ihnen nicht das getrennte,
 risikoskopgeschützte Fremdeingriffsrecht zugeordnet ist. Der höchstens 24
 Stunden freigegebene Adminpfad bleibt die ausdrücklich dokumentierte Ausnahme
 für die Verwaltung aller Buchungen.
 
 Raumstammdaten werden über einen eigenen Endpunkt ohne Buchungsdaten
-projiziert. Das fachliche API-Recht zur Raumverwaltung gilt für native
-Nextcloud-Administrationskonten und standardmäßig für das Sekretariat.
-Buchungsleserecht und fachlicher Admin-Vollzugriff werden separat geprüft.
-Die Verwaltungsoberfläche ist nativen Nextcloud-Administrationskonten
-vorbehalten. Rechtematrix, Retention und temporäre Freigaben einschließlich
-ihrer Historie setzen dort zusätzlich die bestehende
-Datenschutzberechtigung voraus. Die fachlichen API-Prüfungen gelten auch für
-Eingriffsaudits und Holds.
+projiziert. Native Nextcloud-Administrationskonten und standardmäßig das
+Sekretariat dürfen sie verwalten; daraus entsteht weder Buchungsleserecht noch
+fachlicher Admin-Vollzugriff. Datenschutzbeauftragte verwalten Rechtematrix,
+Eingriffsaudit, Retention und Holds sowie temporäre Adminfreigaben im getrennten
+App-Einstellungstab.
 
 Das Fremdeingriffsrecht ist eine app-lokale Berechtigung und keine
 Organigrammrolle. Standardmäßig ist es Sekretariat, (stellvertretenden)
@@ -99,11 +108,10 @@ Benachrichtigung lässt die Änderung bestehen und wird aus der Queue genau nach
 sofort gelöscht. Für dauerhaft fehlgeschlagene Zustellungen gilt standardmäßig
 eine Frist von 30 Tagen ab dauerhaftem Fehler, für das Eingriffsaudit ein
 Kalenderjahr ab Eingriff. Das Audit enthält weder Titel noch Zweck oder
-Eigentümer-UID. Die Fristen lassen sich als neue Revision ändern. Im
-Adminabschnitt ist dafür die zusätzliche Mitgliedschaft in
-`Datenschutzbeauftragte` erforderlich. Für Audits sind 30 bis 1095 ganze
-Tage oder ein bis drei Kalenderjahre möglich, für Fehlernachweise ein bis
-365 ganze Tage. Die aktuelle Revision gilt ausdrücklich auch für vorhandene Datensätze;
+Eigentümer-UID. Ausschließlich `Datenschutzbeauftragte` dürfen beide Fristen
+im app-lokalen Einstellungstab als neue Revision ändern: Audit 30 bis 1095
+ganze Tage oder ein bis drei Kalenderjahre, Fehlernachweis ein bis 365 ganze
+Tage. Die aktuelle Revision gilt ausdrücklich auch für vorhandene Datensätze;
 eine Verkürzung kann beim nächsten Joblauf eine frühere vollständige Löschung
 bewirken. Job, Vorschau und persönliche Auskunft beziehen diese Fristen aus
 derselben `RoomRetentionPolicyService`-Historie. Native Nextcloud-Schreibsperre

@@ -133,11 +133,30 @@ Dieser datensparsame Nachweisindex leitet sich aus den **bestehenden Tests, Harn
 - **Test:** `tests/js/settings-controls-smoke.mjs`
 - **Command:** `node tests/run-js.mjs`
 
+### Behauptung: l10n-JavaScript parsebar und konsistent
+**Nachweis:** `tests/run-js.mjs` führt `node --check` über alle `l10n/*.js` aus (Gate seit 2026-12-20); Parsefehler in en/en_GB/de/de_DE behoben. Inhaltliche Konsistenz JS/JSON wird durch die bestehenden Katalog-Sync-Tests geprüft.
+- **Command:** `node tests/run-js.mjs` (Exit 0)
+
+### Behauptung: Asset-Reference-Contract
+**Nachweis:** Jede in Templates/JS referenzierte Datei existiert; 37 Referenzen verifiziert.
+- **Test:** `tests/Ui/AssetReferenceContractTest.php`
+- **Command:** `php tests/run.php` (Exit 0)
+
+### Behauptung: Dokumentations-Links und Pfad-Hygiene
+**Nachweis:** `tests/check-markdown-links.sh` prüft Markdown-Links und meldet absolute Home-Verzeichnis-Pfade in öffentlichen Dateien.
+- **Command:** `bash tests/check-markdown-links.sh` (Exit 0)
+
+### Behauptung: Admin-Layout Backup/Restore
+**Nachweis:** Layout-Backup und -Restore bleiben bei Admin-Wechsel konsistent.
+- **Test:** `tests/Service/RoomAdminLayoutBackupRestoreTest.php`
+- **Command:** `php tests/run.php` (Exit 0)
+
 ## 5. Datum der Abnahme
 
-- **Letzter vollständiger Lauf:** 29. November 2026
+- **Letzter vollständiger Lauf:** 20. Dezember 2026
 - **PHP-Tests:** `php tests/run.php` Exit 0
-- **JS-Tests:** `node tests/run-js.mjs` Exit 0
+- **JS-Tests:** `node tests/run-js.mjs` Exit 0 (inkl. l10n `node --check`-Gate)
+- **Markdown-Linkcheck:** `bash tests/check-markdown-links.sh` Exit 0
 - **Schema-Validierung:** `xmllint --schema /tmp/info.xsd appinfo/info.xml` validates
 
 ## 6. Release-Prozess

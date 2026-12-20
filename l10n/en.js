@@ -178,6 +178,7 @@ OC.L10N.register(
     "Zieldatensatz wurde nicht gefunden." : "Target record was not found.",
     "Zielkonto ist keine aktuelle Nextcloud-Administration." : "Target account is not a current Nextcloud administration.",
     "Zugriff verweigert." : "Access denied.",
-    "Zweck ist erforderlich." : "Purpose is required."
+    "Zweck ist erforderlich." : "Purpose is required.",
+  "Kollisionsfreie Raumbuchung und monatliche Raumbelegung für Nextcloud – serverseitige Berechtigungen, datensparsam.": "Collision-free room booking and monthly room occupancy for Nextcloud – server-side permissions, data-minimal."
 },
 "nplurals=2; plural=(n != 1);");

@@ -17,7 +17,7 @@ use OCP\EventDispatcher\Event;
  */
 final class RoomBookingRequestEvent extends Event
 {
-    public const CONTRACT_VERSION = '1.0';
+    public const CONTRACT_VERSION = Contract::VERSION;
 
     private string $status = 'unanswered';
     private ?array $booking = null;

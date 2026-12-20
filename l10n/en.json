@@ -194,6 +194,7 @@
   "Raum-Demo-Pack entfernen": "Remove room demo pack",
   "Die Bereinigung synthetischer Demodaten erfordert eine ausdrückliche Bestätigung.": "Cleaning up synthetic demo data requires explicit confirmation.",
   "Demo-Pack wird entfernt …": "Removing demo pack …",
-  "Das Demo-Pack konnte nicht entfernt werden.": "The demo pack could not be removed."
+  "Das Demo-Pack konnte nicht entfernt werden.": "The demo pack could not be removed.",
+  "Kollisionsfreie Raumbuchung und monatliche Raumbelegung für Nextcloud – serverseitige Berechtigungen, datensparsam.": "Collision-free room booking and monthly room occupancy for Nextcloud – server-side permissions, data-minimal."
  }
 }

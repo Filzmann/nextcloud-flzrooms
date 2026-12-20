@@ -18,7 +18,7 @@ use OCP\EventDispatcher\Event;
  */
 final class RoomCatalogQueryEvent extends Event
 {
-    public const CONTRACT_VERSION = '1.0';
+    public const CONTRACT_VERSION = Contract::VERSION;
 
     /** @var list<array{id: int, name: string, sortOrder: int}>|null */
     private ?array $rooms = null;
