@@ -153,7 +153,7 @@ Dieser datensparsame Nachweisindex leitet sich aus den **bestehenden Tests, Harn
 
 ## 5. Datum der Abnahme
 
-- **Letzter vollständiger Lauf:** 20. Dezember 2026
+- **Letzter vollständiger Lauf:** 20. Dezember 2026 (Merge release/0.13.7, Commit 1332b20; Store-Release 0.13.7 live)
 - **PHP-Tests:** `php tests/run.php` Exit 0
 - **JS-Tests:** `node tests/run-js.mjs` Exit 0 (inkl. l10n `node --check`-Gate)
 - **Markdown-Linkcheck:** `bash tests/check-markdown-links.sh` Exit 0

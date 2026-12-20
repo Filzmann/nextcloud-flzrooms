@@ -1,6 +1,13 @@
 # Changelog
 
-## 0.13.7 (in Vorbereitung)
+## 0.13.7 (2026-12-20)
+
+- Store-Release 0.13.7 LIVE: Kandidat `nc35-rc20261220-01` aus Merge-Commit 31dbc77
+  gebaut (Gate exit 0, SHA-256 `d27d3c21…`), in DDEV signiert
+  (`flzrooms-store-nc35-rc20261220-01-signed.tar.gz`, SHA-256 `a676aca2…`, 184
+  unpräfixierte Hash-Einträge, sha512-Signatur verifiziert), GitHub-Release v0.13.7
+  mit signiertem Asset (HTTP 200), Store-Release-POST **HTTP 201** am 2026-12-20;
+  Store-Seite listet 0.13.7 (apps.json-CDN puffert bis zu 4 h).
 
 - Public Repository Readiness (2026-12-20): Englisches README als internationaler
   Einstieg mit verlinkter deutscher Fassung (`README.de.md`); CONTRIBUTING.md,
