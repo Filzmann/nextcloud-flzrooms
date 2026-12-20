@@ -47,7 +47,7 @@ Ergebniskennzeichnung: `[ ] erfolgreich` / `[ ] nicht erfolgreich` /
 | ID | Was wird geprüft? | Auszuführende Schritte | Erwartetes Ergebnis | Ergebnis | Warum/Beleg/Abweichung |
 |---|---|---|---|---|---|
 | D1 | Raumverwaltung | Räume anlegen, ordnen, ändern und mit Bestätigung löschen; als Nichtadmin wiederholen. | Nur Berechtigte verwalten Räume; Lösch- und CSRF-Schutz verhindern Nebenwirkungen. | [ ] erfolgreich [ ] nicht erfolgreich [ ] nicht geprüft | |
-| D2 | Optionale Provider | Betrieb ohne Filzmann Kalender und FlzPlaner im freigegebenen Testkontext prüfen; `flz_organization` getrennt deaktivieren. | Fehlende optionale Kalender-/Planer-Provider blockieren die manuelle Buchung nicht. Ohne `flz_organization` werden keine Feiertage behauptet und reguläre Rollenrechte bleiben fail-closed. | [ ] erfolgreich [ ] nicht erfolgreich [ ] nicht geprüft | |
+| D2 | Optionale Provider | Betrieb ohne Filzmann Kalender und FlzPlaner im freigegebenen Testkontext prüfen; `flz_organization` getrennt deaktivieren. | Fehlende optionale Kalender-/Planer-Provider blockieren die manuelle Buchung nicht. Ohne `flz_organization` werden keine Feiertage behauptet; der Standalone-Fallback gewährt app-aktivierten Nutzern Lese- und Eigenbuchungsrechte, während Fremdeingriff, Rechtematrix und Raumverwaltung (nur native Admins) fail-closed bleiben. | [ ] erfolgreich [ ] nicht erfolgreich [ ] nicht geprüft | |
 
 ## E. Bedienbarkeit, Fehler und temporärer Admin-Vollzugriff
 

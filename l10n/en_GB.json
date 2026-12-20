@@ -1,6 +1,6 @@
 {
  "translations": {
-  "Raumbelegung und Buchung – DSGVO-konform, self-hosted auf Ihrem eigenen Nextcloud-Server.": "Room occupancy and booking – GDPR-compliant, self-hosted on your own Nextcloud server.",
+  "Kollisionsfreie Raumbuchung und monatliche Raumbelegung für Nextcloud – serverseitige Berechtigungen, datensparsam.": "Collision-free room booking and monthly room occupancy for Nextcloud – server-side permissions, data-minimal.",
   " Ich bestätige die Installation synthetischer Demodaten.": " I confirm the installation of synthetic demo data.",
   "Adminlayout enthält unbekannte oder doppelte Karten.": "Admin layout contains unknown or duplicate cards.",
   "Adminlayout ist ungültig.": "Admin layout is invalid.",

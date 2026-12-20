@@ -1,6 +1,20 @@
 # Changelog
 
-## Unreleased
+## 0.13.7 (in Vorbereitung)
+
+- Public Repository Readiness (2026-12-20): Englisches README als internationaler
+  Einstieg mit verlinkter deutscher Fassung (`README.de.md`); CONTRIBUTING.md,
+  SECURITY.md und Issue-Templates ergänzt; `info.xml`-Store-Texte (de/en) auf
+  nachweisbare technische Eigenschaften umgestellt (keine pauschalen
+  DSGVO-/Rechtsversprechen); Standalone-Fallback-Dokumentation in AGENTS.md,
+  `docs/architecture.md`, `docs/manual-acceptance.md` und
+  `docs/standalone-manifest.md` synchronisiert; ROADMAP gekürzt. Neue Gates/Tests:
+  `tests/check-markdown-links.sh` (inkl. Scan auf absolute Home-Pfade),
+  `tests/Ui/AssetReferenceContractTest.php` (37 Asset-Referenzen),
+  `tests/Service/RoomAdminLayoutBackupRestoreTest.php`,
+  `tests/http-smoke-admin-access.sh`, l10n-`node --check`-Gate in
+  `tests/run-js.mjs`; l10n-JS-Parsefehler in en/en_GB/de/de_DE behoben.
+  Review (2026-12-20) mit Fixes abgeschlossen; PHP-/JS-Suiten und Linkcheck grün.
 
 - FR-02 Teil 4 (2026-12-20): Öffentlicher V1-Handshake vollständig — neue `lib/PublicApi/V1/Contract.php` (APP_ID/VERSION `1.0`/`supports()`), `ProductFamilyCapability` deklariert additiv `version = Contract::VERSION`; bestehende Vertragskonstanten (`CONTRACT_VERSION`) an `Contract::VERSION` gekoppelt. Test: `tests/Contract/ProductFamilyCapabilityV1ContractTest.php` (Handshake, Version im Payload, exakte V1-Schlüsselmenge); PHP-Suite grün.
 
@@ -21,6 +35,23 @@
   `node tests/run-js.mjs` grün, l10n-Kataloge (en/en_GB/de/de_DE) synchronisiert.
 
 - Store-Release 0.13.5 live (2026-12-08): Bump nötig, weil der Store 0.13.4 (seit 04.12.) nicht überschreibt (POST war HTTP 200). Kandidat `nc35-rc20261208-03` aus `ea8bace` signiert (SHA-256 `64f16b9e…5997`), GitHub-Release v0.13.5 + Store-POST HTTP 201; Store-Seite listet 0.13.5. ROOM-STORE-08 erledigt.
+
+## 0.13.6 (2026-12-20)
+
+- Store-Release 0.13.6 (signiertes Kandidatenarchiv, GitHub-Release v0.13.6,
+  publiziert 2026-12-20; Store-Seite listet 0.13.6). PATCH-Bump, keine breaking
+  changes (ADR 0005). Inhalt seit 0.13.5:
+- DC-01 Demo-Pack (27f643a, TDD): Admin-Install/Cleanup, `occ flzrooms:demo:seed` /
+  `flzrooms:demo:cleanup`, DPO-Event-Listener; Fix (9ed5b00): `IAppConfig::deleteKey`
+  statt nichtexistentem `deleteValue` im Demo-Cleanup.
+- CSV-Export (7d11ae8): Formel-Neutralisierung und leeres Escape-Zeichen (SEC-02/03)
+  in `lib/Service/BookingService.php`.
+- Handbuch/Screenshots (41caa97, 6693de5): ausführliche Handbücher mit Screenshots
+  synthetischer Demo-Daten, Admin-Teil inkl. Querverweisen.
+- JS-Coverage (8deaef7): `room-settings.js` Laufzeit-Verhalten abgedeckt;
+  `js/shared` aus Coverage ausgeschlossen.
+- Hinweis: Der 0.13.6-Bump-Commit (388c414) änderte nur `appinfo/info.xml`;
+  dieser CHANGELOG-Eintrag wurde 2026-12-20 retroaktiv ergänzt.
 
 ## 0.13.5 (2026-12-08)
 

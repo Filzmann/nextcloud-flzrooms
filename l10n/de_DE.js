@@ -13,7 +13,7 @@ OC.L10N.register(
   "wurden als Demoräume entfernt.":"wurden als Demoräume entfernt.",
   "Das Demo-Pack konnte nicht entfernt werden.":"Das Demo-Pack konnte nicht entfernt werden.",
   "Demo-Pack wird entfernt …":"Demo-Pack wird entfernt …",
-  "Raumbelegung und Buchung – DSGVO-konform, self-hosted auf Ihrem eigenen Nextcloud-Server.":"Raumbelegung und Buchung – DSGVO-konform, self-hosted auf Ihrem eigenen Nextcloud-Server.",
+  "Kollisionsfreie Raumbuchung und monatliche Raumbelegung für Nextcloud – serverseitige Berechtigungen, datensparsam.":"Kollisionsfreie Raumbuchung und monatliche Raumbelegung für Nextcloud – serverseitige Berechtigungen, datensparsam.",
   " Ich bestätige die Installation synthetischer Demodaten.":" Ich bestätige die Installation synthetischer Demodaten.",
   "Adminlayout enthält unbekannte oder doppelte Karten.":"Adminlayout enthält unbekannte oder doppelte Karten.",
   "Adminlayout ist ungültig.":"Adminlayout ist ungültig.",
@@ -151,5 +151,5 @@ OC.L10N.register(
   "Filzmann Software per Drag-and-drop verschieben":"Filzmann Software per Drag-and-drop verschieben",
   "Mehr erfahren":"Mehr erfahren",
   "Offene Nextcloud-Apps, Dienstleistungen und Unterstützung über unsere Website.":"Offene Nextcloud-Apps, Dienstleistungen und Unterstützung über unsere Website."
-}
+},
 "nplurals=2; plural=(n != 1);");

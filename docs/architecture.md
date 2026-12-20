@@ -34,7 +34,8 @@ LocalBase-Browserassets noch Dateien aus einem benachbarten
 Workspace-Repository.
 
 Die ARIA-Tablist des App-Root wird von `shared.ui.Tabs` aus dem Browser-Paket
-0.4.0 betrieben: `templates/index.php` lädt `shared/tabs` an der bisherigen
+0.7.0 (PHP-Runtime 0.9.3, siehe `js/shared/flz-shared.lock.json` /
+`vendor/flz-shared/flz-shared.lock.json`) betrieben: `templates/index.php` lädt `shared/tabs` an der bisherigen
 Position des Einstellungstab-Skripts, das verbleibende `js/settings-tabs.js`
 initiert ausschließlich `new shared.ui.Tabs({ root: document, hash: true })`
 und wählt per Location-Hash initial den Tab, dessen Panel das Hash-Ziel
@@ -58,8 +59,13 @@ aufgelösten Gruppen und
 Mitgliedschaften. Standardmäßig erhalten alle Organigrammrollen außer
 `flz-AS` und `flz-ASN-*` Lese-, Eigenbuchungs- und Freititelrechte. Ein
 fehlender, deaktivierter, inkompatibler oder ungültiger Snapshot sowie eine
-ungültige Zuordnung sperren reguläre Zugriffe. LocalBase ist keine zweite
-Rollenquelle. Organisationskräfte verwalten
+ungültige Zuordnung sperren reguläre Zugriffe — dokumentierte Ausnahme
+(Entscheidung Simon, 29.11.2026, `docs/standalone-manifest.md` Abschnitt 5):
+Ohne gültigem Snapshot gewährt die native Nextcloud-App-Aktivierung
+(`IAppManager::isEnabledForUser`) serverseitig die Nutzungsrechte Lesen,
+eigene Buchungen verwalten und Freititel lesen; Raumverwaltung, Fremdeingriff,
+Rechtematrix, Retention und Admin-Vollzugriff bleiben fail-closed. LocalBase
+ist keine zweite Rollenquelle. Organisationskräfte verwalten
 ausschließlich eigene Buchungen, sofern ihnen nicht das getrennte,
 risikoskopgeschützte Fremdeingriffsrecht zugeordnet ist. Der höchstens 24
 Stunden freigegebene Adminpfad bleibt die ausdrücklich dokumentierte Ausnahme
