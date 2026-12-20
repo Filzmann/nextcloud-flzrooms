@@ -1,44 +1,44 @@
 .flz-room-app {
-    box-sizing: border-box;
-    width: 100%;
-    height: 100%;
-    min-height: 0;
     max-width: 100%;
     display: flex;
     flex-direction: column;
-    overflow-y: auto;
-    overflow-x: hidden;
     padding: 16px 20px 80px;
-    background: var(--color-main-background);
 }
 
 .flz-room-admin { width:100%; max-width:none; box-sizing:border-box; }
 .flz-room-admin [hidden] { display:none !important; }
 .flz-room-admin .orgs-dashboard-grid { max-width:none; }
 .flz-room-admin .orgs-dashboard-widget { min-width:0; }
-.flz-room-admin #flz-room-retention-form { display:grid; gap:12px; }
-.flz-room-admin #flz-room-retention-form label { display:grid; gap:4px; }
+.flz-room-admin #flz-room-retention-policy-form
+{
+    display: grid;
+    gap: 12px;
+}
+.flz-room-admin #flz-room-permission-settings-form
+{
+    min-width: 0;
+}
 .flz-room-admin :is(button,input,select):focus-visible { outline:2px solid var(--color-primary-element); outline-offset:2px; }
 
-.flz-room-app [hidden] { display: none !important; }
-.flz-room-header,.flz-room-month-navigation,.flz-room-tabs,.flz-room-room-form,.flz-room-time-row,.flz-room-dialog header,.flz-room-dialog footer { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+.flz-room-header,.flz-room-month-navigation,.flz-room-room-form,.flz-room-time-row,.flz-room-dialog header,.flz-room-dialog footer { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
 .flz-room-header { position:sticky; top:0; z-index:5; flex:0 0 auto; justify-content:space-between; align-items:flex-end; margin-bottom:10px; background:var(--color-main-background); }
 .flz-room-header h1,.flz-room-header p { margin:0; }
 .flz-room-header p { color:var(--color-text-maxcontrast); }
 .flz-room-month-navigation label,.flz-room-room-form label,.flz-room-dialog label { display:grid; gap:4px; font-weight:600; }
-.flz-room-tabs { margin-bottom:12px; border-bottom:1px solid var(--color-border); }
-.flz-room-tabs button { margin:0; border-radius:var(--border-radius) var(--border-radius) 0 0; }
-.flz-room-tabs button[aria-selected="true"] { background:var(--color-primary-element-light); font-weight:700; }
-.flz-room-tabs button:focus-visible { outline:2px solid var(--color-primary-element); outline-offset:2px; }
-.flz-room-settings-view { min-width:0; min-height:0; flex:0 0 auto; }
-.flz-room-settings-view > .flz-room-admin-access { max-height:none; }
-.flz-room-settings-view select[multiple] { min-width:min(100%,32rem); min-height:14rem; }
+#flz-room-rooms-content > .flz-room-admin-access
+{
+    max-height: none;
+    margin-top: 12px;
+}
 .flz-room-notice { margin:8px 0; padding:8px 10px; border:1px solid var(--color-border); border-radius:var(--border-radius); }
 .flz-room-notice.is-error { border-color:var(--color-error); }
 .flz-room-notice.is-success { border-color:var(--color-success); }
 .flz-room-notice.is-warning { border-color:var(--color-warning); }
 .flz-room-admin-access { flex:0 1 auto; max-height:45vh; margin:0 0 12px; padding:12px; overflow:auto; border:1px solid var(--color-border); border-radius:var(--border-radius-large); }
-.flz-room-admin-access h2 { margin-top:0; }
+.flz-room-admin-access :is(h3, h4)
+{
+    margin-top: 0;
+}
 .flz-room-admin-access form { display:flex; align-items:end; gap:10px; flex-wrap:wrap; }
 .flz-room-admin-access form label { display:grid; gap:4px; font-weight:600; }
 .flz-room-admin-access .flz-room-table-wrap { max-height:240px; margin-top:8px; }
@@ -46,10 +46,19 @@
 .flz-room-admin-access th,.flz-room-admin-access td { padding:5px; border:1px solid var(--color-border); text-align:left; vertical-align:top; }
 .flz-room-admin-access :is(button,input,select,a):focus-visible { outline:2px solid var(--color-primary-element); outline-offset:2px; }
 #flz-room-calendar-view { min-width:0; min-height:0; display:flex; flex:0 0 auto; flex-direction:column; gap:10px; overflow:visible; }
-.flz-room-table-wrap { min-width:0; min-height:0; max-width:100%; flex:0 0 auto; overflow-x:auto; overflow-y:visible; overscroll-behavior:contain; }
-.flz-room-calendar,.flz-room-room-table { width:max-content; min-width:100%; border-collapse:collapse; table-layout:auto; }
+.flz-room-table-wrap
+{
+    min-width: 0;
+    min-height: 0;
+    max-width: 100%;
+    flex: 0 0 auto;
+    overflow-y: visible;
+    /* Vertikale Mausradbewegungen am Tabellenrand an die Seite weitergeben. */
+    overscroll-behavior-x: contain;
+}
+.flz-room-calendar,.flz-room-room-table { width:max-content; min-width:100%; table-layout:auto; }
 .flz-room-calendar caption,.flz-room-room-table caption { text-align:left; padding:6px 0; color:var(--color-text-maxcontrast); }
-.flz-room-calendar th,.flz-room-calendar td,.flz-room-room-table th,.flz-room-room-table td { border:1px solid var(--color-border); padding:5px; vertical-align:top; text-align:left; }
+.flz-room-calendar th,.flz-room-calendar td,.flz-room-room-table th,.flz-room-room-table td { padding:5px; }
 .flz-room-calendar thead th { position:sticky; top:0; z-index:2; min-width:150px; background:var(--color-main-background); }
 .flz-room-calendar thead th:first-child { min-width:120px; }
 .flz-room-calendar tbody th { white-space:nowrap; background:var(--color-main-background); }
@@ -67,8 +76,9 @@
 .flz-room-booking-title { font-weight:600; }
 .flz-room-booking small { color:var(--color-text-maxcontrast); }
 .flz-room-booking-actions { position:absolute; top:2px; right:2px; display:grid; gap:1px; }
-.flz-room-icon-button { display:inline-grid; place-items:center; width:26px; min-width:26px; height:26px; min-height:26px; padding:0; border-radius:50%; font-size:18px; line-height:1; }
-.flz-room-icon-button:focus-visible { outline:2px solid var(--color-primary-element); outline-offset:2px; }
+/* Basis (align/justify/cursor, focus-visible outline, danger-Farbe) kommt aus flz-icon-btn
+   (flz_shared browser 0.7.0); hier nur app-spezifische Overrides. */
+.flz-icon-btn.flz-room-icon-button { display:inline-grid; place-items:center; width:26px; min-width:26px; height:26px; min-height:26px; border-radius:50%; font-size:18px; line-height:1; }
 .flz-room-app :is(button,input,select):focus-visible { outline:2px solid var(--color-primary-element); outline-offset:2px; }
 .flz-room-add { flex:0 0 auto; }
 .flz-room-room-form { margin-top:16px; padding:12px; border:1px solid var(--color-border); border-radius:var(--border-radius-large); }

@@ -24,7 +24,7 @@ Ergebniskennzeichnung: `[ ] erfolgreich` / `[ ] nicht erfolgreich` /
 |---|---|---|---|---|---|
 | A1 | Standalone und Suite-Einstieg | Mit deaktivierter und aktivierter OrgSuite öffnen. | Der vorgesehene Einstieg ist ohne Doppelnavigation nutzbar. | [ ] erfolgreich [ ] nicht erfolgreich [ ] nicht geprüft | |
 | A2 | Monatsansicht und Zeitachse | Monate wechseln, Räume und parallele Buchungen ansehen. | Daten bleiben eindeutig, vollständig und in der fachlichen Zeitzone dargestellt. | [ ] erfolgreich [ ] nicht erfolgreich [ ] nicht geprüft | |
-| A3 | Wochenenden, Feiertage und Viewport | Bei kleinem Viewport scrollen und Feiertage prüfen. | App-Root scrollt vertikal; nur die Matrix scrollt horizontal, Fokus und Inhalte bleiben erreichbar. | [ ] erfolgreich [ ] nicht erfolgreich [ ] nicht geprüft | |
+| A3 | Wochenenden, Feiertage und Viewport | Bei kleinem Viewport und mehreren Räumen den Zeiger auf die Monatsmatrix setzen und mit dem Mausrad nach unten und oben scrollen. Die Matrix horizontal verschieben und Feiertage prüfen. | Das Mausrad scrollt die App vertikal. Beim horizontalen Scrollen verschiebt sich nur die Matrix. Fokus und Inhalte bleiben erreichbar. Wochenenden und Feiertage sind erkennbar. | [ ] erfolgreich [ ] nicht erfolgreich [ ] nicht geprüft | |
 | A4 | Persönliche Zeitzone | Dasselbe synthetische Objekt mit abweichender persönlicher Zeitzone öffnen. | Fachliche Wandzeit, Tageszuordnung und Bearbeitungsdialog bleiben konsistent. | [ ] erfolgreich [ ] nicht erfolgreich [ ] nicht geprüft | |
 
 ## B. Eigene Buchungen
@@ -46,7 +46,7 @@ Ergebniskennzeichnung: `[ ] erfolgreich` / `[ ] nicht erfolgreich` /
 
 | ID | Was wird geprüft? | Auszuführende Schritte | Erwartetes Ergebnis | Ergebnis | Warum/Beleg/Abweichung |
 |---|---|---|---|---|---|
-| D1 | Raumverwaltung | Räume anlegen, ordnen, ändern und mit Bestätigung löschen; als Nichtadmin wiederholen. | Nur Berechtigte verwalten Räume; Lösch- und CSRF-Schutz verhindern Nebenwirkungen. | [ ] erfolgreich [ ] nicht erfolgreich [ ] nicht geprüft | |
+| D1 | Raumverwaltung | Als nativer Admin unter **Administration → Filzmann Rooms** Räume anlegen, ordnen, ändern und mit Bestätigung löschen. Den Adminabschnitt als Nichtadmin aufrufen und unberechtigte API-Anfragen separat prüfen. | Nur native Admins gelangen in den Abschnitt. API-Berechtigung, Löschbestätigung und CSRF-Schutz verhindern unerlaubte Änderungen. | [ ] erfolgreich [ ] nicht erfolgreich [ ] nicht geprüft | |
 | D2 | Optionale Provider | Betrieb ohne Filzmann Kalender und FlzPlaner im freigegebenen Testkontext prüfen; `flz_organization` getrennt deaktivieren. | Fehlende optionale Kalender-/Planer-Provider blockieren die manuelle Buchung nicht. Ohne `flz_organization` werden keine Feiertage behauptet und reguläre Rollenrechte bleiben fail-closed. | [ ] erfolgreich [ ] nicht erfolgreich [ ] nicht geprüft | |
 
 ## E. Bedienbarkeit, Fehler und temporärer Admin-Vollzugriff
@@ -55,9 +55,9 @@ Ergebniskennzeichnung: `[ ] erfolgreich` / `[ ] nicht erfolgreich` /
 |---|---|---|---|---|---|
 | E1 | Tastatur und Fehler | Dialoge per Tastatur bedienen, Escape, Fokuswechsel und Validierungsfehler prüfen. | Fokus ist sichtbar, Escape schließt Dialoge ohne Falle und Fehler sind verständlich im Bedienkontext sichtbar. | [ ] erfolgreich [ ] nicht erfolgreich [ ] nicht geprüft | |
 | E2 | Datenminimierung | Oberfläche, Antwortdaten, Logs und Belege kontrollieren. | Keine unnötigen personenbezogenen Daten, Geheimnisse oder internen Pfade werden offengelegt. | [ ] erfolgreich [ ] nicht erfolgreich [ ] nicht geprüft | |
-| E3 | Adminfreigabe | DPO, nativen Admin, kombiniertes und gewöhnliches Konto sowie ungültige Ziele, CSRF, Ablauf und Widerruf prüfen. | Nur die DPO-Rolle steuert die zeitlich begrenzte Freigabe; unzulässige Fälle bleiben ohne Historien- oder Rechteänderung. | [ ] erfolgreich [ ] nicht erfolgreich [ ] nicht geprüft | |
-| E4 | Einstellungen und Rechtematrix | Tabs vollständig per Tastatur bedienen; als DPO einzelne Rechte Organigrammrollen zuordnen; einen unbekannten Rollenschlüssel, eine unvollständige Matrix sowie einen fehlenden oder deaktivierten `flz_organization`-V1-Snapshot per direktem Request prüfen. | Der Raumkalender bleibt frei von administrativen Formularen. Nur vorhandene semantische Organigrammrollen sind je Einzelrecht auswähl- und speicherbar; AS/ASN bleiben ausgeschlossen, Manipulation und Providerfehler ohne Rechte- oder Konfigurationsänderung. | [ ] erfolgreich [ ] nicht erfolgreich [ ] nicht geprüft | |
-| E5 | Raumverwaltung ohne Buchungszugriff | Mit Sekretariatsrolle und mit nativem Admin ohne temporäre Vollzugriffsfreigabe den Einstellungstab beziehungsweise Adminabschnitt öffnen, Räume lesen und ändern sowie Monats- und Fremdbuchungszugriff prüfen. | Raumstammdaten sind verwaltbar; die Raumlistenantwort enthält keine Buchungen und weder Sekretariat noch nativer Admin erhalten allein dadurch Fremdbuchungs- oder Admin-Vollzugriff. | [ ] erfolgreich [ ] nicht erfolgreich [ ] nicht geprüft | |
+| E3 | Adminfreigabe | Mit nativem Admin, Datenschutzbeauftragten ohne Adminstatus, einem Konto mit beiden Rollen und einem gewöhnlichen Konto den Adminabschnitt und die Freigabesteuerung prüfen. Ungültige Ziele, CSRF, Ablauf und Widerruf prüfen. | Das Freigabeformular und die Historie sind im Adminabschnitt nur mit beiden Rollen sichtbar. Fachliche API-Prüfungen gelten weiterhin. Unzulässige Anfragen bleiben ohne Historien- oder Rechteänderung. | [ ] erfolgreich [ ] nicht erfolgreich [ ] nicht geprüft | |
+| E4 | Einstellungen und Rechtematrix | Raumkalender und Adminabschnitt per Tastatur bedienen. Mit einem nativen Admin, der zugleich Datenschutzbeauftragter ist, Einzelrechte Organigrammrollen zuordnen und die Aufbewahrungsprüfung öffnen. Einen unbekannten Rollenschlüssel, eine unvollständige Matrix sowie einen fehlenden oder deaktivierten `flz_organization`-V1-Snapshot per direktem Request prüfen. | Der Raumkalender bleibt frei von Verwaltungsformularen. Im Adminabschnitt setzt die Anzeige von Matrix und Aufbewahrungsprüfung die Datenschutzberechtigung voraus. Nur vorhandene semantische Organigrammrollen sind je Einzelrecht auswähl- und speicherbar. AS/ASN bleiben ausgeschlossen. Manipulation und Providerfehler lassen Rechte und Konfiguration unverändert. | [ ] erfolgreich [ ] nicht erfolgreich [ ] nicht geprüft | |
+| E5 | Raumverwaltung ohne Buchungszugriff | Als nativer Admin ohne temporäre Vollzugriffsfreigabe im Adminabschnitt Räume lesen und ändern. Mit der Sekretariatsrolle den direkten Zugriff auf den Abschnitt und die bisherigen berechtigten Raum-API-Aufrufe prüfen. Die Buchungsrechte beider Rollen separat prüfen. | Nur das native Administrationskonto erreicht den Adminabschnitt. Die berechtigten API-Aufrufe bleiben möglich, die Raumlistenantwort enthält ausschließlich Raumstammdaten. Raumverwaltung allein vermittelt weder Fremdbuchungszugriff noch fachlichen Vollzugriff. | [ ] erfolgreich [ ] nicht erfolgreich [ ] nicht geprüft | |
 
 ## F. Früherer lokaler DDEV-Teilstand
 
@@ -179,3 +179,17 @@ projektspezifischen Statusbegriffe dieses Formulars haben Vorrang.
 ## Staging-Pass 2026-12-08 (DDEV nextcloud-dev, NC 35.0.3.2, nach `occ upgrade`)
 
 - http-smoke OK (admin); integration-background-job-lifecycle rc=0. Version 0.13.5 nach Upgrade in DDEV aktiv.
+
+## DDEV-Abnahmelauf 2026-12-19 (maschinell prüfbarer Anteil)
+
+Maschinell geprüft in diesem Lauf (DDEV `nextcloud-dev`, Nextcloud 35.0.3.2, `occ status`: maintenance false, needsDbUpgrade false):
+
+- App ist enabled (`occ config:app:get flzrooms enabled` = yes).
+- PHP-Suite `php tests/run.php`: OK. JS-Suite `node tests/run-js.mjs`: OK.
+- Browser (headless Chrome, synthetischer Account `brwcheck`): `GET /index.php/apps/flzrooms/` → HTTP 200, App-Root vorhanden; keine JS-Konsolenfehler außer den umgebungsbedingten Theming-Favicon-500ern (appdata-Theming in DDEV nicht schreibbar) und fachlich erwarteten 403s (fehlende Berechtigung des synthetischen Accounts).
+
+- Keine app-spezifischen DDEV-Smoke-Skripte vorhanden; Abdeckung über PHP-/JS-Suiten und Browser-Pass.
+
+In diesem Lauf behobene Befunde (separate Commits, lokal): showModal-Guard gegen InvalidStateError bei bereits offenem Dialog (flz_akut, flz_kapazitaet, brsprechstundenbuch, flzcalendar, flzrecruitment, flzroom); orgsuite-Katalog-Test; flz_prognose-Template-Parsefehler; flz_kapazitaet-Locale; flz_akut-CSS-Reihenfolge.
+
+Manuelle Browser-Feinschritte (Tastatur/Fokus im Detail, reale Smartphone-Ansicht) bleiben außerhalb dieses Laufs und sind — soweit nicht oben als bestanden belegt — als „nicht geprüft“ zu werten.

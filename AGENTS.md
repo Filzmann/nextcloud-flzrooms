@@ -98,7 +98,13 @@ Die priorisierte Produktplanung und offene Entscheidungen stehen in `ROADMAP.md`
   getrennten Kategorie-B-Schritt unverändert.
 - QueryBuilder-Parameter werden gebunden. Keine SQL-Fragmente aus Requests.
 - Der App-Root erfuellt den Nextcloud-Scrollvertrag; nur die Monatsmatrix scrollt horizontal.
-- Die Raumverwaltung betrifft ausschließlich den Filzmann Rooms. Native Nextcloud-Administrationskonten erreichen sie im eigenen Adminabschnitt `Filzmann Rooms`; nichtadministrative berechtigte Rollen erreichen sie im semantisch getrennten App-Tab `Einstellungen`. Der Raumkalender enthält nur fachliche Buchungsfunktionen. Rechtematrix, Retention, Holds und temporäre Freigaben liegen ebenfalls im nur für die jeweils berechtigte Rolle sichtbaren Einstellungstab und bleiben serverseitig geschützt.
+- Die Verwaltungsoberfläche liegt unter Nextcloud-Administration → `Filzmann Rooms`
+  und ist ausschließlich für native Nextcloud-Administrationskonten erreichbar.
+  Für Rechtematrix, Retention und temporäre Freigaben einschließlich Historie
+  ist zusätzlich die jeweilige serverseitig geprüfte Datenschutzberechtigung
+  erforderlich. Raumverwaltung, Eingriffsaudits und Holds behalten ihre
+  fachlichen API-Berechtigungen. Der Raumkalender enthält die
+  Buchungsfunktionen und kann auf eine fehlende Adminfreigabe hinweisen.
 
 ## Gemeinsame Suite-Navigation
 
@@ -172,6 +178,9 @@ keinen bereits betriebenen Bestand mit zu erhaltendem Upgradepfad. STAGING
 ist eine wegwerfbare Entwicklungs- und Integrationsumgebung und darf im
 konkret beauftragten Reinstall vollständig neu aufgebaut werden. Wenige
 externe Testnutzer ändern diese Einordnung nicht.
+Klarstellung (2026-12-19): „Kein PROD" bezieht sich auf die Entwicklungsphase
+dieses Workspaces. Davon unberührt sind freigegebene Store-Apps, die gemäß
+ADR 0005 Production sind und produktive Instanzen betreiben.
 
 Vor einer Datenmigration, Legacy-Unterstützung, Compatibility Layer,
 Deprecated API, Dual-Read/Dual-Write, einem Altschema-Fallback, Übergangsformat

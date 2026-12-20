@@ -14,6 +14,7 @@ return ['routes' => [
     ['name' => 'api#updateRoom', 'url' => '/api/rooms/{id}', 'verb' => 'PUT'],
     ['name' => 'api#deleteRoom', 'url' => '/api/rooms/{id}', 'verb' => 'DELETE'],
     ['name' => 'demo_admin#install', 'url' => '/api/admin/demo-pack/install', 'verb' => 'POST'],
+    ['name' => 'demo_admin#cleanup', 'url' => '/api/admin/demo-pack/cleanup', 'verb' => 'POST'],
     ['name' => 'retention_admin#settings', 'url' => '/api/admin/settings', 'verb' => 'GET'],
     ['name' => 'retention_admin#policy', 'url' => '/api/privacy/retention-policy', 'verb' => 'GET'],
     ['name' => 'retention_admin#savePolicy', 'url' => '/api/privacy/retention-policy', 'verb' => 'PUT'],

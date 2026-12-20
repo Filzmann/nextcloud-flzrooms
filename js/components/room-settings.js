@@ -2,6 +2,8 @@
     'use strict';
     const translate = typeof t === 'function' ? t : (_app, text, params) => Object.entries(params || {}).reduce((s, [k, v]) => s.split('{' + k + '}').join(String(v)), text)
 
+    // Kanonische Aktions-Icons (shared.components.icons): Kernklasse "icon icon-<name>".
+    const canonicalIcons = { '✓': 'checkmark', '✎': 'rename', '×': 'delete', '+': 'add', 'ℹ': 'info' };
 
     /** Zweck: Rendert die administrative Raumtabelle und übergibt Änderungen an den Raumworkflow. */
     class RoomSettings {
@@ -36,7 +38,7 @@
             save.addEventListener('click', () => {
                 void this.onUpdate(room.id, this.payload(name.value, description.value, order.value));
             });
-            const remove = this.button('×', translate('flzrooms', 'Raum samt Buchungen löschen'));
+            const remove = this.button('×', translate('flzrooms', 'Raum samt Buchungen löschen'), { danger: true });
             remove.addEventListener('click', () => { void this.onRemove(room); });
             actions.append(save, remove);
             row.append(actions);
@@ -52,15 +54,20 @@
             return input;
         }
 
-        button(icon, label) {
+        button(icon, label, options = {}) {
             const button = document.createElement('button');
             button.type = 'button';
-            button.className = 'flz-room-icon-button';
+            button.className = 'flz-icon-btn flz-room-icon-button' + (options.danger ? ' flz-icon-btn--danger' : '');
             button.title = label;
             button.setAttribute('aria-label', label);
+            const canonical = canonicalIcons[icon] || '';
             const symbol = document.createElement('span');
             symbol.setAttribute('aria-hidden', 'true');
-            symbol.textContent = icon;
+            if (canonical) {
+                symbol.className = `icon icon-${canonical}`;
+            } else {
+                symbol.textContent = icon;
+            }
             button.append(symbol);
             return button;
         }

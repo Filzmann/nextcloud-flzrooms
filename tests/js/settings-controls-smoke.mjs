@@ -2,38 +2,8 @@ import {readFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {runInNewContext} from 'node:vm';
 
-const bundleTabsPath=fileURLToPath(new URL('../../js/shared/tabs.js',import.meta.url));
-const tabsPath=fileURLToPath(new URL('../../js/settings-tabs.js',import.meta.url));
 const permissionsPath=fileURLToPath(new URL('../../js/permission-settings.js',import.meta.url));
-const bundleTabsSource=readFileSync(bundleTabsPath,'utf8');
-const tabsSource=readFileSync(tabsPath,'utf8');
 const permissionsSource=readFileSync(permissionsPath,'utf8');
-
-const element=(attributes={})=>({attributes:new Map(Object.entries(attributes)),listeners:{},dataset:{},hidden:false,focused:false,disabled:false,
-    setAttribute(name,value){this.attributes.set(name,String(value));},getAttribute(name){return this.attributes.get(name)??null;},
-    addEventListener(name,listener){(this.listeners[name]=this.listeners[name]||[]).push(listener);},focus(){this.focused=true;},
-});
-const calendarTab=element({'aria-controls':'calendar','aria-selected':'true'});
-const settingsTab=element({'aria-controls':'settings','aria-selected':'false'});
-const calendarPanel=element();
-const settingsPanel=element();
-const settingsTarget=element();
-calendarPanel.contains=()=>false;
-settingsPanel.contains=node=>node===settingsTarget;
-const tabDocument={
-    querySelectorAll:selector=>selector==='[role="tablist"] [role="tab"]'?[calendarTab,settingsTab]:[],
-    getElementById:id=>({calendar:calendarPanel,settings:settingsPanel,'flz-room-full-access':settingsTarget}[id]??null),
-};
-const tabsContext={window:{location:{hash:'#flz-room-full-access'}},document:tabDocument};
-runInNewContext(bundleTabsSource,tabsContext,{filename:bundleTabsPath});
-if(typeof tabsContext.window.OCA?.FlzRooms?.Shared?.ui?.Tabs!=='function')throw new Error('Das gebündelte flz_shared-Tabs stellt shared.ui.Tabs nicht bereit.');
-runInNewContext(tabsSource,tabsContext,{filename:tabsPath});
-if(settingsTab.getAttribute('aria-selected')!=='true'||settingsTab.getAttribute('tabindex')!=='0'||calendarTab.getAttribute('tabindex')!=='-1'||settingsPanel.hidden||!calendarPanel.hidden)throw new Error('Ein direkter Einstellungslink aktiviert den zugehörigen Tab nicht.');
-let prevented=false;
-settingsTab.listeners.keydown[0]({key:'ArrowLeft',preventDefault:()=>{prevented=true;}});
-if(!prevented||calendarTab.getAttribute('aria-selected')!=='true'||calendarTab.getAttribute('tabindex')!=='0'||!calendarTab.focused||settingsPanel.hidden!==true)throw new Error('Einstellungstab ist nicht mit der Tastatur umschaltbar.');
-settingsTab.listeners.click[0]();
-if(settingsTab.getAttribute('aria-selected')!=='true'||!calendarPanel.hidden||settingsPanel.hidden)throw new Error('Ein Klick aktiviert nicht den angeklickten Tab.');
 
 const submit={disabled:false};
 const matrixBody={children:[],replaceChildren(){this.children=[];},append(node){this.children.push(node);}};

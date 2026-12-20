@@ -40,7 +40,7 @@ const context = vm.createContext({
     String,
     window,
 });
-for (const file of ['api-client.js', 'l10n.js', 'model.js', 'overlay.js', 'pdfjs-loader.js', 'repository.js', 'tabs.js', 'ui.js']) {
+for (const file of ['api-client.js', 'app-shell.js', 'components.js', 'l10n.js', 'model.js', 'overlay.js', 'pdfjs-loader.js', 'repository.js', 'tabs.js', 'ui.js']) {
     const sourcePath = fileURLToPath(new URL(file, bundleRoot));
     vm.runInContext(readFileSync(sourcePath, 'utf8'), context, { filename: sourcePath });
 }
@@ -59,6 +59,9 @@ if (!shared?.api?.ApiClient || !shared?.models?.Model || !shared?.repositories?.
 }
 if ('LocalBase' in window) {
     throw new Error('Das app-lokale Browser-Bundle erzeugt ein window.LocalBase-Global.');
+}
+if (typeof shared?.appShell?.inject !== 'function' || !shared.appShell.css.includes('.flz-app-shell{') || !shared.appShell.css.includes('.flz-tabs{')) {
+    throw new Error('Das gebündelte app-shell-Modul (flz-app-shell/flz-tabs Basis-CSS) fehlt im Bundle.');
 }
 if (typeof shared?.l10n?.t !== 'function' || shared.l10n.t('Hallo {name}', { name: 'Welt' }) !== 'Hallo Welt') {
     throw new Error('Das gebündelte l10n-Modul (Paket 0.4.0) übersetzt nicht korrekt.');

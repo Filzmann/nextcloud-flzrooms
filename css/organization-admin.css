@@ -2,7 +2,7 @@
 .orgs-admin { width: 100%; max-width: none; box-sizing: border-box; }
 .orgs-admin [hidden] { display: none !important; }
 .orgs-admin > p { max-width: 70rem; }
-.orgs-panel { width: 100%; max-width: none; box-sizing: border-box; margin: 18px 0; padding: 14px; border: 1px solid var(--color-border); border-radius: var(--border-radius-large); background: var(--color-main-background); }
+.orgs-panel { width: 100%; max-width: none; box-sizing: border-box; margin: 18px 0; padding: 14px; border-radius: var(--border-radius-large); }
 .orgs-panel > p { max-width: 80rem; }
 .flz-room-first-start-body > p { max-width: 80rem; }
 .flz-room-first-start-body ol { display: grid; gap: 8px; max-width: 80rem; margin: 0; padding-left: 1.4em; }

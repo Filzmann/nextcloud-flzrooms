@@ -6,7 +6,7 @@ $root = dirname(__DIR__);
 $bundleRoot = $root . '/js/shared';
 $violations = [];
 
-foreach (['api-client.js', 'l10n.js', 'model.js', 'overlay.js', 'pdfjs-loader.js', 'repository.js', 'tabs.js', 'ui.js', 'LICENSE', 'flz-shared.lock.json'] as $asset) {
+foreach (['api-client.js', 'app-shell.js', 'components.js', 'l10n.js', 'model.js', 'overlay.js', 'pdfjs-loader.js', 'repository.js', 'tabs.js', 'ui.js', 'LICENSE', 'flz-shared.lock.json'] as $asset) {
     if (!is_file($bundleRoot . '/' . $asset)) {
         $violations[] = 'js/shared/' . $asset . ': app-lokales Kategorie-A-Artefakt fehlt';
     }
@@ -15,13 +15,16 @@ foreach (['api-client.js', 'l10n.js', 'model.js', 'overlay.js', 'pdfjs-loader.js
 $lockPath = $bundleRoot . '/flz-shared.lock.json';
 if (is_file($lockPath)) {
     $lock = json_decode((string)file_get_contents($lockPath), true, flags: JSON_THROW_ON_ERROR);
+    // Kanonische Quelle für Name, Version und Digest des Browser-Pakets ist der gebündelte Vendor-Lock.
+    $vendorLock = json_decode((string)file_get_contents($root . '/vendor/flz-shared/flz-shared.lock.json'), true, flags: JSON_THROW_ON_ERROR);
     if (($lock['schema'] ?? null) !== 1
         || ($lock['component'] ?? null) !== 'browser'
         || ($lock['app_id'] ?? null) !== 'flzrooms'
         || ($lock['app_namespace'] ?? null) !== 'FlzRooms'
         || ($lock['browser_global'] ?? null) !== 'window.OCA.FlzRooms.Shared'
-        || ($lock['packages']['browser']['name'] ?? null) !== '@filzmann/shared-browser'
-        || ($lock['packages']['browser']['version'] ?? null) !== '0.4.0'
+        || ($lock['packages']['browser']['name'] ?? null) !== ($vendorLock['packages']['browser']['name'] ?? null)
+        || ($lock['packages']['browser']['version'] ?? null) !== ($vendorLock['packages']['browser']['version'] ?? null)
+        || ($lock['packages']['browser']['sha256'] ?? null) !== ($vendorLock['packages']['browser']['sha256'] ?? null)
         || !preg_match('/^[a-f0-9]{64}$/', (string)($lock['packages']['browser']['sha256'] ?? ''))
         || array_keys($lock['packages'] ?? []) !== ['browser']) {
         $violations[] = 'js/shared/flz-shared.lock.json: Browser-Paket, Zielglobal oder Quelldigest ist inkohärent';
@@ -37,10 +40,10 @@ if (is_file($licensePath)) {
     }
 }
 
-$indexTemplate = (string)file_get_contents($root . '/templates/index.php');
+$indexTemplate = flzroom_template_source($root);
 $adminTemplate = (string)file_get_contents($root . '/templates/admin.php');
 $adminSource = (string)file_get_contents($root . '/js/admin.js');
-foreach (['api-client', 'model', 'repository', 'ui'] as $asset) {
+foreach (['api-client', 'components', 'model', 'repository', 'ui'] as $asset) {
     foreach (['templates/index.php' => $indexTemplate, 'templates/admin.php' => $adminTemplate] as $path => $template) {
         if (!str_contains($template, "addScript('flzrooms', 'shared/{$asset}')")
             && !str_contains($template, "addScript('flzrooms','shared/{$asset}')")) {
@@ -52,17 +55,18 @@ if (!str_contains($indexTemplate, "addScript('flzrooms','shared/overlay')")
     && !str_contains($indexTemplate, "addScript('flzrooms', 'shared/overlay')")) {
     $violations[] = 'templates/index.php: shared/overlay wird nicht app-lokal geladen';
 }
+if (!str_contains($indexTemplate, "addScript('flzrooms','shared/app-shell')")
+    && !str_contains($indexTemplate, "addScript('flzrooms', 'shared/app-shell')")) {
+    $violations[] = 'templates/index.php: shared/app-shell wird nicht app-lokal geladen';
+}
 if (strpos($indexTemplate, 'shared/overlay') > strpos($indexTemplate, "addScript('flzrooms','admin-access')")) {
     $violations[] = 'templates/index.php: shared/overlay wird nicht vor admin-access geladen';
 }
-if (!str_contains($indexTemplate, "addScript('flzrooms','shared/tabs')")
-    && !str_contains($indexTemplate, "addScript('flzrooms', 'shared/tabs')")) {
-    $violations[] = 'templates/index.php: shared/tabs wird nicht app-lokal geladen';
-}
-$tabsPosition = strpos($indexTemplate, 'shared/tabs');
-$settingsTabsPosition = strpos($indexTemplate, "'settings-tabs'");
-if ($tabsPosition === false || $settingsTabsPosition === false || $tabsPosition > $settingsTabsPosition) {
-    $violations[] = 'templates/index.php: shared/tabs wird nicht vor dem settings-tabs-Auto-Init geladen';
+$overlay = strpos($adminTemplate, "'shared/overlay'");
+$access = strpos($adminTemplate, "'admin-access'");
+if ($overlay === false || $access === false || $overlay > $access)
+{
+    $violations[] = 'templates/admin.php: shared/overlay muss vor der Freigabesteuerung geladen werden';
 }
 if (!str_contains($adminTemplate, "addScript('flzrooms', 'components/organization-dashboard')")
     || !str_contains($adminSource, 'window.FlzRooms.OrganizationDashboard')

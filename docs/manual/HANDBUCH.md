@@ -1,49 +1,61 @@
 # Filzmann Rooms
 
-Monatliche Raumbelegung und kollisionsfreie Raumbuchungen.
+Filzmann Rooms verwaltet die monatliche, zeitlich ausgerichtete Raumbelegung mit
+kollisionsfreien Buchungen, Buchungstiteln und standardisierten Zwecken.
 
 ## Für Anwenderinnen und Anwender
 
-Sie öffnen die App über das App-Menü oben in Nextcloud. Der Raumkalender
-zeigt alle aktiven Räume und Buchungen des gewählten Monats in einer Matrix:
-Tage stehen in den Zeilen, Räume in den Spalten. Über den Monatswähler
-wechseln Sie den Monat.
+### Belegungsplan (Hauptansicht)
 
-![Monatsübersicht mit synthetischen Demo-Daten](screenshots/hauptansicht.png)
+Die Hauptansicht zeigt den Monat als Belegungsplan (Tage als Zeilen). Gemischte
+Buchungen verschiedener Mitarbeitender sind sichtbar; manche Buchungen sind
+bearbeitbar (eigene), andere read-only.
 
-Über das Plus in einer freien Zelle legen Sie eine Buchung an. Über den
-Stift an einer eigenen Buchung bearbeiten Sie diese wieder.
+![Hauptansicht mit synthetischen Demo-Daten](screenshots/hauptansicht.png)
 
-![Buchungsdialog mit synthetischen Demo-Daten](screenshots/bedienung.png)
+### Buchung bearbeiten (Bedienung)
 
-Im Dialog wählen Sie Raum und Datum und tragen Beginn und Ende in
-5-Minuten-Schritten ein. Zweck und Titel beschreiben nur die notwendigen
-Sachangaben – die Oberfläche weist sichtbar darauf hin, keine Namen,
-Gesundheits-, Fall- oder andere unnötige Drittpersonenangaben einzutragen.
-Buchungen desselben Raums dürfen sich nicht überschneiden; angrenzende
-Buchungen sind erlaubt.
+Über den Bearbeiten-Dialog legen Sie Buchungen an oder ändern sie: Zeitraum, Titel
+und standardisierter Zweck. Kollisionen mit bestehenden Buchungen werden
+abgewiesen — freie Räume werden kollisionsfrei gehalten.
 
-**Datenexport „Meine Buchungen" (Art. 20 DSGVO / EU Data Act):** Über
-`GET /api/export/json` oder `GET /api/export/csv` laden Sie alle Ihre eigenen
-Buchungen als maschinenlesbare Datei herunter (JSON bzw. CSV mit den Spalten
-`id`, `room_id`, `user_uid`, `purpose`, `title`, `starts_at`, `ends_at`). Der
-Export enthält ausschließlich Ihre eigenen Buchungen; die Prüfung erfolgt
-serverseitig an der angemeldeten Sitzung.
+![Bedienung (Buchungsdialog) mit synthetischen Demo-Daten](screenshots/bedienung.png)
 
 ## Für Administratorinnen und Administratoren
 
-Die App wird in der App-Verwaltung von Nextcloud aktiviert. Raumstammdaten,
-Berechtigungen und Aufbewahrungsfristen richten Sie im Tab `Einstellungen`
-der App ein (native Nextcloud-Administration oder die zugewiesene
-Organigrammrolle).
+### Einrichtung
 
-![Räume verwalten mit synthetischen Demo-Daten](screenshots/admin.png)
+Aktivieren Sie die App. Filzmann Rooms ist alleinstehend lauffähig; optionale
+Integrationen laufen über öffentliche V1-Verträge (fehlender Provider ist ein
+gültiger Standalone-Zustand). Räume und Zwecke konfigurieren Sie im Admin-Bereich.
 
-Beim Löschen eines Raums werden auch alle zugehörigen Buchungen gelöscht.
-Die Berechtigungsmatrix zeigt Berechtigungen als Zeilen und
-Organigrammrollen als Spalten; Änderungen werden erst mit
-`Berechtigungen speichern` wirksam. Die Aufbewahrungsprüfung legt die
-Kalenderfrist, die Adminfreigabehistorie, das Eingriffsaudit und dauerhaft
-fehlgeschlagene Benachrichtigungen fest.
+![Admin-Bereich mit synthetischen Demo-Daten](screenshots/admin.png)
+
+### Demo-Content
+
+`occ flzrooms:demo:seed` / `occ flzrooms:demo:cleanup`; zentral (de-)aktivierbar
+über `flz_organization`.
+
+### Querverträge zu anderen Apps
+
+- **flzplaner** bucht Räume direkt bei der Schichteintragung über
+  `RoomBookingRequestEvent` (V1, fail-closed: ohne Raumbuchungsdienst wird kontrolliert
+  ohne Buchung eingetragen). Deshalb ist es ratsam, Rooms zusammen mit der
+  Assistenzplanung zu betreiben.
+- **flz_organization** liefert Raumkatalog (`RoomCatalogQueryEvent`) und
+  Kalenderkontext; **flz_data_protection**/**flz_permission_matrix** bündeln
+  Auskunft und Berechtigungen.
+
+## Anhang für Entwicklerinnen und Entwickler: offene Verträge (V1)
+
+Öffentliche V1-Grenze (kanonisch: `lib/PublicApi/V1/`, Vertragsdoku
+`docs/architecture.md` in der App):
+
+- Provider: `RoomCatalogQueryEvent` (Raumkatalog).
+- Consumer: `RoomBookingRequestEvent` — Buchungsanfrage mit Kollisionsprüfung.
+- `ProductFamilyCapability` (Version 1.0), Produktfamilie `flz`.
+- Demo-Content-Vertrag DC-01: `flzrooms:demo:seed` / `flzrooms:demo:cleanup`.
+- Fail-closed, additive Änderungen, deny by default — siehe
+  `docs/contracts/public-v1-registry.md` (Parent).
 
 Alle Screenshots in diesem Handbuch zeigen ausschließlich synthetische Demo-Daten.

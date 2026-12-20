@@ -129,6 +129,7 @@ namespace {
     $repo->byUid['anna'] = [
         Booking::get(['id' => 21, 'roomId' => 3, 'userUid' => 'anna', 'purpose' => 'Teambesprechung', 'title' => 'Jour fixe', 'startsAt' => '2026-12-08T09:00:00+00:00', 'endsAt' => '2026-12-08T10:00:00+00:00']),
         Booking::get(['id' => 22, 'roomId' => 3, 'userUid' => 'anna', 'purpose' => 'Kundenworkshop', 'title' => 'Workshop "Q4", mit Komma' . "\n" . 'und Umbruch', 'startsAt' => '2026-12-09T14:00:00+00:00', 'endsAt' => '2026-12-09T16:30:00+00:00']),
+        Booking::get(['id' => 23, 'roomId' => 3, 'userUid' => 'anna', 'purpose' => '=SUM(A1:A2)', 'title' => 'Pfad\\Name', 'startsAt' => '2026-12-10T09:00:00+00:00', 'endsAt' => '2026-12-10T10:00:00+00:00']),
     ];
     $repo->byUid['bert'] = [
         Booking::get(['id' => 99, 'roomId' => 4, 'userUid' => 'bert', 'purpose' => 'fremd', 'title' => 'fremde Buchung', 'startsAt' => '2026-12-08T09:00:00+00:00', 'endsAt' => '2026-12-08T10:00:00+00:00']),
@@ -179,7 +180,7 @@ namespace {
         throw new \RuntimeException('Export muss auf den aufrufenden Nutzer begrenzt sein.');
     }
     $payload = json_decode($response->getContent(), true);
-    if (!is_array($payload) || ($payload['app'] ?? '') !== 'flzrooms' || ($payload['user_uid'] ?? '') !== 'anna' || ($payload['count'] ?? -1) !== 2) {
+    if (!is_array($payload) || ($payload['app'] ?? '') !== 'flzrooms' || ($payload['user_uid'] ?? '') !== 'anna' || ($payload['count'] ?? -1) !== 3) {
         throw new \RuntimeException('JSON-Payload muss app/user_uid/count korrekt gesetzt haben.');
     }
     $first = $payload['bookings'][0] ?? [];
@@ -210,6 +211,14 @@ namespace {
     }
     if ($response->getContentType() !== 'text/csv; charset=utf-8' || !str_ends_with($response->getFilename(), '.csv')) {
         throw new \RuntimeException('CSV-Content-Type/Dateiname falsch.');
+    }
+    // Formel-Neutralisierung (SEC-02): führendes =, +, -, @ (auch nach Leerzeichen) erhält ein Apostroph-Präfix.
+    if (!str_contains($response->getContent(), "'=SUM(A1:A2)")) {
+        throw new \RuntimeException('CSV-Formelpräfix muss neutralisiert werden (Apostroph-Präfix).');
+    }
+    // Backslash-Escape deaktiviert: Backslashes bleiben wörtlich, keine zusätzlichen Zellen.
+    if (!str_contains($response->getContent(), 'Pfad\\Name') || str_contains($response->getContent(), 'Pfad\\"')) {
+        throw new \RuntimeException('Backslash muss wörtlich bleiben (leeres Escape-Zeichen).');
     }
 
     // 5) Ungültiges Format: 400, Repository wird nicht gelesen.
