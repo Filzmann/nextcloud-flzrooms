@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- FR-02 Teil 4 (2026-12-20): Öffentlicher V1-Handshake vollständig — neue `lib/PublicApi/V1/Contract.php` (APP_ID/VERSION `1.0`/`supports()`), `ProductFamilyCapability` deklariert additiv `version = Contract::VERSION`; bestehende Vertragskonstanten (`CONTRACT_VERSION`) an `Contract::VERSION` gekoppelt. Test: `tests/Contract/ProductFamilyCapabilityV1ContractTest.php` (Handshake, Version im Payload, exakte V1-Schlüsselmenge); PHP-Suite grün.
+
 - DC-01 Demo-Content (beauftragt 2026-12-19) vollständig: `RoomDemoPackService`
   implementiert `DemoContentPackInterface` (packId `flzrooms-demo`) inkl.
   `cleanup()` (Demo-Räume samt Buchungen, registriertes Demokonto, idempotent,
