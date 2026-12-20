@@ -775,4 +775,61 @@ function baseContext(window, document)
     console.log('first-start.js Verhaltenscharakterisierung OK');
 }
 
+// ---------------------------------------------------------------------------
+// js/components/room-settings.js
+// ---------------------------------------------------------------------------
+{
+    const window = {OCA: {FlzRooms: {Shared: {}}}};
+    const document = {createElement: tag => makeElement(tag)};
+    runInNewContext(loadSource('components/room-settings.js'), baseContext(window, document), {filename: jsPath('components/room-settings.js')});
+    const RoomSettings = window.FlzRooms.RoomSettings;
+    const section = makeElement('section');
+    const body = makeElement('tbody');
+    const form = makeElement('form');
+    form._fields = {name: 'Besprechungsraum', description: 'EG', sortOrder: '2'};
+    const created = [];
+    const updated = [];
+    const removed = [];
+    const settings = new RoomSettings({
+        section,
+        body,
+        form,
+        onCreate: async payload =>
+        {
+            created.push(payload);
+            return {id: 7, ...payload};
+        },
+        onUpdate: async (id, payload) =>
+        {
+            updated.push([id, payload]);
+        },
+        onRemove: async room =>
+        {
+            removed.push(room);
+        },
+    });
+    settings.render([{id: 1, name: 'A', description: '', sortOrder: 1}], false);
+    if (section.hidden !== true) throw new Error('Ohne canManage muss die Sektion verborgen sein.');
+    settings.render([{id: 1, name: 'A', description: 'd', sortOrder: 1}, {id: 2, name: 'B', description: '', sortOrder: 2}], true);
+    if (section.hidden !== false) throw new Error('Mit canManage muss die Sektion sichtbar sein.');
+    if (body.children.length !== 2) throw new Error('Pro Raum muss eine Tabellenzeile gerendert werden.');
+    const row = body.children[0];
+    const save = row.children[3].children[0];
+    const remove = row.children[3].children[1];
+    await remove.dispatch('click');
+    if (removed.length !== 1 || removed[0].id !== 1) throw new Error('Löschen muss onRemove mit dem Raum aufrufen.');
+    row.children[0].children[0].value = 'A2';
+    await save.dispatch('click');
+    if (updated.length !== 1 || updated[0][0] !== 1 || updated[0][1].name !== 'A2') throw new Error('Speichern muss onUpdate mit id und Payload aufrufen.');
+    let resetCalled = false;
+    form.reset = () =>
+    {
+        resetCalled = true;
+    };
+    await form.dispatch('submit');
+    if (created.length !== 1 || created[0].name !== 'Besprechungsraum' || created[0].sortOrder !== 2) throw new Error('Submit muss onCreate mit Formular-Payload aufrufen.');
+    if (!resetCalled) throw new Error('Nach erfolgreichem Anlegen muss das Formular zurückgesetzt werden.');
+    console.log('room-settings.js Verhaltenscharakterisierung OK');
+}
+
 console.log('Filzmann Rooms runtime behavior tests passed');
