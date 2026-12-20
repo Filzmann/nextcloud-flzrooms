@@ -64,8 +64,8 @@ ddev exec -d /var/www/html/html php occ integrity:sign-app \
 
 # Paket mit Signatur reproduzierbar repacken (signature.json liegt nach dem Signieren im Paket)
 cd /tmp/storesign/dist
-SOURCE_DATE_EPOCH=$(git -C /home/filzmann/projects/br-nextcloud-apps/flzroom show -s --format=%ct 86732bb) \
-  bash /home/filzmann/projects/br-nextcloud-apps/scripts/create-reproducible-tar-gz.sh
+SOURCE_DATE_EPOCH=$(git -C <workspace>/flzroom show -s --format=%ct 86732bb) \
+  bash <workspace>/scripts/create-reproducible-tar-gz.sh
 
 # SHA-256 prüfen
 sha256sum /tmp/storesign/dist/flzrooms-store-flzrooms-store-1-signed.tar.gz

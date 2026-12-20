@@ -41,7 +41,7 @@ Verwendete Nachweis-Commands (alle im Repo-Root ausgeführt):
 
 | App | Vertrag | Konsum in flzrooms | Verhalten bei Fehlen |
 | --- | --- | --- | --- |
-| `flz_organization` | `OCA\FlzOrganization\PublicApi\V1` (Contract, OrganizationSnapshot, CalendarContext, HolidayCalendar) | `OrganizationRoleCatalogService`, `OrganizationCalendarContextService`, `OrganizationHolidayCalendarService` (guarded via `class_exists(Contract::class)` + Provider-Check; Status `MISSING`), `IntegrationCapabilityQueryListener` | deny by default: Rollen-Catalog `MISSING`, keine Rechtezuordnung; Feiertage: keine behauptet; Zeitzone: Fallback UTC — App bleibt funktionsfähig (kein Fatal) |
+| `flz_organization` | `OCA\FlzOrganization\PublicApi\V1` (Contract, OrganizationSnapshot, CalendarContext, HolidayCalendar) | `OrganizationRoleCatalogService`, `OrganizationCalendarContextService`, `OrganizationHolidayCalendarService` (guarded via `class_exists(Contract::class)` + Provider-Check; Status `MISSING`), `IntegrationCapabilityQueryListener` | Standalone-Fallback (Abschnitt 5.1, umgesetzt 29.11.2026): Nutzungsrechte (lesen, eigene Buchungen, Freititel) über native App-Aktivierung; Rollen-Catalog `MISSING`, keine Rechtezuordnung; Raumverwaltung nur native Admins; Feiertage: keine behauptet; Zeitzone: Fallback UTC — App bleibt funktionsfähig (kein Fatal) |
 | `flz_permission_matrix` | `PublicApi\V1\RegisterPermissionProvidersEvent` | `RoomPermissionProviderListener` (lazy) | Listener feuert nicht; App funktionsfähig |
 | `flz_data_protection` | `PublicApi\V1` Registry-Events (PersonalData, ProcessingMetadata, Retention V1, RetentionExecution V2) + `ScopeAuthorizationQueryEvent` | 5 lazy Listener in `lib/Privacy/*`, `RoomPermissionProviderListener`; `SecretariatForeignBookingInterventionGuard` konsumiert Risk-Scope `flzrooms.secretariat_foreign_booking_intervention` fail-closed | App funktionsfähig, Provider werden nicht instanziiert; Fremdeingriff ohne Provider = deny (fail-closed) |
 | `orgsuite` | kein Code-Vertrag | nur `IAppManager::isEnabledForUser('orgsuite')` in `StandaloneNavigationListener` + Menühost `data-suite="flz"` in `templates/index.php` | eigene Navigation wird registriert; keine OrgSuite-Assets geladen |
@@ -72,7 +72,7 @@ und Test-Strings:
 | `tests/run.php:7` (`PhpTestRunner` aus Parent-Test-Harness) | test-only Runner | wie oben |
 | `tests/CategoryABrowserBundleContractTest.php:64-85`, `tests/js/category-a-bundle-smoke.mjs:56-57` | Negativ-Assertions (verbieten LocalBase-Globals) | Belege, keine Blocker |
 | `tests/Service/OrganizationHolidayCalendarServiceTest.php:199`, `OrganizationGroupCatalogServiceTest.php:135` | Assert-Texte | Belege, keine Blocker |
-| `resources/privacy-processing.json:127` | beschreibender Katalogtext („öffentlichen LocalBase-V1-Organisationssnapshot“) | rein textlich, kein Code-Bezug; Formulierung bei ROOM-STORE-04 auf `flz_organization` V1 aktualisieren (Vorschlag, nicht umgesetzt) |
+| `resources/privacy-processing.json` | beschreibender Katalogtext (ehemals „öffentlicher LocalBase-V1-Organisationssnapshot“) | rein textlich, kein Code-Bezug; **erledigt:** Formulierung auf `flz_organization` V1 umgestellt |
 
 **Ergebnis: 0 direkte LocalBase-Klassen- und Assetbezüge im Produktivcode —
 keine Releaseblocker aus LocalBase.**
@@ -80,14 +80,17 @@ keine Releaseblocker aus LocalBase.**
 ## 3. Kategorie-B-Kernbezüge: Funktionsfähigkeit ohne Provider
 
 - `flz_organization` (Rechte-Snapshot, Feiertage, fachliche Zeitzone): ohne
-  Provider bleibt die App lauffähig; Lese-/Eigenbuchungsrechte sind per
-  Vertrag deny by default (`RoomPermissionPolicyService` +
-  `OrganizationRoleCatalogService` Status `MISSING`), Feiertage werden keine
+  Provider bleibt die App lauffähig; Lese-/Eigenbuchungsrechte/Freititel-Rechte
+  erhält der Session-User über den Standalone-Fallback der nativen
+  App-Aktivierung (`RoomAccessService::standaloneFallbackGranted`,
+  `OrganizationRoleCatalogService` Status `MISSING`; Test
+  `tests/Service/RoomAccessStandaloneFallbackTest.php`), Feiertage werden keine
   behauptet (`HolidayService` über leeren Snapshot), Zeitzone fällt auf UTC
-  zurück (`OrganizationCalendarContextService`). Code-Fundstellen siehe (c).
-  **Offene Entscheidung:** ob für den Store-Standalone-Betrieb ohne
-  `flz_organization` eine app-eigene führende Rollen-/Kalenderquelle
-  geschaffen werden soll (heute bewusst nicht, deny by default ist Vertrag).
+  zurück (`OrganizationCalendarContextService`). Raumverwaltung, Fremdeingriff,
+  Rechtematrix, Retention und Admin-Vollzugriff bleiben deny by default.
+  **Entschieden 29.11.2026 (Simon):** keine app-eigene führende Rollenquelle;
+  der native Aktivierungs-Fallback ist der dokumentierte Standalone-Zustand
+  (Abschnitt 5.1).
 - `flz_data_protection` (PersonalDataProvider / ProcessingMetadata /
   Retention): Registrierung erfolgt lazy über Registry-Events; ohne die App
   bleibt flzrooms vollständig funktionsfähig, es läuft keine automatische
@@ -110,7 +113,7 @@ App-AGENTS.md „deny by default, App bleibt funktionsfähig“.
 
 Keine fehlenden Punkte; keine Blocker/To-dos aus ADR 0001.
 
-## 5. Offene Entscheidungen (für ROADMAP „Vor der Umsetzung zu klären“)
+## 5. Entscheidungen und offene Punkte
 
 1. Führende Standalone-Quelle für kernfunktionsrelevante Kategorie-B-Daten
    (Rollen-Snapshot, Feiertage, fachliche Zeitzone) ohne `flz_organization`:
@@ -140,12 +143,11 @@ Keine fehlenden Punkte; keine Blocker/To-dos aus ADR 0001.
    beschraenkt; Fremdeingriff, Rechtematrix, Retention und Admin-Vollzugriff
    ohne Organization bleiben deny / fail-closed. Mit gueltigem Snapshot ist
    die bestehende Rollenlogik unveraendert. Nachweis:
-   `tests/Service/RoomAccessStandaloneFallbackTest.php`. Eine app-eigene
-   führende Quelle wäre weiterhin eine neue Architekturentscheidung und ist
-   nicht entschieden.
-2. Beschreibender LocalBase-Verweis in `resources/privacy-processing.json:127`
-   bei ROOM-STORE-04 textlich auf `flz_organization` V1 umstellen.
-3. Test-only LocalBase-Test-Harness-Übergang (`tests/bootstrap.php`,
+   `tests/Service/RoomAccessStandaloneFallbackTest.php`.
+2. **Erledigt:** Beschreibender LocalBase-Verweis in
+   `resources/privacy-processing.json` textlich auf `flz_organization` V1
+   umgestellt (kein `LocalBase`-Treffer mehr in `resources/`).
+3. **Offen:** Test-only LocalBase-Test-Harness-Übergang (`tests/bootstrap.php`,
    `tests/run.php`) später durch versionierte Dev-Abhängigkeit ersetzen.
 4. `OrganizationDashboard`-Komponente in `templates/admin.php` bleibt bis zum
    getrennten Kategorie-B-Schritt unverändert (bekannt, dokumentiert in
