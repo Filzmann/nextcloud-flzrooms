@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace OCA\FlzRooms\AppInfo;
 
+use OCA\FlzRooms\Listener\SuiteViewProviderListener;
+use OCA\OrgSuite\PublicApi\V1\RegisterSuiteViewProvidersEvent;
+
 use OCA\FlzRooms\Listener\DemoContentStateChangedListener;
 use OCA\FlzRooms\Listener\IntegrationCapabilityQueryListener;
 use OCA\FlzRooms\Listener\RoomBookingRequestListener;
@@ -55,6 +58,7 @@ final class Application extends App implements IBootstrap
 
     public function register(IRegistrationContext $context): void
     {
+        $context->registerEventListener(RegisterSuiteViewProvidersEvent::class, SuiteViewProviderListener::class);
         $context->registerCapability(\OCA\FlzRooms\Capability\ProductFamilyCapability::class);
         // Only register Organization provider event listeners if the provider classes exist
         // Standalone-Zustand: Provider fehlt -> Event-Registrierung überspringen

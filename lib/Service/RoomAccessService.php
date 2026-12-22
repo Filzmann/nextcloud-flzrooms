@@ -33,12 +33,24 @@ final class RoomAccessService {
     ) {}
     public function currentUser(): ?IUser { return $this->session->getUser(); }
     public function currentUid(): string { return $this->currentUser()?->getUID() ?? ''; }
-    public function canView(): bool {
-        $uid = $this->currentUid();
-        return $uid !== '' && ($this->permissions->isGranted($uid, RoomPermissionPolicyService::ROOM_READ) || $this->standaloneFallbackGranted(RoomPermissionPolicyService::ROOM_READ) || $this->canManageAllBookings());
+    public function canView(): bool
+    {
+        return $this->canViewFor($this->currentUser());
     }
-    public function canManageAllBookings(): bool {
-        $uid = $this->currentUid();
+
+    public function canViewFor(?IUser $user): bool
+    {
+        return $this->grantedFor($user, RoomPermissionPolicyService::ROOM_READ)
+            || $this->hasFullAccess($user?->getUID() ?? '');
+    }
+
+    public function canManageAllBookings(): bool
+    {
+        return $this->hasFullAccess($this->currentUid());
+    }
+
+    private function hasFullAccess(string $uid): bool
+    {
         return $uid !== ''
             && $this->groups->isAdmin($uid)
             && $this->temporaryAdminAccess->hasActiveGrant($uid);
@@ -51,16 +63,22 @@ final class RoomAccessService {
         return $this->organizationValid()
             && $this->permissions->isGranted($uid, RoomPermissionPolicyService::ROOM_MANAGE);
     }
-    public function canCreateOwnBooking(): bool {
-        $uid = $this->currentUid();
-        return $uid !== '' && ($this->permissions->isGranted($uid, RoomPermissionPolicyService::BOOKING_MANAGE_OWN) || $this->standaloneFallbackGranted(RoomPermissionPolicyService::BOOKING_MANAGE_OWN));
+    public function canCreateOwnBooking(): bool
+    {
+        return $this->canCreateOwnBookingFor($this->currentUser());
     }
+
+    public function canCreateOwnBookingFor(?IUser $user): bool
+    {
+        return $this->grantedFor($user, RoomPermissionPolicyService::BOOKING_MANAGE_OWN);
+    }
+
     public function canManageBooking(Booking $booking): bool {
         $uid = $this->currentUid();
         return $this->canManageAllBookings() || (
             $uid !== ''
             && hash_equals($booking->userUid(), $uid)
-            && ($this->permissions->isGranted($uid, RoomPermissionPolicyService::BOOKING_MANAGE_OWN) || $this->standaloneFallbackGranted(RoomPermissionPolicyService::BOOKING_MANAGE_OWN))
+            && $this->canCreateOwnBooking()
         );
     }
     public function isOwnBooking(Booking $booking): bool {
@@ -71,8 +89,7 @@ final class RoomAccessService {
         return $this->foreignIntervention?->allows($booking) ?? false;
     }
     public function canViewBookingTitle(Booking $booking): bool {
-        $uid = $this->currentUid();
-        return $uid !== '' && ($this->permissions->isGranted($uid, RoomPermissionPolicyService::BOOKING_TITLE_READ) || $this->standaloneFallbackGranted(RoomPermissionPolicyService::BOOKING_TITLE_READ));
+        return $this->grantedFor($this->currentUser(), RoomPermissionPolicyService::BOOKING_TITLE_READ);
     }
 
     /** True, wenn ein gueltiger flz_organization-Snapshot vorliegt; ohne Katalog (Test) gilt die Organization-Logik als aktiv. */
@@ -80,12 +97,13 @@ final class RoomAccessService {
         return $this->catalog === null || $this->catalog->catalog()['status'] === 'VALID';
     }
 
-    /** Standalone-Fallback: nur ohne gueltigen Organization-Snapshot und nur bei nativer App-Aktivierung fuer den Session-User. */
-    private function standaloneFallbackGranted(string $permission): bool {
+    /** Die native App-Aktivierung des geprüften Kontos gilt nur im Standalone-Betrieb. */
+    private function grantedFor(?IUser $user, string $permission): bool
+    {
+        if ($user === null || $user->getUID() === '') return false;
+        if ($this->permissions->isGranted($user->getUID(), $permission)) return true;
         if ($this->apps === null || $this->organizationValid()) return false;
         if (!in_array($permission, self::STANDALONE_FALLBACK_PERMISSIONS, true)) return false;
-        $user = $this->session->getUser();
-        if ($user === null) return false;
         try {
             return $this->apps->isEnabledForUser(AppId::VALUE, $user);
         } catch (Throwable) {

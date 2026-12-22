@@ -2,6 +2,14 @@
 
 declare(strict_types=1);
 
+namespace OCP
+{
+    interface IL10N
+    {
+        public function t(string $text, array $parameters = []): string;
+    }
+}
+
 namespace OCP {
     interface IUser { public function getUID(): string; }
     interface IUserSession { public function getUser(): ?IUser; }
@@ -37,6 +45,34 @@ namespace {
     $permissions->grants[OCA\FlzRooms\Service\RoomPermissionPolicyService::BOOKING_TITLE_READ]=true;
     if (!$access->canView() || !$access->canManageBooking($own) || $access->canManageBooking($foreign) || $access->canManageRooms()) throw new RuntimeException('Eigenrechte einer Organisationskraft sind fehlerhaft.');
     if (!$access->canCreateOwnBooking() || !$access->canViewBookingTitle($own) || !$access->canViewBookingTitle($foreign)) throw new RuntimeException('Getrennte Eigenbuchungs- oder Freititelrechte fehlen.');
+    $previewL10n = new class implements \OCP\IL10N
+    {
+        public function t(string $text, array $parameters = []): string
+        {
+            return $text;
+        }
+    };
+    $preview = new \OCA\FlzRooms\Service\SuiteViewProvider($access, $previewL10n);
+    $outside = new class implements \OCP\IUser
+    {
+        public function getUID(): string
+        {
+            return 'outside';
+        }
+    };
+    if ($preview($outside, true)['visible'] || $preview($outside, true)['sections'] !== []
+        || $preview($user, true)['sections'][0]['controls'] !== ['Raumbuchung anlegen']
+        || $preview($user, false)['sections'] !== [] || $session->getUser() !== $user)
+    {
+        throw new RuntimeException('Raumplan und Eigenbuchung müssen die Berechtigungen des Zielkontos abbilden.');
+    }
+    $permissions->grants[OCA\FlzRooms\Service\RoomPermissionPolicyService::BOOKING_MANAGE_OWN] = false;
+    if ($preview($user, true)['sections'][0]['controls'] !== [])
+    {
+        throw new RuntimeException('Reines Leserecht darf keine Eigenbuchung anzeigen.');
+    }
+    $permissions->grants[OCA\FlzRooms\Service\RoomPermissionPolicyService::BOOKING_MANAGE_OWN] = true;
+
     $permissions->grants[OCA\FlzRooms\Service\RoomPermissionPolicyService::ROOM_MANAGE]=true;
     if (!$access->canManageRooms() || $access->canManageAllBookings() || $access->canManageBooking($foreign)) throw new RuntimeException('Raumverwaltung erteilt unzulässig Vollzugriff auf fremde Buchungen.');
     $foreignGuard->allowed=true;
