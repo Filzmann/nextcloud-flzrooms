@@ -46,6 +46,10 @@ Architektur in `docs/architecture.md`.
   serverseitige Autorisierung geprüft; eine Anfrage darf niemals automatisch
   die Buchung ändern.
 
+### ROOM-CAL-01 – Direktbuchung aus flzcalendar auf reguläre Termine erweitern (Candidate)
+
+- **Candidate — entschieden 2026-12-26 (Simon), nicht freigegeben zur Umsetzung (PLAN ≠ AUFTRAG).** Konzeptklärung „Raumbuchung aus dem Kalender" (Parent-Ebene, flzcalendar × flzrooms): Provider-Seite des V1-Vertrags (`RoomBookingRequestEvent`/`RoomCatalogQueryEvent`) ist umgesetzt (siehe flzcalendar MKT-CAL-02); offen sind per-slot Availability-Event (`ROOM_AVAILABILITY_READ`-Ausbau), serverseitige `room.read`-Filterung des Katalog-Events sowie optional CalDAV-Ressourcen als separater Baustein. Verfügbarkeit bleibt live gegen flzrooms (SSOT); Sichtbarkeit streng im Organization-Betrieb, Standalone-Default bleibt (alle App-Nutzer `room.read` + `booking.manage-own`). Gate: gesonderter Umsetzungsauftrag durch Simon.
+
 ## Vor der Umsetzung zu klären
 
 - Test-only LocalBase-Test-Harness-Übergang (`tests/bootstrap.php`,
