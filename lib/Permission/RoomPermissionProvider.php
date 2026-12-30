@@ -27,14 +27,18 @@ final class RoomPermissionProvider implements PermissionProvider {
         $read = PermissionCondition::any([...$this->groups(RoomPermissionPolicyService::ROOM_READ), $temporaryAdmin]);
         $rules[] = $this->rule('Raum und Buchung', 'Monatsplan', 'Zugewiesene Organigrammrollen und zeitweise freigegebene Nextcloud-Administration dürfen Räume und Buchungen lesen; AS und ASN bleiben serverseitig ausgeschlossen.', RoomPermissionPolicyService::ROOM_READ, 'Lesen', 'app', $read);
 
+        // Jeder Eintrag ist ein echter Runtime-Policy-Key (pro Operation getrennt).
         foreach ([
-            [RoomPermissionPolicyService::BOOKING_MANAGE_OWN, 'Buchung', 'Eigene Buchung', 'Anlegen, ändern, verschieben und löschen', 'Eigene Buchung verwalten', 'own-booking', true],
+            [RoomPermissionPolicyService::BOOKING_WRITE_OWN, 'Buchung', 'Eigene Buchung', 'Anlegen, ändern und verschieben', 'Eigene Buchung anlegen/ändern', 'own-booking', true],
+            [RoomPermissionPolicyService::BOOKING_DELETE_OWN, 'Buchung', 'Eigene Buchung', 'Löschen', 'Eigene Buchung löschen', 'own-booking', true],
             [RoomPermissionPolicyService::BOOKING_TITLE_READ, 'Buchung', 'Freier Titel', 'Zugewiesene Organigrammrollen dürfen den freien Buchungstitel lesen.', 'Freien Titel lesen', 'booking', false],
-            [RoomPermissionPolicyService::BOOKING_INTERVENE_FOREIGN, 'Buchung', 'Begründeter Fremdeingriff', 'Zugewiesene Rollen dürfen eine fremde Buchung nur zusätzlich mit aktiver neutraler Risikoscope-Freigabe begründet ändern oder löschen.', 'Fremde Buchung begründet verwalten', 'foreign-booking', false],
+            [RoomPermissionPolicyService::BOOKING_INTERVENE_FOREIGN_WRITE, 'Buchung', 'Begründeter Fremdeingriff', 'Zugewiesene Rollen dürfen eine fremde Buchung nur zusätzlich mit aktiver neutraler Risikoscope-Freigabe begründet ändern.', 'Fremde Buchung begründet ändern', 'foreign-booking', false],
+            [RoomPermissionPolicyService::BOOKING_INTERVENE_FOREIGN_DELETE, 'Buchung', 'Begründeter Fremdeingriff', 'Zugewiesene Rollen dürfen eine fremde Buchung nur zusätzlich mit aktiver neutraler Risikoscope-Freigabe begründet löschen.', 'Fremde Buchung begründet löschen', 'foreign-booking', false],
         ] as [$permission, $type, $name, $detail, $label, $scope, $requiresSelf]) {
-            $condition = $this->roleCondition($permission);
+            $policyKey = $permission;
+            $condition = $this->roleCondition($policyKey);
             if ($condition === null) {
-                $warnings[] = $permission . ' has no assigned organization role';
+                $warnings[] = $policyKey . ' has no assigned organization role';
                 continue;
             }
             if ($requiresSelf) $condition = PermissionCondition::all([$condition, PermissionCondition::self()]);

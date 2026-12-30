@@ -16,6 +16,7 @@
             this.startsAt = String(data.startsAt || '');
             this.endsAt = String(data.endsAt || '');
             this.canManage = Boolean(data.canManage);
+            this.canDelete = Boolean(data.canDelete);
             this.requiresInterventionReason = Boolean(data.requiresInterventionReason);
         }
 
@@ -30,6 +31,7 @@
                 startsAt: this.startsAt,
                 endsAt: this.endsAt,
                 canManage: this.canManage,
+                canDelete: this.canDelete,
                 requiresInterventionReason: this.requiresInterventionReason,
             };
         }

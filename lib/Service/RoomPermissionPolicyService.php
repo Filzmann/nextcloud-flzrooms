@@ -18,9 +18,11 @@ use UnexpectedValueException;
 /** App-local capability assignments keyed by semantic organization V1 role identities. */
 final class RoomPermissionPolicyService {
     public const ROOM_READ = 'room.read';
-    public const BOOKING_MANAGE_OWN = 'booking.manage-own';
+    public const BOOKING_WRITE_OWN = 'booking.write-own';
+    public const BOOKING_DELETE_OWN = 'booking.delete-own';
     public const BOOKING_TITLE_READ = 'booking.title.read';
-    public const BOOKING_INTERVENE_FOREIGN = 'booking.intervene-foreign';
+    public const BOOKING_INTERVENE_FOREIGN_WRITE = 'booking.intervene-foreign.write';
+    public const BOOKING_INTERVENE_FOREIGN_DELETE = 'booking.intervene-foreign.delete';
     public const ROOM_MANAGE = 'room.manage';
 
     private const CONFIG_KEY = 'permission_role_assignments_v1';
@@ -31,18 +33,22 @@ final class RoomPermissionPolicyService {
     /** @var array<string,array{label:string,description:string}> */
     private const PERMISSIONS = [
         self::ROOM_READ => ['label' => 'Raumplan lesen', 'description' => 'Monatsplan und Buchungsdaten lesen'],
-        self::BOOKING_MANAGE_OWN => ['label' => 'Eigene Buchungen verwalten', 'description' => 'Eigene Buchungen anlegen, ändern, verschieben und löschen'],
+        self::BOOKING_WRITE_OWN => ['label' => 'Eigene Buchungen anlegen/ändern', 'description' => 'Eigene Buchungen anlegen, ändern und verschieben'],
+        self::BOOKING_DELETE_OWN => ['label' => 'Eigene Buchungen löschen', 'description' => 'Eigene Buchungen löschen'],
         self::BOOKING_TITLE_READ => ['label' => 'Freie Buchungstitel lesen', 'description' => 'Frei eingegebene Buchungstitel lesen'],
-        self::BOOKING_INTERVENE_FOREIGN => ['label' => 'Fremde Buchungen bearbeiten', 'description' => 'Fremde Buchungen nur begründet und mit aktivem Risikoskop ändern oder löschen'],
+        self::BOOKING_INTERVENE_FOREIGN_WRITE => ['label' => 'Fremde Buchungen begründet ändern', 'description' => 'Fremde Buchungen nur begründet und mit aktivem Risikoskop ändern'],
+        self::BOOKING_INTERVENE_FOREIGN_DELETE => ['label' => 'Fremde Buchungen begründet löschen', 'description' => 'Fremde Buchungen nur begründet und mit aktivem Risikoskop löschen'],
         self::ROOM_MANAGE => ['label' => 'Räume verwalten', 'description' => 'Raumstammdaten anlegen, ändern und löschen'],
     ];
 
     /** @var array<string,list<string>|string> */
     private const DEFAULT_ROLE_KEYS = [
         self::ROOM_READ => '*',
-        self::BOOKING_MANAGE_OWN => '*',
+        self::BOOKING_WRITE_OWN => '*',
+        self::BOOKING_DELETE_OWN => '*',
         self::BOOKING_TITLE_READ => '*',
-        self::BOOKING_INTERVENE_FOREIGN => ['secretariat', 'bl', 'deputy_bl', 'pdl', 'deputy_pdl', 'gf_as', 'gf_digi'],
+        self::BOOKING_INTERVENE_FOREIGN_WRITE => ['secretariat', 'bl', 'deputy_bl', 'pdl', 'deputy_pdl', 'gf_as', 'gf_digi'],
+        self::BOOKING_INTERVENE_FOREIGN_DELETE => ['secretariat', 'bl', 'deputy_bl', 'pdl', 'deputy_pdl', 'gf_as', 'gf_digi'],
         self::ROOM_MANAGE => ['secretariat'],
     ];
 
@@ -125,6 +131,19 @@ final class RoomPermissionPolicyService {
             ),
             'assignments' => $resolved['assignments'],
         ];
+    }
+
+    /** @return list<string> Alle verwendeten Rollenschlüssel über alle Rechte (inkl. Defaults), sortiert. */
+    public function allUsedRoleKeys(): array {
+        $keys = [];
+        foreach ($this->configuration()['assignments'] as $roleKeys) {
+            foreach ($roleKeys as $roleKey) {
+                $keys[$roleKey] = true;
+            }
+        }
+        $list = array_keys($keys);
+        sort($list, SORT_STRING);
+        return $list;
     }
 
     /** @return array<string,list<string>> */

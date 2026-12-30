@@ -18,7 +18,8 @@ final class RoomAccessService {
     /** Nutzungsrechte des Standalone-Fallbacks ohne gueltigen flz_organization-Snapshot (Simon-Entscheid 29.11.2026). */
     private const STANDALONE_FALLBACK_PERMISSIONS = [
         RoomPermissionPolicyService::ROOM_READ,
-        RoomPermissionPolicyService::BOOKING_MANAGE_OWN,
+        RoomPermissionPolicyService::BOOKING_WRITE_OWN,
+        RoomPermissionPolicyService::BOOKING_DELETE_OWN,
         RoomPermissionPolicyService::BOOKING_TITLE_READ,
     ];
 
@@ -70,15 +71,28 @@ final class RoomAccessService {
 
     public function canCreateOwnBookingFor(?IUser $user): bool
     {
-        return $this->grantedFor($user, RoomPermissionPolicyService::BOOKING_MANAGE_OWN);
+        return $this->grantedFor($user, RoomPermissionPolicyService::BOOKING_WRITE_OWN);
     }
 
     public function canManageBooking(Booking $booking): bool {
+        return $this->canWriteBooking($booking);
+    }
+
+    public function canWriteBooking(Booking $booking): bool {
         $uid = $this->currentUid();
         return $this->canManageAllBookings() || (
             $uid !== ''
             && hash_equals($booking->userUid(), $uid)
-            && $this->canCreateOwnBooking()
+            && $this->grantedFor($this->currentUser(), RoomPermissionPolicyService::BOOKING_WRITE_OWN)
+        );
+    }
+
+    public function canDeleteBooking(Booking $booking): bool {
+        $uid = $this->currentUid();
+        return $this->canManageAllBookings() || (
+            $uid !== ''
+            && hash_equals($booking->userUid(), $uid)
+            && $this->grantedFor($this->currentUser(), RoomPermissionPolicyService::BOOKING_DELETE_OWN)
         );
     }
     public function isOwnBooking(Booking $booking): bool {
@@ -86,7 +100,13 @@ final class RoomAccessService {
         return $uid !== '' && hash_equals($booking->userUid(), $uid);
     }
     public function canInterveneInBooking(Booking $booking): bool {
-        return $this->foreignIntervention?->allows($booking) ?? false;
+        return $this->canInterveneInBookingWrite($booking);
+    }
+    public function canInterveneInBookingWrite(Booking $booking): bool {
+        return $this->foreignIntervention?->allowsOperation($booking, 'write') ?? false;
+    }
+    public function canInterveneInBookingDelete(Booking $booking): bool {
+        return $this->foreignIntervention?->allowsOperation($booking, 'delete') ?? false;
     }
     public function canViewBookingTitle(Booking $booking): bool {
         return $this->grantedFor($this->currentUser(), RoomPermissionPolicyService::BOOKING_TITLE_READ);

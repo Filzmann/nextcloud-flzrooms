@@ -113,7 +113,7 @@ final class ApiController extends Controller {
     public function updateBooking(int $id, int $roomId, string $start, string $end, string $purpose, string $title, string $reason = ''): JSONResponse {
         try {
             $booking = $this->bookings->existing($id);
-            if ($this->access->canManageBooking($booking)) {
+            if ($this->access->canWriteBooking($booking)) {
                 return new JSONResponse([
                     'id' => $this->bookings->update($booking, $roomId, $start, $end, $purpose, $title),
                 ]);
@@ -137,7 +137,7 @@ final class ApiController extends Controller {
     public function deleteBooking(int $id, string $reason = ''): JSONResponse {
         try {
             $booking = $this->bookings->existing($id);
-            if ($this->access->canManageBooking($booking)) {
+            if ($this->access->canDeleteBooking($booking)) {
                 $this->bookings->delete($id);
                 return new JSONResponse(['deleted' => true]);
             }

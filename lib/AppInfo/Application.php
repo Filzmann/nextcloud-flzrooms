@@ -35,6 +35,8 @@ use OCA\FlzDataProtection\PublicApi\V1\RegisterRetentionProvidersEvent;
 use OCA\FlzDataProtection\PublicApi\V2\RegisterRetentionExecutionProvidersEvent;
 use OCA\FlzPermissionMatrix\PublicApi\V1\RegisterPermissionProvidersEvent;
 use OCA\FlzOrganization\PublicApi\V1\IntegrationCapabilityQueryEvent;
+use OCA\FlzOrganization\PublicApi\V1\OrganizationRoleUsageQueryEvent;
+use OCA\FlzRooms\Listener\OrganizationRoleUsageQueryListener;
 use OCP\AppFramework\App;
 use OCP\AppFramework\Bootstrap\IBootContext;
 use OCP\AppFramework\Bootstrap\IBootstrap;
@@ -68,6 +70,14 @@ final class Application extends App implements IBootstrap
                 IntegrationCapabilityQueryListener::class
             );
         }
+        // Unbedingt registrieren (kein class_exists-Guard): Beim App-Boot ist der flz_organization-
+        // Autoloader je nach Ladereihenfolge noch nicht aktiv, ein Guard würde den Listener
+        // dauerhaft verlieren. Standalone (flz_organization fehlt) schadet die Registrierung
+        // nicht — das Event wird dann nie dispatcht, der Listener prüft per instanceof.
+        $context->registerEventListener(
+            OrganizationRoleUsageQueryEvent::class,
+            OrganizationRoleUsageQueryListener::class
+        );
 
         $context->registerEventListener(
             RoomBookingRequestEvent::class,

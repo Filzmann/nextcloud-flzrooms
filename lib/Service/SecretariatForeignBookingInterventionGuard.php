@@ -23,16 +23,23 @@ final class SecretariatForeignBookingInterventionGuard {
     }
 
     public function allows(Booking $booking): bool {
-        return $this->authorizedActorUid($booking) !== null;
+        return $this->allowsOperation($booking, 'write');
     }
 
-    public function authorizedActorUid(Booking $booking): ?string {
+    public function allowsOperation(Booking $booking, string $operation): bool {
+        return $this->authorizedActorUid($booking, $operation) !== null;
+    }
+
+    public function authorizedActorUid(Booking $booking, string $operation = 'write'): ?string {
         $uid = $this->session->getUser()?->getUID() ?? '';
         if ($uid === '' || hash_equals($booking->userUid(), $uid)) {
             return null;
         }
+        $permission = $operation === 'delete'
+            ? RoomPermissionPolicyService::BOOKING_INTERVENE_FOREIGN_DELETE
+            : RoomPermissionPolicyService::BOOKING_INTERVENE_FOREIGN_WRITE;
         try {
-            if (!$this->permissions->isGranted($uid, RoomPermissionPolicyService::BOOKING_INTERVENE_FOREIGN)
+            if (!$this->permissions->isGranted($uid, $permission)
                 || !class_exists(ScopeAuthorizationQueryEvent::class)) {
                 return null;
             }

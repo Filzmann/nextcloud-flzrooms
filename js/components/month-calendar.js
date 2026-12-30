@@ -139,13 +139,19 @@
                 this.node('span', booking.title, 'flz-room-booking-title'),
                 this.node('small', booking.userName),
             );
-            if (booking.canManage) {
+            if (booking.canManage || booking.canDelete) {
                 const actions = document.createElement('div');
                 actions.className = 'flz-room-booking-actions';
-                actions.append(
-                    this.actionButton('✎', translate('flzrooms', 'Buchung bearbeiten'), 'flzrooms:edit-booking', booking),
-                    this.actionButton('×', translate('flzrooms', 'Buchung löschen'), 'flzrooms:delete-booking', booking, { danger: true }),
-                );
+                if (booking.canManage) {
+                    actions.append(
+                        this.actionButton('✎', translate('flzrooms', 'Buchung bearbeiten'), 'flzrooms:edit-booking', booking),
+                    );
+                }
+                if (booking.canDelete) {
+                    actions.append(
+                        this.actionButton('×', translate('flzrooms', 'Buchung löschen'), 'flzrooms:delete-booking', booking, { danger: true }),
+                    );
+                }
                 card.append(actions);
             }
             return card;
