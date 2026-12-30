@@ -33,7 +33,12 @@ namespace OCA\FlzRooms\Service {
     class OrganizationCalendarContextService { public function timezone(): \DateTimeZone { return new \DateTimeZone('Europe/London'); } }
     class RoomAccessService {
         public bool $canSeeTitle = false;
-        public function canManageBooking(Booking $booking): bool { return $booking->userUid() === 'anna'; }
+        public bool $canDeleteOwn = true;
+        public function canManageBooking(Booking $booking): bool { return $this->canWriteBooking($booking); }
+        public function canWriteBooking(Booking $booking): bool { return $booking->userUid() === 'anna'; }
+        public function canDeleteBooking(Booking $booking): bool { return $booking->userUid() === 'anna' && $this->canDeleteOwn; }
+        public function canInterveneInBookingWrite(Booking $booking): bool { return false; }
+        public function canInterveneInBookingDelete(Booking $booking): bool { return false; }
         public function canManageRooms(): bool { return true; }
         public function canViewBookingTitle(Booking $booking): bool { return $this->canSeeTitle; }
     }
@@ -60,7 +65,7 @@ namespace {
     $service = new BookingService($repository, new RoomService(), $users, new HolidayService($holidayCalendar), new \OCA\FlzRooms\Service\OrganizationCalendarContextService());
     $access = new RoomAccessService();
     $month = $service->month('2026-05', $access);
-    if ($month['month'] !== '2026-05' || $month['bookings'][0]['userName'] !== 'Anna Beispiel' || !$month['bookings'][0]['canManage'] || !$month['capabilities']['canManageRooms']) {
+    if ($month['month'] !== '2026-05' || $month['bookings'][0]['userName'] !== 'Anna Beispiel' || !$month['bookings'][0]['canManage'] || !$month['bookings'][0]['canDelete'] || !$month['capabilities']['canManageRooms']) {
         throw new RuntimeException('Monatsansicht projiziert Buchungen oder Rechte nicht korrekt.');
     }
     if ($month['bookings'][0]['startsAt'] !== '2026-07-13T07:00:00+01:00' || $month['bookings'][0]['endsAt'] !== '2026-07-13T08:00:00+01:00') {
@@ -69,6 +74,10 @@ namespace {
     if ($repository->lastRange[0]->format(DATE_ATOM) !== '2026-04-30T23:00:00+00:00' || $month['holidays'] === []) throw new RuntimeException('Administrative Monatsgrenzen oder gemeinsame Feiertage fehlen.');
     if (array_key_exists('title', $month['bookings'][0])) throw new RuntimeException('Fremde Freititel dürfen die Monatsprojektion nicht verlassen.');
     $access->canSeeTitle = true;
+    $access->canDeleteOwn = false;
+    $noDeleteMonth = $service->month('2026-05', $access);
+    if (!$noDeleteMonth['bookings'][0]['canManage'] || $noDeleteMonth['bookings'][0]['canDelete']) throw new RuntimeException('canDelete muss unabhängig von canManage gemeldet werden.');
+    $access->canDeleteOwn = true;
     $titleVisibleMonth = $service->month('2026-05', $access);
     if (($titleVisibleMonth['bookings'][0]['title'] ?? null) !== 'Leitung') throw new RuntimeException('Eine Rolle mit Freititelrecht erhält den Freititel nicht.');
     foreach (['Juli 2026', '2026-00', '2026-13'] as $invalid) {

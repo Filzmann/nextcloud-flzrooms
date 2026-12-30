@@ -89,16 +89,18 @@ namespace {
 
     $policy = new RoomPermissionPolicyService($config, $groups, $users, $session, $catalog, $logger);
 
-    foreach ([RoomPermissionPolicyService::ROOM_READ, RoomPermissionPolicyService::BOOKING_MANAGE_OWN, RoomPermissionPolicyService::BOOKING_TITLE_READ] as $permission) {
+    foreach ([RoomPermissionPolicyService::ROOM_READ, RoomPermissionPolicyService::BOOKING_WRITE_OWN, RoomPermissionPolicyService::BOOKING_DELETE_OWN, RoomPermissionPolicyService::BOOKING_TITLE_READ] as $permission) {
         if (!$policy->isGranted('pfk-user', $permission)) throw new RuntimeException("Organigrammrolle erhält Standardrecht {$permission} nicht.");
         if ($policy->isGranted('assistant', $permission)) throw new RuntimeException("AS/ASN erhält unzulässig {$permission}.");
     }
-    if (!$policy->isGranted('secretariat-user', RoomPermissionPolicyService::BOOKING_INTERVENE_FOREIGN)
-        || !$policy->isGranted('bl-user', RoomPermissionPolicyService::BOOKING_INTERVENE_FOREIGN)) {
-        throw new RuntimeException('Bestätigte Standardrollen erhalten den Fremdeingriff nicht.');
-    }
-    if ($policy->isGranted('pfk-user', RoomPermissionPolicyService::BOOKING_INTERVENE_FOREIGN)) {
-        throw new RuntimeException('Nicht zugewiesene Rolle erhält den Fremdeingriff.');
+    foreach ([RoomPermissionPolicyService::BOOKING_INTERVENE_FOREIGN_WRITE, RoomPermissionPolicyService::BOOKING_INTERVENE_FOREIGN_DELETE] as $intervention) {
+        if (!$policy->isGranted('secretariat-user', $intervention)
+            || !$policy->isGranted('bl-user', $intervention)) {
+            throw new RuntimeException('Bestätigte Standardrollen erhalten den Fremdeingriff nicht: ' . $intervention);
+        }
+        if ($policy->isGranted('pfk-user', $intervention)) {
+            throw new RuntimeException('Nicht zugewiesene Rolle erhält den Fremdeingriff: ' . $intervention);
+        }
     }
     if (!$policy->isGranted('secretariat-user', RoomPermissionPolicyService::ROOM_MANAGE)
         || $policy->isGranted('bl-user', RoomPermissionPolicyService::ROOM_MANAGE)) {
@@ -108,9 +110,11 @@ namespace {
 
     $saved = $policy->save([
         RoomPermissionPolicyService::ROOM_READ => ['pfk'],
-        RoomPermissionPolicyService::BOOKING_MANAGE_OWN => ['pfk'],
+        RoomPermissionPolicyService::BOOKING_WRITE_OWN => ['pfk'],
+        RoomPermissionPolicyService::BOOKING_DELETE_OWN => ['pfk'],
         RoomPermissionPolicyService::BOOKING_TITLE_READ => ['pfk'],
-        RoomPermissionPolicyService::BOOKING_INTERVENE_FOREIGN => ['pfk'],
+        RoomPermissionPolicyService::BOOKING_INTERVENE_FOREIGN_WRITE => ['pfk'],
+        RoomPermissionPolicyService::BOOKING_INTERVENE_FOREIGN_DELETE => ['pfk'],
         RoomPermissionPolicyService::ROOM_MANAGE => ['pfk'],
     ]);
     if ($saved[RoomPermissionPolicyService::ROOM_MANAGE] !== ['pfk']
@@ -123,9 +127,11 @@ namespace {
     try {
         $policy->save([
             RoomPermissionPolicyService::ROOM_READ => ['invented-group'],
-            RoomPermissionPolicyService::BOOKING_MANAGE_OWN => [],
+            RoomPermissionPolicyService::BOOKING_WRITE_OWN => [],
+            RoomPermissionPolicyService::BOOKING_DELETE_OWN => [],
             RoomPermissionPolicyService::BOOKING_TITLE_READ => [],
-            RoomPermissionPolicyService::BOOKING_INTERVENE_FOREIGN => [],
+            RoomPermissionPolicyService::BOOKING_INTERVENE_FOREIGN_WRITE => [],
+            RoomPermissionPolicyService::BOOKING_INTERVENE_FOREIGN_DELETE => [],
             RoomPermissionPolicyService::ROOM_MANAGE => [],
         ]);
         throw new RuntimeException('Manipulierter Rollenschlüssel wurde gespeichert.');

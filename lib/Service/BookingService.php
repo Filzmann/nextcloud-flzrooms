@@ -116,10 +116,13 @@ final class BookingService {
             $item['startsAt'] = $booking->startsAt()->setTimezone($this->localTimezone)->format(DATE_ATOM);
             $item['endsAt'] = $booking->endsAt()->setTimezone($this->localTimezone)->format(DATE_ATOM);
             $item['userName'] = $this->users->get($booking->userUid())?->getDisplayName() ?: $booking->userUid();
-            $canManageNormally = $access->canManageBooking($booking);
-            $canIntervene = !$canManageNormally && $access->canInterveneInBooking($booking);
-            $item['canManage'] = $canManageNormally || $canIntervene;
-            $item['requiresInterventionReason'] = $canIntervene;
+            $canManageNormally = $access->canWriteBooking($booking);
+            $canDeleteNormally = $access->canDeleteBooking($booking);
+            $canInterveneWrite = !$canManageNormally && $access->canInterveneInBookingWrite($booking);
+            $canInterveneDelete = !$canDeleteNormally && $access->canInterveneInBookingDelete($booking);
+            $item['canManage'] = $canManageNormally || $canInterveneWrite;
+            $item['canDelete'] = $canDeleteNormally || $canInterveneDelete;
+            $item['requiresInterventionReason'] = $canInterveneWrite || $canInterveneDelete;
             if (!$access->canViewBookingTitle($booking)) unset($item['title']);
             $bookingItems[] = $item;
         }

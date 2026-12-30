@@ -48,7 +48,7 @@ final class RoomBookingRequestListener implements IEventListener
 
         if ($actor === $subject)
         {
-            if (!$this->permissions->isGranted($actor, RoomPermissionPolicyService::BOOKING_MANAGE_OWN))
+            if (!$this->permissions->isGranted($actor, RoomPermissionPolicyService::BOOKING_WRITE_OWN))
             {
                 $event->respond('denied');
                 return;
@@ -56,7 +56,7 @@ final class RoomBookingRequestListener implements IEventListener
         }
         else
         {
-            if (!$this->permissions->isGranted($actor, RoomPermissionPolicyService::BOOKING_INTERVENE_FOREIGN))
+            if (!$this->permissions->isGranted($actor, RoomPermissionPolicyService::BOOKING_INTERVENE_FOREIGN_WRITE))
             {
                 $event->respond('denied');
                 return;

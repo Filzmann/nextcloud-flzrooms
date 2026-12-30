@@ -64,7 +64,7 @@ final class SecretariatBookingInterventionService {
         try {
             // Reload inside the transaction so authorization and snapshots use the current persisted object.
             $before = $this->bookings->existing($bookingId);
-            $actorUid = $this->guard->authorizedActorUid($before);
+            $actorUid = $this->guard->authorizedActorUid($before, $action === 'delete' ? 'delete' : 'write');
             if ($actorUid === null) throw new DomainException('Keine Berechtigung.');
 
             $after = $mutation($before);

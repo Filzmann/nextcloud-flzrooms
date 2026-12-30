@@ -23,8 +23,8 @@ namespace OCA\FlzRooms\Service
 {
     final class RoomPermissionPolicyService
     {
-        public const BOOKING_MANAGE_OWN = 'booking.manage-own';
-        public const BOOKING_INTERVENE_FOREIGN = 'booking.intervene-foreign';
+        public const BOOKING_WRITE_OWN = 'booking.write-own';
+        public const BOOKING_INTERVENE_FOREIGN_WRITE = 'booking.intervene-foreign.write';
         /** @var array<string, list<string>> uid => granted permissions */
         public array $grants = [];
         public function isGranted(string $uid, string $permission): bool
@@ -70,7 +70,7 @@ namespace
         new RoomBookingRequestEvent('flzcalendar', $version, 1, '2026-12-08T10:00', '2026-12-08T11:00', 'Meeting', 'Team-Meeting', $subject, $actor);
 
     // 1) Eigenbuchung mit booking.manage-own: booked, Buchung im Namen des Subjects.
-    $permissions->grants = ['alice' => [RoomPermissionPolicyService::BOOKING_MANAGE_OWN]];
+    $permissions->grants = ['alice' => [RoomPermissionPolicyService::BOOKING_WRITE_OWN]];
     $event = $makeEvent('alice', 'alice');
     $listener->handle($event);
     if ($event->status() !== 'booked' || $event->booking() !== ['id' => 42] || $bookings->calls[0][5] !== 'alice')
@@ -88,7 +88,7 @@ namespace
     }
 
     // 3) Fremdbuchung ohne Interventionsrecht: denied.
-    $permissions->grants = ['alice' => [RoomPermissionPolicyService::BOOKING_MANAGE_OWN]];
+    $permissions->grants = ['alice' => [RoomPermissionPolicyService::BOOKING_WRITE_OWN]];
     $event = $makeEvent('alice', 'bob');
     $listener->handle($event);
     if ($event->status() !== 'denied')
@@ -97,7 +97,7 @@ namespace
     }
 
     // 4) Fremdbuchung mit Interventionsrecht, aber RiskScope verweigert: denied.
-    $permissions->grants = ['alice' => [RoomPermissionPolicyService::BOOKING_INTERVENE_FOREIGN]];
+    $permissions->grants = ['alice' => [RoomPermissionPolicyService::BOOKING_INTERVENE_FOREIGN_WRITE]];
     $guard->allowedActor = null;
     $event = $makeEvent('alice', 'bob');
     $listener->handle($event);
@@ -117,7 +117,7 @@ namespace
     }
 
     // 6) Konflikt: conflict.
-    $permissions->grants = ['alice' => [RoomPermissionPolicyService::BOOKING_MANAGE_OWN]];
+    $permissions->grants = ['alice' => [RoomPermissionPolicyService::BOOKING_WRITE_OWN]];
     $bookings->failure = new BookingConflictException('Raum belegt.');
     $event = $makeEvent('alice', 'alice');
     $listener->handle($event);

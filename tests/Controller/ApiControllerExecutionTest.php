@@ -48,6 +48,8 @@ namespace OCA\FlzRooms\Service {
     final class RoomAccessService {
         public bool $view = true;
         public bool $manageBooking = true;
+        public bool $writeBooking = true;
+        public bool $deleteBookingAllowed = true;
         public bool $ownBooking = true;
         public bool $manageRooms = true;
         public bool $createOwnBooking = true;
@@ -55,6 +57,8 @@ namespace OCA\FlzRooms\Service {
         public function canCreateOwnBooking(): bool { return $this->createOwnBooking; }
         public function currentUid(): string { return 'anna'; }
         public function canManageBooking(object $booking): bool { return $this->manageBooking; }
+        public function canWriteBooking(object $booking): bool { return $this->writeBooking; }
+        public function canDeleteBooking(object $booking): bool { return $this->deleteBookingAllowed; }
         public function isOwnBooking(object $booking): bool { return $this->ownBooking; }
         public function canManageRooms(): bool { return $this->manageRooms; }
     }
@@ -195,9 +199,19 @@ namespace {
     }
 
     $bookings->mode = 'success';
-    $access->manageBooking = false;
+    $access->writeBooking = false;
+    $access->deleteBookingAllowed = false;
     $assert($status($controller->updateBooking(3, 1, '2026-07-13T08:00', '2026-07-13T09:00', 'AT', 'Team A')) === Http::STATUS_FORBIDDEN, 'Fremde Buchung kann geändert werden.');
     $assert($status($controller->deleteBooking(3)) === Http::STATUS_FORBIDDEN, 'Fremde Buchung kann gelöscht werden.');
+    // Nur Löschen erlaubt, Bearbeiten nicht: updateBooking verweigert, deleteBooking ohne Intervention verweigert (kein eigenes Buch).
+    $access->deleteBookingAllowed = true;
+    $assert($status($controller->updateBooking(3, 1, '2026-07-13T08:00', '2026-07-13T09:00', 'AT', 'Team A')) === Http::STATUS_FORBIDDEN, 'Bearbeiten darf ohne write-Recht nicht möglich sein.');
+    $access->writeBooking = true;
+    $access->deleteBookingAllowed = false;
+    $assert($status($controller->deleteBooking(3)) === Http::STATUS_FORBIDDEN, 'Löschen darf ohne delete-Recht nicht möglich sein.');
+    // Fremdeingriff-Pfad: weder write noch delete am eigenen Objekt -> Intervention mit Begründung.
+    $access->writeBooking = false;
+    $access->deleteBookingAllowed = false;
     $assert($interventions->updates === [] && $interventions->deletes === [], 'Verweigerter Fremdeingriff hatte eine Nebenwirkung.');
     $interventions->allowed = true;
     $reason = 'Organisatorischer Raumkonflikt wurde abgestimmt.';
@@ -206,6 +220,8 @@ namespace {
     $assert($status($controller->updateBooking(3, 2, '2026-07-13T10:00', '2026-07-13T11:00', 'AT', 'Team A', 'zu kurz')) === Http::STATUS_BAD_REQUEST, 'Ungültige Eingriffsbegründung wurde akzeptiert.');
     $interventions->allowed = false;
     $access->manageBooking = true;
+    $access->writeBooking = true;
+    $access->deleteBookingAllowed = true;
     $assert($data($controller->updateBooking(3, 1, '2026-07-13T08:00', '2026-07-13T09:00', 'AT', 'Team A'))['id'] === 23, 'Buchungsänderung liefert falsche ID.');
     foreach (['conflict' => Http::STATUS_CONFLICT, 'missing' => Http::STATUS_NOT_FOUND, 'generic' => Http::STATUS_BAD_REQUEST] as $mode => $expected) {
         $bookings->mode = $mode;

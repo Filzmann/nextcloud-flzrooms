@@ -37,7 +37,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           repository: Filzmann/nextcloud-flz-organization
-          ref: bcd5b03fab962feef08720d13ee340b043855488
+          ref: 524f93bca90cf3f622f55f7f553d706f124f2c7d
           path: flz_organization
       - name: Datenschutz-Provider für Vertragstests auschecken
         uses: actions/checkout@v7
@@ -88,7 +88,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           repository: Filzmann/nextcloud-flz-organization
-          ref: bcd5b03fab962feef08720d13ee340b043855488
+          ref: 524f93bca90cf3f622f55f7f553d706f124f2c7d
           path: flz_organization
       - name: Datenschutz-Provider für Vertragstests auschecken
         uses: actions/checkout@v7

@@ -62,7 +62,7 @@ Without a usable holiday snapshot the month view claims no holidays; without a v
 
 All booking data stays on your own Nextcloud server; the app does not call any external services. With an active, compatible data protection center, Filzmann Rooms registers its subject-bound `PersonalDataProvider`, a versioned `ProcessingMetadataProvider` and a read-only retention provider. If the data protection center is missing or incompatible, the room planner remains fully usable standalone and the missing provider is not concealed. Open functional decisions remain explicitly `PRIVACY-DECISION-REQUIRED`; the product package contains no instance-specific legal basis or controller assignment — that must be documented per installation outside the package.
 
-## Documentation
+## Dokumentation / Documentation
 
 - [Architecture](docs/architecture.md)
 - [Localization inventory](docs/l10n-inventory.md)

@@ -22,9 +22,10 @@ namespace OCA\FlzRooms\AppInfo {
 
 namespace OCA\FlzRooms\Service {
     final class RoomPermissionPolicyService {
-        public const BOOKING_INTERVENE_FOREIGN='booking.intervene-foreign';
+        public const BOOKING_INTERVENE_FOREIGN_WRITE='booking.intervene-foreign.write';
+        public const BOOKING_INTERVENE_FOREIGN_DELETE='booking.intervene-foreign.delete';
         public bool $allowed = false;
-        public function isGranted(string $uid,string $permission): bool { return $this->allowed && $uid === 'secretariat-user' && $permission === self::BOOKING_INTERVENE_FOREIGN; }
+        public function isGranted(string $uid,string $permission): bool { return $this->allowed && $uid === 'secretariat-user' && $permission === self::BOOKING_INTERVENE_FOREIGN_WRITE || $permission === self::BOOKING_INTERVENE_FOREIGN_DELETE; }
     }
 }
 

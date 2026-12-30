@@ -13,7 +13,8 @@ namespace OCP\App {
 namespace OCA\FlzRooms\Service {
     class RoomPermissionPolicyService {
         public const ROOM_READ='room.read';
-        public const BOOKING_MANAGE_OWN='booking.manage-own';
+        public const BOOKING_WRITE_OWN='booking.write-own';
+        public const BOOKING_DELETE_OWN='booking.delete-own';
         public const BOOKING_TITLE_READ='booking.title.read';
         public const ROOM_MANAGE='room.manage';
         public array $grants=[];
@@ -23,7 +24,7 @@ namespace OCA\FlzRooms\Service {
         public string $status='MISSING';
         public function catalog(): array { return ['status'=>$this->status,'message'=>null,'roles'=>[]]; }
     }
-    final class SecretariatForeignBookingInterventionGuard { public bool $allowed=false; public function allows(\OCA\FlzRooms\Model\Booking $booking):bool{return $this->allowed&&$booking->userUid()!=='anna';} }
+    final class SecretariatForeignBookingInterventionGuard { public bool $allowed=false; public function allows(\OCA\FlzRooms\Model\Booking $booking):bool{return $this->allowsOperation($booking,'write');} public function allowsOperation(\OCA\FlzRooms\Model\Booking $booking,string $operation):bool{return $this->allowed&&$booking->userUid()!=='anna';} }
 }
 namespace {
     function makeAccess(string $uid, bool $admin, bool $appEnabled, string $orgStatus, bool $grantActive=false, array $grants=[]): \OCA\FlzRooms\Service\RoomAccessService {
@@ -69,7 +70,7 @@ namespace {
     // REGRESSION: gueltiger Organization-Snapshot -> Fallback inaktiv, bestehende Rollenlogik unveraendert
     $a=makeAccess('anna',false,true,'VALID');
     if ($a->canView() || $a->canCreateOwnBooking() || $a->canManageBooking($own) || $a->canViewBookingTitle($own) || $a->canManageRooms()) throw new RuntimeException('Mit gueltigem Organization-Snapshot muss ohne Rollenzuordnung deny by default gelten.');
-    $a=makeAccess('anna',false,true,'VALID',false,[OCA\FlzRooms\Service\RoomPermissionPolicyService::ROOM_READ=>true,OCA\FlzRooms\Service\RoomPermissionPolicyService::BOOKING_MANAGE_OWN=>true]);
+    $a=makeAccess('anna',false,true,'VALID',false,[OCA\FlzRooms\Service\RoomPermissionPolicyService::ROOM_READ=>true,OCA\FlzRooms\Service\RoomPermissionPolicyService::BOOKING_WRITE_OWN=>true,OCA\FlzRooms\Service\RoomPermissionPolicyService::BOOKING_DELETE_OWN=>true]);
     if (!$a->canView() || !$a->canCreateOwnBooking() || !$a->canManageBooking($own) || $a->canManageBooking($foreign) || $a->canManageRooms()) throw new RuntimeException('Mit gueltigem Organization-Snapshot muss die bestehende Rollenlogik unveraendert gelten.');
     // Ungueltiger/anderweitig nicht-VALID Snapshot zaehlt als Standalone-Fall
     $a=makeAccess('anna',false,true,'INVALID');
