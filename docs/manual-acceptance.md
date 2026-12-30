@@ -179,3 +179,24 @@ projektspezifischen Statusbegriffe dieses Formulars haben Vorrang.
 ## Staging-Pass 2026-12-08 (DDEV nextcloud-dev, NC 35.0.3.2, nach `occ upgrade`)
 
 - http-smoke OK (admin); integration-background-job-lifecycle rc=0. Version 0.13.5 nach Upgrade in DDEV aktiv.
+
+---
+
+## Automatisierte Abnahme (DDEV)
+
+Die oben aufgeführten Fälle werden – soweit automatisierbar – per DDEV abgenommen:
+
+```bash
+# im Parent-Workspace (br-nextcloud-apps), alle Apps:
+bash scripts/check-manual-acceptance-ddev.sh
+# nur diese App:
+bash scripts/check-manual-acceptance-ddev.sh flzroom
+```
+
+App-spezifische Prüfschritte liegen in `tests/acceptance-ddev.cases.sh` dieser App
+(`handle_case <ID> ...`, Rückgabe 0 = automatisiert bestanden, 2 = manuell).
+Rein fachliche UI-/API-Flows (Anlegen/Bearbeiten/Löschen von Fachobjekten,
+Berechtigungsworkflows mit mehreren Akteuren) bleiben manuelle Abnahmefälle;
+der Lauf weist sie als „manuell ausstehend" aus und schlägt nur bei echten
+Fehlern (FAIL) fehl. Synthetische Akzeptanz-Konten (`flz-accept-*`) werden
+vor dem Lauf angelegt und danach entfernt.
