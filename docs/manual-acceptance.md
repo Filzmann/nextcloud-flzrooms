@@ -163,6 +163,18 @@ projektspezifischen Statusbegriffe dieses Formulars haben Vorrang.
 | R5 | Abschnitt E: Bedienbarkeit, Fehler und temporärer Admin-Vollzugriff | | [ ] bestanden [ ] fehlgeschlagen [ ] nicht geprüft [ ] nicht betroffen | |
 | R6 | Abschnitt F: Früherer lokaler DDEV-Teilstand | | [ ] bestanden [ ] fehlgeschlagen [ ] nicht geprüft [ ] nicht betroffen | |
 
+### Bedienungsregression Release 0.13.8 (2026-12-31)
+
+| Feld | Eintrag |
+|---|---|
+| Referenzstand (Release/Tag/Commit) | freigegebener Store-Release 0.13.7 (signiert, `flzrooms-store-nc35-rc20261220-01-signed.tar.gz`) → Kandidat 0.13.8 aus `main` `dfc4d21` |
+| Plattformversion (Nextcloud) | 35.0.4.3 (lokale DDEV-Runtime nextcloud-dev) |
+| Referenzstand freigegeben? | [x] ja — 0.13.7 ist live im Nextcloud App Store |
+| Betroffene Rollen | alle Raum-Nutzer (Buchende, Admin); indirekt flz_organization-Admin (Rollenschlüssel-Sperre) |
+| Betroffene Kernabläufe | R2/R3 betroffen: granulare Buchungsrechte (write/delete getrennt, gewollt Simon 2026-12-29) wirken jetzt serverseitig in der Laufzeit; R1/R4–R6 nicht betroffen (Bedienoberfläche unverändert) |
+
+Ergebnis: R2/R3 bestanden — `booking.write-own`/`booking.delete-own` und `booking.intervene-foreign.write`/`.delete` sind eigene Runtime-Policy-Keys; ApiController prüft update/delete getrennt, Fremdeingriffs-Guard wertet die Operation aus, Monatsliste meldet `canDelete` getrennt; Migration `Version000005Date202612290001` idempotent (occ upgrade in DDEV verifiziert); Tests: PermissionProviderTest, RoomAccessServiceTest, ApiControllerExecutionTest, BookingMonthTest, RoomPermissionPolicyServiceTest — PHP-/JS-Suiten grün auf `main` `dfc4d21`. Rollenschlüssel-Nutzung wird über `OrganizationRoleUsageQueryEvent` (V1) an flz_organization gemeldet und sperrt dort die Bearbeitung verwendeter Schlüssel (OrganizationRoleUsageQueryListenerTest grün). DDEV-Abnahme (484 Fälle gesamt über alle Apps) bestanden.
+
 ## Abschlussentscheidung
 
 | Feld | Eintrag |
