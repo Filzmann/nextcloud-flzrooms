@@ -62,9 +62,10 @@ final class Application extends App implements IBootstrap
     {
         $context->registerEventListener(RegisterSuiteViewProvidersEvent::class, SuiteViewProviderListener::class);
         $context->registerCapability(\OCA\FlzRooms\Capability\ProductFamilyCapability::class);
-        // Only register Organization provider event listeners if the provider classes exist
-        // Standalone-Zustand: Provider fehlt -> Event-Registrierung überspringen
-        if (class_exists(IntegrationCapabilityQueryEvent::class)) {
+        // App-Praesenz statt class_exists auf die Fremdklasse (Autoload-Fehlschlag wuerde im
+        // Composer-Loader gecacht und die Event-Klasse prozessweit unladbar machen).
+        $appManager = \OC::$server->get(\OCP\App\IAppManager::class);
+        if ($appManager->isEnabledForUser('flz_organization')) {
             $context->registerEventListener(
                 IntegrationCapabilityQueryEvent::class,
                 IntegrationCapabilityQueryListener::class
