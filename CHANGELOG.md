@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- PermissionChangeHandler: `RoomPermissionChangeHandler` (Detailed-Vertrag) registriert flzrooms am `right-change`-Event der flz_permission_matrix; Grant/Revoke bildet die Gruppe über `RoomPermissionPolicyService::setGroupAssigned()` auf die Organigrammrolle ab und schreibt die native Rechtezuordnung (`permission_role_assignments_v1`). DPO-/Admin-Zeilen bleiben read-only. Test: `tests/RoomPermissionChangeHandlerTest.php`; PHP-/JS-Suiten grün, L10nCatalogContractTest OK.
+
 - Graduelle Berechtigungen auch in der Laufzeit wirksam (2026-12-29, Simon): `booking.write-own`/`booking.delete-own` und `booking.intervene-foreign.write`/`booking.intervene-foreign.delete` sind eigene Runtime-Policy-Keys. `ApiController` prüft updateBooking gegen `canWriteBooking`, deleteBooking gegen `canDeleteBooking`; der Fremdeingriffs-Guard wertet die Operation aus (`write`/`delete`); die Monatsliste meldet `canDelete` getrennt von `canManage`. Migration `Version000005Date202612290001` kopiert gespeicherte Zuordnungen idempotent auf die neuen Schlüssel (Versions-Bump 0.13.7 → 0.13.8); DDEV-`occ upgrade` verifiziert. Tests: PermissionProviderTest (echte Schlüssel), RoomAccessServiceTest (write/delete unabhängig), ApiControllerExecutionTest, BookingMonthTest, RoomPermissionPolicyServiceTest; PHP-/JS-Suiten grün, L10nCatalogContractTest OK.
 
 - - Graduelle Berechtigungen (2026-12-29, Simon): Buchungsrechte pro Operation getrennt — `booking.manage-own` als `.write` (anlegen/ändern/verschieben) und `.delete` (löschen), `booking.intervene-foreign` als `.write`/`.delete`. Runtime-Policy-Keys unverändert. Test: PermissionProviderTest (12 Zeilen inkl. Zuordnungsgleichheit), PHP-Suite grün.

@@ -18,6 +18,7 @@ use OCA\FlzRooms\Privacy\RoomPrivacyProviderListener;
 use OCA\FlzRooms\Privacy\RoomRetentionExecutionProviderListener;
 use OCA\FlzRooms\Privacy\RoomPersonalDataProviderListener;
 use OCA\FlzRooms\Privacy\RoomProcessingMetadataProviderListener;
+use OCA\FlzRooms\Permission\RoomPermissionChangeHandlerListener;
 use OCA\FlzRooms\Permission\RoomPermissionProviderListener;
 use OCA\FlzRooms\Repository\RoomAdminAccessHistoryRepository;
 use OCA\FlzRooms\Repository\RoomAdminAccessHistoryRepositoryInterface;
@@ -33,6 +34,7 @@ use OCA\FlzDataProtection\PublicApi\V1\RegisterPersonalDataProvidersEvent;
 use OCA\FlzDataProtection\PublicApi\V1\RegisterProcessingMetadataProvidersEvent;
 use OCA\FlzDataProtection\PublicApi\V1\RegisterRetentionProvidersEvent;
 use OCA\FlzDataProtection\PublicApi\V2\RegisterRetentionExecutionProvidersEvent;
+use OCA\FlzPermissionMatrix\PublicApi\V1\RegisterPermissionChangeHandlersEvent;
 use OCA\FlzPermissionMatrix\PublicApi\V1\RegisterPermissionProvidersEvent;
 use OCA\FlzOrganization\PublicApi\V1\IntegrationCapabilityQueryEvent;
 use OCA\FlzOrganization\PublicApi\V1\OrganizationRoleUsageQueryEvent;
@@ -100,6 +102,10 @@ final class Application extends App implements IBootstrap
         $context->registerEventListener(
             RegisterPermissionProvidersEvent::class,
             RoomPermissionProviderListener::class
+        );
+        $context->registerEventListener(
+            RegisterPermissionChangeHandlersEvent::class,
+            RoomPermissionChangeHandlerListener::class
         );
         $context->registerEventListener(RegisterRetentionProvidersEvent::class, RoomPrivacyProviderListener::class);
         $context->registerEventListener(

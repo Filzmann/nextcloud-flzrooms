@@ -149,6 +149,49 @@ final class RoomPermissionPolicyService {
     /** @return array<string,list<string>> */
     public function save(array $assignments): array {
         if (!$this->canConfigure()) throw new DomainException('Zugriff verweigert.');
+        return $this->persist($assignments);
+    }
+
+    /**
+     * Schreibzugriff der Berechtigungsmatrix (right-change): bildet die Gruppe auf ihre
+     * Organigrammrolle ab und schreibt ausschließlich die native Zuordnung. Die
+     * DPO-Prüfung liegt serverseitig in der Matrix, nicht hier.
+     *
+     * @return array{before:list<string>,after:list<string>} Gruppen-IDs des Rechts vorher/nachher
+     */
+    public function setGroupAssigned(string $permission, string $groupId, bool $grant): array {
+        if (!isset(self::PERMISSIONS[$permission])) {
+            throw new InvalidArgumentException('Unbekanntes Raumplaner-Recht.');
+        }
+        $resolved = $this->resolvedConfiguration();
+        if ($resolved['status'] !== 'VALID') throw new UnexpectedValueException('Der Organisationssnapshot ist nicht verfügbar.');
+        $roleKey = null;
+        foreach ($resolved['roles'] as $role) {
+            if ($role['groupId'] === $groupId) {
+                $roleKey = $role['roleKey'];
+                break;
+            }
+        }
+        if ($roleKey === null) {
+            throw new InvalidArgumentException('Die Gruppe ist keiner zuweisbaren Organigrammrolle zugeordnet.');
+        }
+        $assignments = $resolved['assignments'];
+        $before = $this->groupIdsFor($permission);
+        $set = array_fill_keys($assignments[$permission], true);
+        if ($grant) {
+            $set[$roleKey] = true;
+        } else {
+            unset($set[$roleKey]);
+        }
+        $assignments[$permission] = array_values(array_keys($set));
+        $this->persist($assignments);
+        $after = $this->groupIdsFor($permission);
+
+        return ['before' => $before, 'after' => $after];
+    }
+
+    /** @return array<string,list<string>> */
+    private function persist(array $assignments): array {
         $catalog = $this->catalog->catalog();
         if ($catalog['status'] !== 'VALID') throw new UnexpectedValueException('Der Organisationssnapshot ist nicht verfügbar.');
         $available = array_fill_keys(array_column($catalog['roles'], 'roleKey'), true);
